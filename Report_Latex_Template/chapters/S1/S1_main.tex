@@ -1,0 +1,97 @@
+\chapter{Giới thiệu}
+
+\section{Bối cảnh và tính cấp thiết của đề tài}
+
+Multirotor đã trở thành nền tảng phổ biến trong nghiên cứu và ứng dụng UAV nhờ cấu trúc cơ khí đơn giản, khả năng cất hạ cánh thẳng đứng và treo tại chỗ \cite{mahony2012multirotor}. Với bài toán vận chuyển hàng, yêu cầu cốt lõi không còn là bay được mà là bay ổn định khi mang tải, còn đủ dự trữ lực đẩy khi gặp gió và quay về an toàn khi xảy ra sự cố.
+
+Đề tài \MaDeTai{} được đăng ký với tên ``\TenDeTai''. Định hướng ban đầu của nhóm cho giai đoạn 1 là nghiên cứu lý thuyết cho drone tải trên 40 kg. Sau khi trao đổi vào giữa tháng 10/2026, hướng này được đánh giá là không đủ thời gian thực hiện. Nhóm chuyển sang lắp ráp một quadcopter tải 1 kg trong Đồ án môn học Kỹ thuật Máy tính ở học kỳ này, và dự kiến lắp ráp drone 8 cánh tải 50 kg trong Đồ án tốt nghiệp ở học kỳ sau. Giai đoạn 1 vì vậy không nhằm chứng minh năng lực mang tải lớn, mà nhằm học trên phần cứng thật toàn bộ quy trình: tính toán, chọn linh kiện, đo lực đẩy, thử tăng tải và đọc nhật ký bay. Kinh nghiệm và chuỗi công thức tính toán này là đầu vào cho giai đoạn 2.
+
+Các sản phẩm thương mại và bộ kit có sẵn không đáp ứng mục tiêu học tập này, vì hầu hết lựa chọn thiết kế đã được nhà sản xuất quyết định. Ngược lại, các dự án tự chế dùng vi điều khiển phổ thông như đồ án \cite{hk253datn059} cho thấy nhóm có thể làm chủ thuật toán, nhưng khung nhỏ và động lực nhỏ không phù hợp để mang tải 1 kg lặp lại nhiều lần. Đề tài chọn hướng giữa: tự thiết kế cấu hình và tự tích hợp linh kiện mua lẻ từ nhiều nguồn, trên một bộ điều khiển bay mã nguồn mở đã được kiểm chứng.
+
+\section{Mục tiêu của đề tài}
+
+\subsection{Mục tiêu tổng quát}
+
+Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậm, ổn định bằng GPS, mang được tải tối đa 1 kg, với bộ điều khiển bay mã nguồn mở và tổng chi phí dưới 23 triệu đồng.
+
+\subsection{Mục tiêu cụ thể}
+
+\begin{enumerate}
+    \item \textbf{Xác định yêu cầu:} Lập bộ thông số nền (system baseline) cho nhiệm vụ gồm tải, khối lượng, bán kính, thời gian bay và điều kiện vận hành.
+    \item \textbf{Tính toán thiết kế:} Tính lực đẩy, TWR, công suất, dòng điện, khối lượng và thời gian bay; chỉ rõ giả thiết của từng phép tính.
+    \item \textbf{Chọn cấu hình:} So sánh các phương án động cơ, cánh, ESC, pin, FC, khung và liên kết điều khiển; kiểm tra tương thích chéo giữa các phân hệ.
+    \item \textbf{Tích hợp hệ thống:} Lắp ráp, đi dây, nạp ArduPilot Copter, hiệu chuẩn cảm biến và cấu hình failsafe.
+    \item \textbf{Kiểm thử định lượng:} Đo lực đẩy trên bàn thử, sau đó bay không tải và tăng tải theo các bậc 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg; đánh giá bằng nhật ký bay.
+    \item \textbf{Đúc kết quy trình:} Ghi lại phương pháp và bài học có thể dùng lại cho giai đoạn 2.
+\end{enumerate}
+
+\section{Phạm vi của đề tài}
+
+\textbf{Trong phạm vi:}
+\begin{itemize}
+    \item Một quadcopter cấu hình X, bay ngoài trời trong tầm nhìn, bán kính danh định không quá 300 m, tối đa 500 m, độ cao không quá 30 m AGL.
+    \item Tải cố định trên khay cứng dưới khung, tối đa 1 kg. Phương thức giao hàng chính là hạ cánh rồi dỡ tải.
+    \item Cấu hình, hiệu chuẩn và tinh chỉnh ArduPilot Copter; PX4 chỉ dùng để so sánh.
+    \item Đo thực nghiệm lực đẩy, dòng, công suất, nhiệt, rung và thời gian bay.
+\end{itemize}
+
+\textbf{Ngoài phạm vi:}
+\begin{itemize}
+    \item Không khẳng định prototype này là phương tiện đã đạt tải lớn; kết quả không suy trực tiếp sang drone 50 kg.
+    \item Không thiết kế FC từ đầu. Không gộp cấu hình F450/ESP32/MPU6050 đã khảo sát trước đó.
+    \item Camera, máy tính nhúng, telemetry tầm xa và pin dự phòng không thuộc cấu hình cơ sở.
+    \item Cơ cấu thả tải bằng servo là tùy chọn, chỉ thực hiện khi đã hoàn thành các bài kiểm thử chính.
+    \item Không tái sử dụng FC hay hệ động lực của drone này cho giai đoạn 2; chỉ dùng lại dụng cụ đo và phương pháp thử.
+\end{itemize}
+
+\section{Lợi thế và thách thức}
+
+\textbf{Lợi thế.} Nền tảng khung 650 mm kết hợp Pixhawk đã có nhiều tư liệu lắp ráp và bay thực tế \cite{video_tarot650_lapRap,blog_tarot650}. ArduPilot có tài liệu đầy đủ, hỗ trợ sẵn GPS, failsafe, geofence và ghi nhật ký, giúp nhóm tập trung vào tích hợp và kiểm thử.
+
+\textbf{Thách thức.} Thời gian còn lại ngắn sau khi đổi hướng; một phần linh kiện phải đặt từ Trung Quốc nên có rủi ro chậm hàng. Dữ liệu lực đẩy của nhà sản xuất không đủ để kết luận cho tổ hợp cụ thể của nhóm, vì vậy phải đo lại. Bay ngoài trời với drone gần 4 kg, cánh 15 inch và pin LiPo 6S có rủi ro an toàn và cần tuân thủ quy định pháp luật về tàu bay không người lái (Mục \ref{sec:phaply}).
+
+\section{Đối tượng và ý nghĩa của đề tài}
+
+\textbf{Đối tượng nghiên cứu} là hệ thống quadcopter mang tải gồm phân hệ động lực, phân hệ nguồn, bộ điều khiển bay và firmware, cùng quy trình thử tải tăng dần.
+
+\textbf{Ý nghĩa thực tiễn:} Nhóm có một nền tảng bay thật để thử nghiệm. \textbf{Ý nghĩa đối với giai đoạn 2:} Phương pháp đo lực đẩy, tăng tải, đọc log và quản lý rủi ro được kiểm chứng ở quy mô nhỏ, nơi sai sót có hậu quả thấp hơn nhiều so với drone tải 50 kg.
+
+\section{Đóng góp của đề tài}
+
+\begin{itemize}
+    \item Một cấu hình quadcopter mang tải 1 kg được thiết kế có căn cứ, mua lẻ từ nhiều nguồn.
+    \item Bộ tính toán thiết kế và ma trận tương thích có thể dùng lại khi đổi linh kiện.
+    \item Quy trình lắp ráp, hiệu chuẩn, kiểm tra an toàn và thử tải tăng dần cho hệ ArduPilot.
+    \item Bộ số liệu đo thực tế so với số tính toán. \todoNhom{Bổ sung sau khi có dữ liệu đo.}
+\end{itemize}
+
+\section{Phân chia công việc}
+
+Ba thành viên phụ trách ba phân hệ nhưng mọi lựa chọn đều được kiểm tra chéo, vì động cơ, ESC, cánh, pin, FC và firmware phụ thuộc lẫn nhau. Phạm vi của từng người được tóm tắt ở Bảng \ref{tab:S1_phancong}; chi tiết khai báo trách nhiệm nằm ở Phụ lục \ref{apd:A1}.
+
+\begin{table}[H]
+\centering
+\caption{Phân chia phân hệ giữa các thành viên.}
+\label{tab:S1_phancong}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{2.7cm}|p{4.2cm}|p{7.7cm}|}
+\hline
+\textbf{Thành viên} & \textbf{Phân hệ} & \textbf{Nội dung chính} \\ \hline
+Nguyễn Minh Hiển & Động lực và giao tiếp cơ khí & Động cơ, ESC, cánh, lực đẩy -- dòng -- công suất, khung, gá lắp, khe hở cánh, trọng tâm \\ \hline
+Bùi Tiến An & Pin, FC và nguồn & Pin, ngân sách công suất, thời gian bay, FC, phân phối nguồn, đấu dây, BOM \\ \hline
+Thạch Minh Hưng & Firmware và điều khiển & Kiến trúc firmware, cảm biến, vòng điều khiển, PID, mixer, giao thức ESC, failsafe, hiệu chuẩn \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Cấu trúc của báo cáo}
+
+Nội dung phần còn lại của báo cáo được tổ chức như sau:
+\begin{itemize}
+    \item \textbf{Chương 2. Các nghiên cứu liên quan:} Khảo sát sản phẩm thương mại, drone tự chế, nền tảng Tarot 650 + Pixhawk và các bộ điều khiển bay mở; xác định khoảng trống của đề tài.
+    \item \textbf{Chương 3. Cơ sở lý thuyết và công nghệ:} Động lực học quadcopter, lực đẩy và công suất, BLDC -- ESC -- cánh, pin LiPo, cảm biến, PID và ArduPilot.
+    \item \textbf{Chương 4. Phân tích và thiết kế hệ thống:} Yêu cầu, kiến trúc, tính toán, lựa chọn linh kiện và kiểm tra tương thích.
+    \item \textbf{Chương 5. Chế tạo và hiện thực:} BOM, lắp ráp, cấu hình firmware, hiệu chuẩn và tinh chỉnh.
+    \item \textbf{Chương 6. Thực nghiệm và đánh giá:} Thiết lập kiểm thử, kịch bản, chỉ số đo và kết quả.
+    \item \textbf{Chương 7. An toàn bay:} Quy định, kiểm tra trước chuyến bay, sổ rủi ro, failsafe và bảo trì.
+    \item \textbf{Chương 8. Kết luận:} Tổng kết, hạn chế và kế hoạch giai đoạn 2.
+\end{itemize}

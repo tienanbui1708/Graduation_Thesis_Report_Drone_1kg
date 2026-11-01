@@ -1,0 +1,48 @@
+\chapter{Kết luận}
+
+\section{Tổng kết kết quả đạt được}
+
+Trong giai đoạn 1, nhóm đã chuyển từ nghiên cứu lý thuyết drone tải lớn sang một nền tảng có thể lắp ráp và kiểm thử thực tế. Các kết quả đến thời điểm hiện tại gồm:
+
+\begin{itemize}
+    \item Bộ thông số nền, yêu cầu chức năng và phi chức năng cho drone mang tải 1 kg.
+    \item Tính toán khối lượng, lực đẩy, công suất, dòng và thời gian bay, kèm đánh giá độ tin cậy của số liệu.
+    \item Cấu hình chốt, ma trận tương thích, BOM linh kiện chính khoảng 22,3 triệu đồng và sơ đồ đấu dây.
+    \item Quy trình lắp ráp, cấu hình ArduPilot, hiệu chuẩn, kế hoạch thử tải tăng dần và sổ rủi ro.
+\end{itemize}
+
+\todoNhom{Bổ sung kết quả lắp ráp và bay thực tế, gồm tải cao nhất đã đạt.}
+
+\section{Những mặt còn hạn chế}
+
+\begin{itemize}
+    \item Hiệu năng hiện mới là tính toán; chưa được xác nhận bằng đo thực tế.
+    \item Chưa có bảng lực đẩy cho đúng bản động cơ 188 g đã chọn mua; ảnh bảng đang dùng bị mất tiêu đề.
+    \item Quadcopter không có dự phòng khi hỏng một động cơ.
+    \item ESC dùng PWM, không có telemetry RPM, hạn chế khả năng chẩn đoán và lọc rung theo vòng quay.
+    \item Không có telemetry tầm xa nên không giám sát được dữ liệu trong lúc bay ngoài tay điều khiển.
+\end{itemize}
+
+\section{Vấn đề còn mở}
+
+\begin{enumerate}
+    \item Xác nhận phiên bản GPS M10 về còi và nút an toàn trước khi mua.
+    \item Xác nhận bộ FC 6.500.000 đồng có kèm GPS M10 hay không, tránh mua trùng.
+    \item Chốt dự toán, vì linh kiện chính cộng phụ kiện dự kiến vượt 23 triệu đồng; bổ sung cánh dự phòng.
+    \item Thống nhất các bậc tăng tải.
+    \item Xác nhận kẹp cánh của EOLO 1555 với trục X4112S.
+    \item Xác nhận thủ tục pháp lý để bay ngoài trời.
+    \item Thay Bảng \ref{tab:S4_mass} bằng khối lượng cân thực tế, kể cả khay tải.
+\end{enumerate}
+
+\section{Hướng phát triển}
+
+Giai đoạn 2 hướng tới drone tải 50 kg với kiến trúc X8 đồng trục, MTOW thiết kế 120 kg và hệ điện áp 14S. Do chênh lệch quy mô, drone giai đoạn 1 không được tái sử dụng về FC hay động lực. Phần được chuyển giao là dụng cụ đo và phương pháp:
+
+\begin{itemize}
+    \item Quy trình đo lực đẩy và đối chiếu với tính toán trước khi chốt động lực.
+    \item Quy trình tăng tải theo bậc, tiêu chí dừng và đọc log.
+    \item Khung quản lý gồm baseline, ma trận tương thích, BOM và sổ rủi ro.
+\end{itemize}
+
+Với drone giai đoạn 1, các hướng cải tiến tiếp theo gồm thêm telemetry, hoàn thiện cơ cấu thả tải và thử ESC firmware mở AM32.

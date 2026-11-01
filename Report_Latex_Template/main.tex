@@ -1,0 +1,81 @@
+% \documentclass[a4paper]{report}
+% ===================================================
+% CÔNG TẮC CHUYỂN ĐỔI BẢN IN GIẤY VÀ BẢN MỀM PDF
+% ===================================================
+\newif\ifprintversion
+% \printversiontrue  % <-- ĐỂ DÒNG NÀY NẾU MUỐN TẠO BẢN IN GIẤY (2 mặt)
+\printversionfalse % <-- MỞ COMMENT DÒNG NÀY (VÀ ĐÓNG DÒNG TRÊN) ĐỂ TẠO BẢN MỀM (1 mặt)
+
+\ifprintversion
+    \documentclass[a4paper, twoside, openright]{report} % 2 mặt, chương mới ở trang lẻ
+\else
+    \documentclass[a4paper, oneside]{report} % 1 mặt bình thường
+\fi
+% ===================================================
+
+\usepackage{style}
+\input{thesis_info} % Tên đề tài, GVHD, thành viên: chỉ sửa một chỗ này
+
+\begin{document}
+\include{titlepage}
+\newpage
+
+% Phieu Nhiem vu, Phieu Cham huong dan, Phieu cham phan bien
+% \includepdf[pages=-]{PhieuScan/1_PhieuNV_signed.pdf}
+% \includepdf[pages=-]{PhieuScan/2_PhieuChamHD_signed.pdf}
+% \includepdf[pages=-]{PhieuScan/3_PhieuChamPB_signed.pdf}
+
+
+\thesislayout
+
+% A. before_chapters
+\pagenumbering{roman} % numbering i, ii, iii
+\setcounter{page}{1}
+
+\include{before_chapters/01_LoiCamDoan}
+\include{before_chapters/02_LoiCamOn}
+\include{before_chapters/03_TomTat}
+\cleardoublepage
+
+% B. toc and list
+\tableofcontents
+\newpage
+
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục hình ảnh}
+\listoffigures
+\newpage
+
+\cleardoublepage % Đảm bảo trang mục lục bắt đầu đúng
+\phantomsection
+\addcontentsline{toc}{chapter}{Danh mục bảng}
+\listoftables
+\newpage
+
+\include{before_chapters/04_DanhMucVietTat}
+\cleardoublepage
+
+% C. chapters
+\pagenumbering{arabic} % numbering 1, 2, 3
+\setcounter{page}{1}
+
+% \include{chapters/S0_HowToWrite/S0_main} % Comment out after carefully read
+\include{chapters/S1/S1_main}
+\include{chapters/S2/S2_main}
+\include{chapters/S3/S3_main}
+\include{chapters/S4/S4_main}
+\include{chapters/S5/S5_main}
+\include{chapters/S6/S6_main}
+\include{chapters/S7/S7_main}
+\include{chapters/S8/S8_main}
+
+% D. references
+\include{references}
+
+% E. appendices
+% \include{appendices/A0_HowToWrite/A0_main} % Comment out after carefully read
+\include{appendices/A1/A1_main}
+\include{appendices/A2/A2_main}
+
+\end{document}

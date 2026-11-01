@@ -1,0 +1,55 @@
+% Sơ đồ đấu dây tổng thể, vẽ lại từ sơ đồ của nhóm.
+% Dùng chung cho báo cáo và poster.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,thick,align=center,fill=white},
+  pwr/.style={line width=1.4pt,red!75!black},
+  gnd/.style={line width=1.4pt,black},
+  sig/.style={dashed,thick,teal!70!black},
+  jst/.style={thick,brown!70!black},
+  ph/.style={thick,gray}]
+  % Khối nguồn
+  \node[box,minimum width=2.8cm,minimum height=1.5cm] (bat) at (0,6.6) {\textbf{Pin LiPo 6S}\\6000 mAh 75C\\22,2 V (đầy 25,2 V)};
+  \node[box,minimum width=2.4cm,minimum height=1.5cm] (pm) at (5.0,6.6) {\textbf{PM02 V3}\\60 A liên tục\\đo áp, đo dòng};
+  \node[box,minimum width=1.0cm,minimum height=8.4cm] (bus) at (8.6,5.0) {\rotatebox{90}{\textbf{Dây chia nguồn 1$\rightarrow$4}}};
+  \draw[pwr] ([yshift=4pt]bat.east)--([yshift=4pt]pm.west);
+  \draw[gnd] ([yshift=-4pt]bat.east)--([yshift=-4pt]pm.west);
+  \node[above=5pt,text=black] at (2.5,6.6) {XT90, 10AWG};
+  \draw[pwr] ([yshift=4pt]pm.east)--([yshift=4pt]pm.east-|bus.west);
+  \draw[gnd] ([yshift=-4pt]pm.east)--([yshift=-4pt]pm.east-|bus.west);
+  \node[above=5pt,text=black] at (7.15,6.6) {10AWG};
+  % ESC và động cơ
+  \foreach \n/\y/\t/\c in {1/8.5/trước phải/CCW,2/6.2/sau trái/CCW,3/3.9/trước trái/CW,4/1.6/sau phải/CW} {
+    \node[box,minimum width=2.2cm,minimum height=1.2cm] (e\n) at (12.0,\y) {\textbf{ESC \n}\\XRotor 40A};
+    \node[box,circle,minimum size=1.2cm] (m\n) at (15.3,\y) {\textbf{M\n}};
+    \node[right=2pt of m\n,align=left] {\t\\\c};
+    \draw[pwr] ([yshift=4pt]bus.east|-e\n.west)--([yshift=4pt]e\n.west);
+    \draw[gnd] ([yshift=-4pt]bus.east|-e\n.west)--([yshift=-4pt]e\n.west);
+    \draw[ph] ([yshift=5pt]e\n.east)--([yshift=5pt]m\n.west|-e\n.east);
+    \draw[ph] (e\n.east)--(m\n.west);
+    \draw[ph] ([yshift=-5pt]e\n.east)--([yshift=-5pt]m\n.west|-e\n.east);
+  }
+  \node[above=5pt,text=black] at (10.0,8.5) {14AWG};
+  % FC và ngoại vi
+  \node[box,minimum width=3.4cm,minimum height=2.4cm] (fc) at (5.0,1.5) {\textbf{Pixhawk 6C Mini}\\Model B\\ArduCopter, Quad X};
+  \node[box,minimum width=2.4cm,minimum height=1.1cm] (gps) at (-0.2,2.4) {\textbf{GPS M10}\\+ la bàn};
+  \node[box,minimum width=2.4cm,minimum height=1.1cm] (rx) at (-0.2,0.6) {\textbf{RX SuperD}\\ELRS, CRSF};
+  \draw[jst] (pm.south)--(pm.south|-fc.north);
+  \node[right,text=black,align=left] at (5.0,3.9) {Cáp 6 chân: 5,2 V,\\đo áp, đo dòng};
+  \draw[jst] (gps.east)--node[above,text=black]{GPS1}(gps.east-|fc.west);
+  \draw[jst] (rx.east)--node[above,text=black]{TELEM2}(rx.east-|fc.west);
+  % Bó dây tín hiệu ESC: một trục chung, rẽ nhánh tới từng ESC
+  \draw[sig] (fc.south)--++(0,-0.5)--(10.3,-0.3)--(10.3,8.5);
+  \foreach \n/\y in {1/8.5,2/6.2,3/3.9,4/1.6} {
+    \draw[sig] (10.3,\y-0.42)--(e\n.west|-0,\y-0.42);
+    \node[text=teal!70!black,font=\scriptsize,fill=white,inner sep=1pt] at (10.3,\y-0.42) {PWM \n};
+  }
+  \node[fill=white,inner sep=1pt] at (7.6,-0.3) {Tín hiệu PWM 1--4 (chỉ nối tín hiệu + GND)};
+  % Chú giải
+  \begin{scope}[shift={(-0.8,-1.3)}]
+    \draw[pwr] (0,0)--(0.7,0); \node[right] at (0.7,0) {Nguồn dương};
+    \draw[gnd] (3.2,0)--(3.9,0); \node[right] at (3.9,0) {Nguồn âm};
+    \draw[sig] (6.2,0)--(6.9,0); \node[right] at (6.9,0) {Tín hiệu ESC};
+    \draw[jst] (9.4,0)--(10.1,0); \node[right] at (10.1,0) {Cáp JST-GH};
+    \draw[ph] (12.6,0)--(13.3,0); \node[right] at (13.3,0) {Ba pha động cơ};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,98 @@
+\appendixtitleon
+\appendixtitletocon
+
+\begin{appendices}
+\setcounter{chapter}{1}
+\chapter{Phụ lục kỹ thuật}
+\vspace{-0.8cm}
+\label{apd:A2}
+
+\section{Nguồn mua linh kiện}
+
+Giá và tình trạng hàng theo bảng BOM của nhóm; cần ghi lại ngày báo giá khi đặt mua.
+
+\begin{longtable}{|p{5.5cm}|p{9cm}|}
+\caption{Link mua linh kiện.}
+\label{tab:A2_link} \\
+\hline
+\textbf{Linh kiện} & \textbf{Link} \\ \hline
+\endfirsthead
+\hline
+\textbf{Linh kiện} & \textbf{Link} \\ \hline
+\endhead
+Pixhawk 6C Mini + PM02 V3 & \url{https://moodfpv.com/san-pham/holybro-pixhawk-6c-mini-m9n-gps/} (chọn bản PM02 V3, không kèm GPS) \\ \hline
+GPS Holybro M10 & \url{https://moodfpv.com/san-pham/gps-holybro-m10-standard-10-pin/} \\ \hline
+SunnySky X4112S 400KV & \url{https://www.taobao.com/list/item/35435981659.htm} \\ \hline
+Hobbywing XRotor 40A & \url{https://vn.shp.ee/xF8qhD6L} \\ \hline
+Pin Ovonic 6S 6000 mAh & \url{https://moodfpv.com/san-pham/pin-lipo-ovonic-fpv-6000mah-6s-22-2v-75c-xt90/} \\ \hline
+RadioMaster Pocket ELRS & \url{https://moodfpv.com/san-pham/tay-dieu-khien-radiomaster-pocket-crush-elrs-radio-controller/} \\ \hline
+BetaFPV SuperD & \url{https://moodfpv.com/san-pham/mach-thu-song-rx-betafpv-superd-elrs-diversity-receiver/} \\ \hline
+Sạc Gens Ace iMars S100 & \url{https://moodfpv.com/san-pham/sac-pin-can-bang-rc-gens-ace-imars-s100-g-tech-ac-100w-2-6s/} \\ \hline
+Khung Tarot, cánh EOLO & Taobao, xem bảng BOM của nhóm \\ \hline
+\end{longtable}
+
+\section{Sơ đồ chân}
+
+\begin{table}[H]
+\centering
+\caption{Kết nối trên FC.}
+\label{tab:A2_pin}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{3.4cm}|p{5.5cm}|p{5cm}|}
+\hline
+\textbf{Cổng FC} & \textbf{Thiết bị} & \textbf{Ghi chú} \\ \hline
+POWER & PM02 V3 & 5,2 V, đo áp và dòng \\ \hline
+GPS1 & GPS Holybro M10 & JST-GH 10 chân \\ \hline
+TELEM2 & BetaFPV SuperD & CRSF, TX và RX nối chéo \\ \hline
+PWM 1 & ESC 1 (trước phải, CCW) & Tín hiệu + GND \\ \hline
+PWM 2 & ESC 2 (sau trái, CCW) & Tín hiệu + GND \\ \hline
+PWM 3 & ESC 3 (trước trái, CW) & Tín hiệu + GND \\ \hline
+PWM 4 & ESC 4 (sau phải, CW) & Tín hiệu + GND \\ \hline
+USB-C & Máy tính & Mission Planner, không cấp nguồn cho động cơ \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Danh sách kiểm tra hiệu chuẩn}
+
+\begin{table}[H]
+\centering
+\caption{Checklist hiệu chuẩn, tháo cánh ở tất cả các bước.}
+\label{tab:A2_calib}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|p{9.8cm}|c|c|}
+\hline
+\textbf{STT} & \textbf{Hạng mục} & \textbf{Đạt} & \textbf{Ngày} \\ \hline
+1 & Đúng firmware, khung Quad X & [ ] & \\ \hline
+2 & Hướng FC khớp với mũi drone trên giao diện & [ ] & \\ \hline
+3 & Hiệu chuẩn gia tốc kế và mức ngang & [ ] & \\ \hline
+4 & Hiệu chuẩn la bàn ngoài trời & [ ] & \\ \hline
+5 & Hiệu chuẩn tay điều khiển, gán chế độ bay & [ ] & \\ \hline
+6 & Hiệu chuẩn dải ga ESC & [ ] & \\ \hline
+7 & Thứ tự và chiều quay động cơ đúng bằng Motor Test & [ ] & \\ \hline
+8 & Áp và dòng khớp với đồng hồ, wattmeter & [ ] & \\ \hline
+9 & Failsafe mất sóng kích hoạt khi tắt tay phát & [ ] & \\ \hline
+10 & Failsafe pin, fence, RTL đúng cấu hình & [ ] & \\ \hline
+11 & Không có cảnh báo pre-arm & [ ] & \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Tham số PID cuối cùng}
+
+\todoNhom{Điền giá trị PID từng trục ở trạng thái không tải và tải 1 kg, kèm phiên bản firmware.}
+
+\section{Nhật ký thử nghiệm}
+
+\begin{table}[H]
+\centering
+\caption{Mẫu nhật ký thử nghiệm.}
+\label{tab:A2_log}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{1.6cm}|p{1.2cm}|p{1.3cm}|p{1.4cm}|p{1.8cm}|p{1.4cm}|p{3.6cm}|}
+\hline
+\textbf{Ngày} & \textbf{Bài} & \textbf{Tải (kg)} & \textbf{Gió (m/s)} & \textbf{Bay (phút)} & \textbf{Pin (V)} & \textbf{Sự cố, tệp log} \\ \hline
+ & & & & & & \\ \hline
+ & & & & & & \\ \hline
+\end{tabular}
+\end{table}
+
+\end{appendices}

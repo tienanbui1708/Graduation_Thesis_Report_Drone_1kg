@@ -1,0 +1,136 @@
+%==============================================================================
+%== template for LATEX poster =================================================
+%==============================================================================
+%
+%--A0 beamer slide-------------------------------------------------------------
+
+% Không có template, SV tự sáng tạo nhưng cần tối thiểu các nội dung: Mã đề tài - Tên đề tài; GV HD; SV thực hiện; Vấn đề giải quyết; Giải pháp; Kết quả.
+
+\documentclass[final]{beamer}
+\usepackage[orientation=portrait,size=a0,
+            scale=1.25         % font scale factor
+           ]{beamerposter}
+
+\geometry{
+  hmargin=2.5cm, % little modification of margins
+}
+
+%
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage[T5]{fontenc}
+\usepackage{tikz}
+\usepackage{multicol}
+\usepackage{ragged2e}
+\usetikzlibrary{arrows,arrows.meta,calc,positioning}
+
+\linespread{1.15}
+%
+%==The poster style============================================================
+\usetheme{sharelatex}
+
+\newcommand{\chuaDo}{\textcolor{red}{[chưa đo]}}
+
+%==Title, date and authors of the poster=======================================
+\title
+[Tp. Hồ Chí Minh, tháng 12/2026] % Conference
+{ % Poster title
+Nghiên cứu, thiết kế và lắp ráp hệ thống drone đa cánh quạt có khả năng mang tải trên 40kg\\ Giai đoạn 1: Quadcopter mang tải 1 kg
+}
+
+\author{ % Authors
+MĐT: HK261-DAGD1-477\\
+GVHD: TS. Nguyễn Hoà Hưng, CN. Trần Nguyễn Minh Duy \\
+SVTH: Thạch Minh Hưng (2311357), Nguyễn Minh Hiển (2310998), Bùi Tiến An (2310002)
+}
+\institute
+[Trường Đại học Bách khoa -- ĐHQG TP.HCM] % General University
+{
+Trường Đại học Bách khoa -- ĐHQG TP.HCM
+}
+\date{\today}
+
+
+
+\begin{document}
+\begin{frame}[t]
+%==============================================================================
+\begin{multicols}{2}
+\justifying
+%==============================================================================
+%==The poster content==========================================================
+%==============================================================================
+
+\section{Đặt vấn đề}
+\begin{itemize}
+    \item Bay được khác với mang tải an toàn: drone cần đủ dự trữ lực đẩy khi gặp gió và khả năng quay về khi có sự cố.
+    \item Bộ kit thương mại đã quyết định sẵn mọi lựa chọn; drone tự chế dùng vi điều khiển phổ thông lại quá nhỏ để mang tải 1 kg lặp lại nhiều lần.
+    \item Nhóm cần học trọn quy trình tính toán, đo lực đẩy, tăng tải và đọc log ở quy mô nhỏ trước khi làm drone tải 50 kg ở giai đoạn 2.
+\end{itemize}
+
+\section{Giải pháp \& Kiến trúc đề xuất}
+
+\begin{figure}
+\centering
+{% Đặt lại cỡ chữ của sơ đồ vì beamerposter phóng to \footnotesize theo khổ A0
+\renewcommand{\footnotesize}{\fontsize{9.5}{11.5}\selectfont}\renewcommand{\scriptsize}{\fontsize{7.5}{9}\selectfont}
+\resizebox{\columnwidth}{!}{\input{figures/tikz_sodo_dauday}}}
+\caption{Sơ đồ đấu dây nguồn và tín hiệu của drone.}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Động lực:} Quad X, khung Tarot Iron Man 650, 4 động cơ SunnySky X4112S 400KV, cánh 15$\times$5,5 inch, ESC Hobbywing XRotor 40A.
+    \item \textbf{Nguồn:} LiPo 6S 6000 mAh 75C (133,2 Wh), PM02 V3, giới hạn dòng 60 A bằng phần mềm.
+    \item \textbf{Điều khiển:} Pixhawk 6C Mini chạy ArduPilot Copter, GPS Holybro M10, ELRS 2,4 GHz, failsafe RTL.
+    \item \textbf{Mua lẻ từ nhiều nguồn:} Linh kiện chính khoảng 22,3 triệu đồng, không dùng kit trọn bộ.
+\end{itemize}
+
+\subsection{Phương pháp thiết kế}
+\begin{itemize}
+    \item Mọi lựa chọn đi theo chuỗi: yêu cầu, phương án, phân tích, kiểm tra tương thích, quyết định, bằng chứng.
+    \item Quy trình thử: bàn lực đẩy, kiểm tra tháo cánh, treo có dây giữ, bay không tải, rồi tăng tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg.
+    \item Tiêu chí dừng: ga treo trên log vượt 60--65\%, sụt áp, quá nhiệt hoặc rung cao.
+\end{itemize}
+
+\section{Kết quả}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Đối chiếu tính toán và đo thực tế.}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Chỉ số} & \textbf{Tính toán} & \textbf{Mục tiêu} & \textbf{Đo} \\
+\hline
+MTOW (kg) & 3,9 & Tối đa 3,9 & \chuaDo \\ \hline
+TWR, giới hạn 60 A & 2,2 & Từ 2,0 & \chuaDo \\ \hline
+Công suất treo đầy tải (W) & 445 & -- & \chuaDo \\ \hline
+Thời gian bay đầy tải (phút) & 14,4 & Từ 10 & \chuaDo \\ \hline
+Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+    \item Cột Tính toán là ước lượng thiết kế, chưa phải kết quả đo. Cập nhật cột Đo và thêm ảnh drone, biểu đồ log trước khi in.
+\end{itemize}
+
+\section{Kết luận \& Hướng phát triển}
+Đề tài xác lập một cấu hình quadcopter mang tải 1 kg có căn cứ tính toán, cùng quy trình lắp ráp, hiệu chuẩn và thử tải có thể dùng lại.
+
+Hướng phát triển:
+\begin{itemize}
+    \item Hoàn thiện đo lực đẩy và thử tải để kiểm chứng số tính toán.
+    \item Bổ sung telemetry và cơ cấu thả tải bằng servo.
+    \item Chuyển giao phương pháp đo và quy trình thử cho drone tải 50 kg ở giai đoạn 2.
+\end{itemize}
+
+%==============================================================================
+%==End of content==============================================================
+%==============================================================================
+
+\end{multicols}
+
+%==============================================================================
+\end{frame}
+\end{document}

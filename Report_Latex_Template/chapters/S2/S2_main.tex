@@ -1,0 +1,57 @@
+\chapter{Các nghiên cứu liên quan}
+
+Chương này khảo sát các nền tảng có liên quan theo năm nhóm: sản phẩm thương mại, drone tự chế trong nước, nền tảng 650 mm dùng Pixhawk, các thử nghiệm mang tải và các hướng tự phát triển FC. Tiêu chí đánh giá xuất phát từ yêu cầu của đề tài: bay chậm có GPS, mang tải 1 kg thường xuyên, FC mở và mua linh kiện từ nhiều nguồn. Một số nguồn là video trình diễn nên chỉ được dùng như bằng chứng tham khảo, không dùng làm số liệu thiết kế.
+
+\section{Các nền tảng thương mại và bộ kit phát triển}
+
+Saolatek S650 Standard là cấu hình bán tại Việt Nam gần nhất với đề tài: khung đường chéo 650 mm, Pixhawk 6C, GPS M10, động cơ SunnySky X4112S KV400, cánh Tarot 1555 và ESC EOLO 50A, tải tối đa công bố 1,2 kg \cite{saolatek_s650}. Giá khởi điểm công bố 1.139 USD. Nhóm dùng sản phẩm này để xác nhận rằng khung, FC, GPS, động cơ và cánh được chọn là tổ hợp khả thi trên thực tế, nhưng không sao chép cấu hình. Điểm khác là nhóm tự lắp ráp, tự cấu hình và dùng một pin 6S 6000 mAh thay vì cụm pin 6S4P của nhà sản xuất.
+
+Holybro X650 Development Kit là bộ kit cùng cỡ 650 mm với Pixhawk 6C, PM02 V3 và GPS M10; hãng công bố giới hạn cất cánh 6,3 kg \cite{holybro_x650}. Thông số này cho thấy cỡ khung và FC đã chọn dư khả năng cho MTOW 3,9 kg, nhưng đây vẫn là kit của một hãng nên không dùng làm phương án mua.
+
+Radiolink M435 có thử tải 3 kg thật và dùng Pixhawk \cite{video_m435}, nhưng định hướng vận tải tốc độ cao và được hãng đóng gói gần như trọn bộ, nên không phù hợp yêu cầu bay chậm và mua đa nguồn.
+
+\section{Các drone tự chế trong nước}
+
+Kênh Sáng Tạo .COM có nhiều video chế tạo drone với quy trình cơ khí và đi dây rõ ràng. Quadcopter KST500 dùng DJI Naza-M V2, động cơ 2212 920KV và cánh 10$\times$4,5 \cite{video_kst500_quad}; phiên bản hexacopter dùng Tarot ZYX-M GPS \cite{video_kst500_hex}. Cả hai bay kiểu GPS ổn định nhưng động lực quá nhỏ cho tải 1 kg và FC không phải nền tảng mở. Video KST500 cũng ghi lại việc cánh 10 inch chạm nhau và phải đổi xuống cánh 8 inch, một ví dụ thực tế về tầm quan trọng của khe hở cánh.
+
+Quadcopter 2,6 m của cùng kênh có thử nâng tạ thật \cite{video_kst_26m,video_kst_26m_nangta}, là tư liệu tốt về phân phối điện công suất lớn, tay đòn và phương pháp tăng tải dần. Tuy nhiên kích thước, chi phí và mức nguy hiểm vượt xa phạm vi của đề tài.
+
+\section{Nền tảng khung 650 mm kết hợp Pixhawk}
+
+Đây là nhóm sát với đề tài nhất về kiến trúc. Các video Tarot 650 + Pixhawk cho thấy quy trình lắp đầy đủ và khả năng bay ngoài trời ổn định, kể cả khi mang GoPro và gimbal \cite{video_tarot650_lapRap,video_tarot650_bay}. Ghi chép \cite{blog_tarot650} mô tả một Tarot 650 dùng Pixhawk, cánh Tarot 1555 và pin 4S 5000 mAh, đạt 13--14 phút mỗi pin; tác giả cũng gặp lỗi mất đồng bộ động cơ -- ESC và phải chỉnh timing. Chi tiết này cho thấy một tổ hợp động cơ -- ESC cần được thử trên bàn trước khi bay.
+
+Video ZD680 cho thấy cỡ khung 650--680 mm với Pixhawk 6C cất cánh theo kiểu GPS \cite{video_zd680}. Video lắp ráp Pixhawk 6C Mini gần đây cung cấp kiến trúc ngoại vi hiện đại dựa trên ArduPilot \cite{video_px6cmini_ardupilot}. Hạn chế chung của nhóm nguồn này là chưa chứng minh trực tiếp khả năng mang tải rời 1 kg, nên nhóm phải tự thử tải.
+
+\section{Các thử nghiệm mang tải}
+
+Video F450 + động cơ 2216 + Pixhawk có thử tải 1 kg \cite{video_f450_1kg}. Nhóm xem đây là bằng chứng thử ngắn hạn ở sát giới hạn, không phải cấu hình vận hành: nhấc được tải khác với mang tải an toàn. Thực nghiệm Halo4 mang 2 kg \cite{video_halo4} không dùng GPS nên không phải cấu hình để sao chép, nhưng gợi ý cách thử: gắn chắc tải gần trọng tâm, cất lên thấp, quan sát khả năng giữ độ cao và phản ứng điều khiển.
+
+\section{Các hướng tự phát triển bộ điều khiển bay}
+
+Đồ án \cite{hk253datn059} xây dựng drone trinh sát với FC tự phát triển trên ESP32, gồm PID đa tầng, lọc Kalman, GPS và truyền hình ảnh. Chuỗi video của Green Technology tự thiết kế phần cứng FC trên STM32, nạp firmware và chỉnh PID \cite{video_greentech_fc}. Hai nguồn này có giá trị học thuật toán, nhưng đều ở quy mô drone nhỏ và chưa đủ độ tin cậy, GPS và tải trọng để áp dụng cho drone gần 4 kg.
+
+Về mặt hệ sinh thái, các khảo sát cho thấy FC mã nguồn mở đã đủ trưởng thành cho nghiên cứu \cite{lim2012build,ebeid2018survey}. PX4 \cite{meier2015px4} và ArduPilot \cite{ardupilot_docs} đều cung cấp sẵn ước lượng trạng thái, điều khiển vị trí và ghi log, đồng thời cho phép sửa mã nguồn.
+
+\section{Tổng kết và khoảng trống nghiên cứu}
+
+Bảng \ref{tab:S2_sosanh} tổng hợp mức đáp ứng các tiêu chí của đề tài. Không có một nguồn nào đáp ứng đồng thời bốn tiêu chí. Vì vậy đề tài không sao chép một cấu hình mà tổng hợp từ nhiều nguồn và tự xác lập căn cứ cho từng nhóm linh kiện. Khoảng trống đề tài cần lấp đầy là: \textit{một cấu hình 650 mm tự tích hợp, được kiểm chứng bằng số đo lực đẩy và thử tải tăng dần, với quy trình có thể tái sử dụng}.
+
+\begin{table}[H]
+\centering
+\caption{So sánh các nền tảng tham khảo với yêu cầu của đề tài.}
+\label{tab:S2_sosanh}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4.5cm}|p{2.1cm}|p{2.1cm}|p{1.7cm}|p{2.1cm}|}
+\hline
+\textbf{Nền tảng} & \textbf{Bay GPS chậm} & \textbf{Tải 1 kg thường xuyên} & \textbf{FC mở} & \textbf{Mua đa nguồn} \\ \hline
+Saolatek S650 Standard & Đạt & Đạt (công bố) & Đạt & Không (kit) \\ \hline
+Radiolink M435 & Không (tốc độ cao) & Đạt & Đạt & Không \\ \hline
+KST500 Quad/Hexa & Đạt & Không & Không & Một phần \\ \hline
+Quadcopter KST 2,6 m & Đạt & Dư tải, quá lớn & Chưa rõ & Một phần \\ \hline
+F450 + 2216 + Pixhawk & Đạt & Sát giới hạn & Đạt & Đạt \\ \hline
+Tarot 650 + Pixhawk & Đạt & Chưa chứng minh & Đạt & Đạt \\ \hline
+FC tự làm (ESP32, STM32) & Một phần & Không & Đạt & Đạt \\ \hline
+\textbf{Đề tài này} & \textbf{Mục tiêu} & \textbf{Mục tiêu, cần đo} & \textbf{Đạt} & \textbf{Đạt} \\ \hline
+\end{tabular}
+\end{table}

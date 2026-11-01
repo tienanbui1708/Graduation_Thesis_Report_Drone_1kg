@@ -1,0 +1,125 @@
+\section{Chỉ số đánh giá}
+
+Sai số bám được tính từ cặp tín hiệu mong muốn $y_k^{*}$ và thực tế $y_k$ trên $N$ mẫu:
+\begin{equation}
+    \mathrm{MAE} = \frac{1}{N}\sum_{k=1}^{N}\left|y_k - y_k^{*}\right|,
+    \qquad
+    \mathrm{RMSE} = \sqrt{\frac{1}{N}\sum_{k=1}^{N}\left(y_k - y_k^{*}\right)^2}
+\end{equation}
+Các chỉ số khác gồm: độ vọt lố và thời gian xác lập của đáp ứng góc, mức ga treo, dòng và công suất treo, rung trên ba trục, số lần clipping, thời lượng bay, năng lượng tiêu thụ trên mỗi phút và tỷ lệ hoàn thành nhiệm vụ.
+
+\section{Kết quả đo}
+
+\subsection{Khối lượng thực tế}
+
+\begin{table}[H]
+\centering
+\caption{Khối lượng đo so với thiết kế.}
+\label{tab:S6_khoiluong}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{6.5cm}|c|c|}
+\hline
+\textbf{Trạng thái} & \textbf{Thiết kế (kg)} & \textbf{Đo (kg)} \\ \hline
+Drone có pin, không tải & Tối đa 2,9 & \chuaDo \\ \hline
+Drone đầy tải 1 kg & Tối đa 3,9 & \chuaDo \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Lực đẩy một động cơ (T0)}
+
+\begin{table}[H]
+\centering
+\caption{Lực đẩy đo ở 6S với cánh 15$\times$5,5.}
+\label{tab:S6_thrust}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Ga (\%)} & \textbf{Áp (V)} & \textbf{Dòng (A)} & \textbf{Công suất (W)} & \textbf{Lực đẩy (g)} & \textbf{g/W} & \textbf{Nhiệt ($^\circ$C)} \\ \hline
+25 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+50 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+75 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+100 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+\end{tabular}
+\end{table}
+
+Từ Bảng \ref{tab:S6_thrust} tính lại TWR thật và đối chiếu với Mục \ref{sec:S4_dotincay}.
+
+\subsection{Thử tải tăng dần (T5)}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả tăng tải.}
+\label{tab:S6_taitang}
+\renewcommand{\arraystretch}{1.2}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Tải (kg)} & \textbf{Ga treo (\%)} & \textbf{Dòng (A)} & \textbf{P (W)} & \textbf{Áp cell min (V)} & \textbf{Rung} & \textbf{Nhiệt ($^\circ$C)} & \textbf{Bay (phút)} \\ \hline
+0 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+0,25 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+0,5 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+0,75 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+1,0 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
+\end{tabular}}
+\end{table}
+
+\subsection{Chất lượng điều khiển (T4, T5)}
+
+\begin{table}[H]
+\centering
+\caption{Chất lượng bám theo trạng thái tải.}
+\label{tab:S6_bam}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{6.2cm}|c|c|}
+\hline
+\textbf{Chỉ số} & \textbf{Không tải} & \textbf{Tải 1 kg} \\ \hline
+RMSE roll, pitch ($^\circ$) & \chuaDo & \chuaDo \\ \hline
+Độ vọt lố đáp ứng góc (\%) & \chuaDo & \chuaDo \\ \hline
+Thời gian xác lập (s) & \chuaDo & \chuaDo \\ \hline
+RMSE giữ độ cao (m) & \chuaDo & \chuaDo \\ \hline
+RMSE giữ vị trí Loiter (m) & \chuaDo & \chuaDo \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Failsafe và nhiệm vụ (T6, T7)}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm tra failsafe và nhiệm vụ.}
+\label{tab:S6_failsafe}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{6.5cm}|p{4cm}|c|}
+\hline
+\textbf{Bài kiểm tra} & \textbf{Kỳ vọng} & \textbf{Kết quả} \\ \hline
+Mất sóng & RTL & \chuaDo \\ \hline
+Pin yếu & RTL hoặc hạ cánh & \chuaDo \\ \hline
+Chạm fence & RTL & \chuaDo \\ \hline
+Sai số điểm hạ RTL (m) & Trong sai số GPS & \chuaDo \\ \hline
+Nhiệm vụ 300 m, thời gian (phút) & Không quá 8 & \chuaDo \\ \hline
+Pin còn lại sau nhiệm vụ (\%) & Từ 20 & \chuaDo \\ \hline
+Tỷ lệ hoàn thành nhiệm vụ (\%) & \todoNhom{đặt số lần thử} & \chuaDo \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Đánh giá so với yêu cầu}
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu tính toán, mục tiêu và đo thực tế.}
+\label{tab:S6_doichieu}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{5.8cm}|c|c|c|}
+\hline
+\textbf{Chỉ số} & \textbf{Tính toán} & \textbf{Mục tiêu} & \textbf{Đo} \\ \hline
+TWR ở MTOW, giới hạn 60 A & 2,2 & Từ 2,0 & \chuaDo \\ \hline
+\texttt{MOT\_THST\_HOVER} đầy tải & 0,37 & 0,35--0,45 & \chuaDo \\ \hline
+Công suất treo đầy tải (W) & 445 & -- & \chuaDo \\ \hline
+Thời gian bay đầy tải (phút) & 14,4 & Từ 10 & \chuaDo \\ \hline
+Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Thảo luận}
+
+\todoNhom{Sau khi có số đo: giải thích sai lệch so với tính toán, bậc tải cao nhất đạt được và nguyên nhân giới hạn, ảnh hưởng của tải tới PID và rung, bài học cho giai đoạn 2.}

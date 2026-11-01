@@ -1,0 +1,60 @@
+\chapter{An toàn bay}
+
+Drone gần 4 kg với cánh 15 inch và pin LiPo 6S có thể gây thương tích nghiêm trọng. An toàn là điều kiện bắt buộc cho mọi bài thử, không phải phần bổ sung sau cùng.
+
+\section{Quy định pháp luật}
+\label{sec:phaply}
+
+Hoạt động của tàu bay không người lái tại Việt Nam chịu sự điều chỉnh của Luật Phòng không nhân dân 2024 \cite{luat_pknd2024}, Nghị định 288/2025/NĐ-CP \cite{nd288_2025} và Thông tư 78/2026/TT-BCA về đăng ký, quản lý \cite{tt78_2026}. Theo các nguồn nhóm đã tham khảo, drone phải được đăng ký trước khi khai thác, chuyến bay phải được cấp phép trừ các trường hợp miễn, và người điều khiển thiết bị từ 0,25 kg trở lên cần giấy phép phù hợp. Drone của đề tài nặng khoảng 3,9 kg nên không thuộc diện miễn dành cho thiết bị dưới 0,25 kg.
+
+Nhóm chưa đối chiếu toàn văn các văn bản này. Trước khi bay ngoài trời, nhóm phải xác nhận thủ tục với GVHD và cơ quan có thẩm quyền, hoặc thực hiện trong khu vực được phép. Các bài T0--T2 không cần cất cánh nên có thể thực hiện độc lập với thủ tục bay. \todoNhom{Ghi rõ số giấy phép, địa điểm bay hoặc phương án thay thế đã thống nhất với GVHD.}
+
+\section{An toàn pin LiPo}
+
+\begin{itemize}
+    \item Sạc cân bằng trong túi chống cháy, có người giám sát. Không sạc pin phồng, móp.
+    \item Sạc S100 100 W chỉ cấp được khoảng 4 A ở 6S, nên mỗi lần sạc pin 6000 mAh mất hơn 1,5 giờ. Một buổi thử với một pin có số chuyến rất hạn chế, cần lên kế hoạch trước.
+    \item Không xả dưới ngưỡng; sau bay đo áp từng cell. Lưu trữ dài ngày ở khoảng 3,8 V/cell.
+\end{itemize}
+
+\section{Kiểm tra trước chuyến bay}
+
+\begin{enumerate}
+    \item \textbf{Khung:} Tay gập khóa chặt, ốc động cơ, càng đáp, không có vết nứt.
+    \item \textbf{Cánh:} Đúng chiều, siết chặt, không sứt mẻ.
+    \item \textbf{Pin và tải:} Áp từng cell, dây giữ pin chắc, tải cố định, trọng tâm đúng.
+    \item \textbf{Liên kết:} Bật tay phát trước khi cấp nguồn drone; kiểm tra các kênh và công tắc.
+    \item \textbf{GPS:} Đủ vệ tinh, HDOP đạt, không có cảnh báo EKF, la bàn đúng hướng.
+    \item \textbf{Thủ tục:} Khu vực trống, gió đạt, có người quan sát, thông báo trước khi arm.
+    \item \textbf{Sau bay:} Tháo pin, đo nhiệt, kiểm tra ốc, lưu log.
+\end{enumerate}
+
+\section{Sổ rủi ro}
+
+\begin{longtable}{|p{3.9cm}|c|c|p{6.7cm}|}
+\caption{Sổ rủi ro.}
+\label{tab:S7_rui_ro} \\
+\hline
+\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\endfirsthead
+\hline
+\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\endhead
+Vi phạm quy định bay & Vừa & Cao & Xác nhận thủ tục trước khi bay ngoài trời \\ \hline
+Cánh gây thương tích & Vừa & Rất cao & Tháo cánh khi cấu hình; giữ khoảng cách; có người quan sát \\ \hline
+Mất sóng & Vừa & Cao & Failsafe RTL, thử ở T1 và T6 \\ \hline
+Cháy pin & Thấp & Rất cao & Túi chống cháy, smoke stopper, kiểm tra cell \\ \hline
+Lực đẩy thấp hơn tính toán & Vừa & Cao & T0 trước khi bay; giảm tải 0,8--0,9 kg nếu cần \\ \hline
+Vượt khối lượng & Vừa & Vừa & Cân thực tế; giới hạn 4,0 kg \\ \hline
+Quá dòng PM02 & Thấp & Cao & \texttt{MOT\_BAT\_CURR\_MAX} = 60 \\ \hline
+Mất đồng bộ động cơ -- ESC & Vừa & Rất cao & Thử nhanh ga trên bàn ở T0; chỉnh timing nếu cần \\ \hline
+Nhiễu la bàn & Vừa & Vừa & Đặt GPS xa dây nguồn; bù dòng \\ \hline
+Rung cao & Vừa & Vừa & Cân bằng cánh, gá giảm rung, notch \\ \hline
+Mất động cơ (không có dự phòng) & Thấp & Rất cao & Kiểm tra trước bay; bay trong vùng trống \\ \hline
+Linh kiện TQ về chậm & Cao & Vừa & Đặt sớm, có phương án thay thế \\ \hline
+Không có pin dự phòng & Cao & Thấp & Lập lịch thử theo thời gian sạc \\ \hline
+\end{longtable}
+
+\section{Bảo trì}
+
+Sau mỗi buổi bay kiểm tra ốc động cơ, ổ bi, cánh và đầu nối; thay cánh khi có vết nứt. Ghi nhật ký mỗi chuyến gồm mã pin, số phút bay và sự cố, để theo dõi độ suy giảm của pin và linh kiện.

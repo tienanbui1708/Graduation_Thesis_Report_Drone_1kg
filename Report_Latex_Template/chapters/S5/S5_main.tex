@@ -1,0 +1,159 @@
+\chapter{Chế tạo và hiện thực hệ thống}
+
+Chương này trình bày danh mục vật tư, quy trình lắp ráp, cấu hình firmware, hiệu chuẩn và tinh chỉnh. Cấu hình được chốt ngày 18/10/2026. Các bước dưới đây là quy trình đã thiết kế; phần ghi nhận thực tế được đánh dấu TODO để cập nhật trong khi lắp ráp. \todoNhom{Ghi trạng thái mua hàng và lắp ráp hiện tại, ảnh từng bước.}
+
+\section{Danh mục vật tư và nguồn mua}
+
+Linh kiện được mua lẻ từ nhiều nguồn, trong đó động cơ, khung và cánh đặt từ Trung Quốc, phần còn lại mua trong nước. Bảng \ref{tab:S5_bom} tóm tắt BOM; link mua chi tiết nằm ở Phụ lục \ref{apd:A2}. Chi phí linh kiện chính là từ 21.955.200 đến 22.355.200 đồng tùy giá động cơ.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục vật tư chính.}
+\label{tab:S5_bom}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|c|p{7.6cm}|c|r|}
+\hline
+\textbf{STT} & \textbf{Linh kiện} & \textbf{Nguồn} & \textbf{Giá (đồng)} \\ \hline
+1 & Pixhawk 6C Mini Model B + PM02 V3 & VN & 6.500.000 \\ \hline
+2 & GPS Holybro M10 V2 Standard 10-pin & VN & 1.650.000 \\ \hline
+3 & 4 $\times$ SunnySky X4112S 400KV & TQ & 4.000.000--4.400.000 \\ \hline
+4 & 4 $\times$ Hobbywing XRotor 40A 2--6S, không BEC & VN & 1.435.200 \\ \hline
+5 & Pin Ovonic 6S 6000 mAh 75C XT90 & VN & 1.770.000 \\ \hline
+6 & RadioMaster Pocket ELRS & VN & 1.890.000 \\ \hline
+7 & BetaFPV SuperD 2,4 GHz True Diversity & VN & 550.000 \\ \hline
+8 & Khung Tarot Iron Man 650 TL65B01 & TQ & 2.330.000 \\ \hline
+9 & 2 cặp cánh EOLO 1555 & TQ & 850.000 \\ \hline
+10 & Sạc Gens Ace iMars S100 100 W & VN & 980.000 \\ \hline
+\multicolumn{3}{|r|}{\textbf{Tạm tính}} & \textbf{21.955.200--22.355.200} \\ \hline
+\end{tabular}
+\end{table}
+
+BOM trên chưa gồm ốc vít, dây điện, đầu XT90, UBEC, dụng cụ đo và giá treo tải; nhóm ước tính phần này khoảng 2 triệu đồng, nên tổng chi phí dự kiến khoảng 24 triệu đồng, vượt ngân sách 23 triệu. Thiết kế cần ba bộ cánh, trong khi BOM mới có hai cặp. Ngoài ra, hình trang bán của nhà cung cấp cho thấy mức giá 6.500.000 đồng ứng với bộ có kèm GPS M10, trong khi BOM ghi bản không GPS và mua GPS riêng 1.650.000 đồng. \todoNhom{Xác nhận bộ FC có kèm GPS hay không, sau đó chốt dự toán cuối; tài liệu tiến độ còn ghi 21.631.200 đồng.}
+
+\begin{table}[H]
+\centering
+\caption{Linh kiện thay thế.}
+\label{tab:S5_backup}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.2cm}|p{4.5cm}|p{6.4cm}|}
+\hline
+\textbf{Linh kiện} & \textbf{Thay thế} & \textbf{Ghi chú} \\ \hline
+ESC & AM32 60--65A & Phải thử bàn lực trước khi bay \\ \hline
+Cánh & Tarot 1555 gập & Kiểm tra kẹp cánh và khe hở \\ \hline
+Khung & Khung carbon 650 mm tương đương & Phải giữ khoảng cách động cơ \\ \hline
+Động cơ & \todoNhom{chọn} & T-Motor MN4014 vượt ngân sách \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Quy trình lắp ráp}
+
+\subsection{Khung và cơ khí}
+
+\begin{enumerate}
+    \item Lắp tay gập, tấm trên, tấm dưới và càng đáp theo hướng dẫn khung. Kiểm tra độ chắc của khớp gập khi ở trạng thái bay.
+    \item Gắn động cơ lên đế bằng 4 ốc M3, tra Loctite 243 cho ốc kim loại. Kiểm tra chiều dài ốc để không chạm cuộn dây.
+    \item Đặt đúng động cơ theo quy ước Hình \ref{fig:S3_quadx}: M1 và M2 quay CCW, M3 và M4 quay CW.
+    \item Chưa lắp cánh ở bước này.
+\end{enumerate}
+
+\subsection{Hệ thống nguồn}
+
+\begin{enumerate}
+    \item Thay jack XT60 và dây 12AWG có sẵn trên PM02 V3 bằng XT90 và dây 10AWG ở cả hai đầu.
+    \item Làm dây chia 1$\rightarrow$4 với dây chính 10AWG và nhánh 14AWG. Không dùng PDB.
+    \item Nối đúng cực tính, bọc co nhiệt, cố định dây tránh xa cánh và GPS.
+    \item Dùng đồng hồ vạn năng kiểm tra chập mạch giữa dương và âm trước khi cấp nguồn.
+\end{enumerate}
+
+\subsection{ESC và động cơ}
+
+\begin{enumerate}
+    \item Cố định ESC trên tay khung, bảo đảm thoáng khí. Tùy khung, có thể cần nối dài dây để luồn qua ống tay.
+    \item Nối ba pha ESC vào động cơ qua đầu bullet 3,5 mm. Đảo hai pha bất kỳ nếu chiều quay sai.
+    \item Nối dây tín hiệu ESC vào PWM 1--4 của FC đúng thứ tự, chỉ nối tín hiệu và GND.
+\end{enumerate}
+
+\subsection{FC, GPS và máy thu}
+
+\begin{enumerate}
+    \item Gắn FC gần tâm khung bằng băng xốp, mũi tên hướng về phía trước.
+    \item Lắp cột GPS, mũi tên GPS cùng hướng với FC, cách dây nguồn tối thiểu 15 cm. Cắm vào GPS1.
+    \item Nối SuperD vào TELEM2, chéo TX -- RX. Đặt hai anten vuông góc, tránh vật dẫn carbon.
+    \item Cắm cáp 6 chân từ PM02 V3 vào cổng POWER.
+\end{enumerate}
+
+\subsection{Cấp nguồn lần đầu}
+
+Lần đầu luôn cấp nguồn qua smoke stopper, không lắp cánh. Quan sát đèn FC, âm ESC và nhiệt của linh kiện, rồi mới cắm trực tiếp pin. \todoNhom{Chèn ảnh drone sau lắp ráp và ghi lại khối lượng cân thực tế vào Bảng \ref{tab:S4_mass}.}
+
+\section{Nạp và cấu hình firmware}
+
+Firmware ArduPilot Copter được nạp bằng Mission Planner qua USB. Bảng \ref{tab:S5_params} liệt kê các tham số thiết kế. Tên tham số có thể khác giữa các phiên bản firmware, vì vậy phải đối chiếu với tài liệu của đúng phiên bản đã nạp. GPS M10 yêu cầu ArduPilot từ 4.3 trở lên. \todoNhom{Ghi phiên bản ArduCopter đã nạp.}
+
+\begin{longtable}{|p{5.2cm}|p{2.9cm}|p{6cm}|}
+\caption{Các tham số ArduPilot chính.}
+\label{tab:S5_params} \\
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ý nghĩa} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ý nghĩa} \\ \hline
+\endhead
+\texttt{FRAME\_CLASS}, \texttt{FRAME\_TYPE} & 1, 1 & Quad, dạng X \\ \hline
+\texttt{SERIAL2\_PROTOCOL} & 23 & Nhận RC trên TELEM2 \\ \hline
+\texttt{RSSI\_TYPE} & 3 & Lấy RSSI từ giao thức RC \\ \hline
+\texttt{RC\_OPTIONS} (bit 13) & Bật & Tốc độ baud 420k cho ELRS \\ \hline
+\texttt{BATT\_MONITOR} & 4 & Đo áp và dòng analog từ PM02 \\ \hline
+\texttt{BATT\_VOLT\_MULT} & 18,182 & Hệ số đo áp PM02 V3 \\ \hline
+\texttt{BATT\_AMP\_PERVLT} & 36,364 & Hệ số đo dòng PM02 V3 \\ \hline
+\texttt{BATT\_CAPACITY} & 6000 & Dung lượng pin (mAh) \\ \hline
+\texttt{MOT\_BAT\_CURR\_MAX} & 60 & Giới hạn dòng theo PM02 V3 \\ \hline
+\texttt{MOT\_PWM\_TYPE} & 0 & PWM chuẩn \\ \hline
+\texttt{MOT\_BAT\_VOLT\_MAX} & 25,2 & 4,2 V/cell \\ \hline
+\texttt{MOT\_BAT\_VOLT\_MIN} & 19,8 & 3,3 V/cell \cite{ardupilot_tuning_setup} \\ \hline
+\texttt{BATT\_LOW\_VOLT} & 21,0 & 3,5 V/cell dưới tải \\ \hline
+\texttt{BATT\_FS\_LOW\_ACT} & 2 & RTL khi pin yếu \\ \hline
+\texttt{BATT\_CRT\_VOLT}, \texttt{BATT\_FS\_CRT\_ACT} & \todoNhom{chốt}, 1 & Hạ cánh khi pin rất yếu \\ \hline
+\texttt{FS\_THR\_ENABLE} & 1 & RTL khi mất sóng \\ \hline
+\texttt{FENCE\_ENABLE} & 1 & Bật giới hạn vùng bay \\ \hline
+\texttt{FENCE\_ALT\_MAX} & 30 & Trần 30 m \\ \hline
+\texttt{FENCE\_RADIUS} & 300 & Bán kính danh định, tăng lên 500 khi đủ điều kiện \\ \hline
+\texttt{RTL\_ALT} & \todoNhom{chốt theo bãi bay} & Độ cao quay về, thấp hơn trần 30 m \\ \hline
+\end{longtable}
+
+Do ESC không có telemetry RPM, bộ lọc notch được đặt theo ga (\texttt{INS\_HNTCH\_MODE} = 1) dựa trên phân tích log rung.
+
+\section{Hiệu chuẩn}
+
+Thực hiện theo thứ tự sau, tháo cánh ở tất cả các bước. Danh sách kiểm tra đầy đủ nằm ở Phụ lục \ref{apd:A2}.
+
+\begin{enumerate}
+    \item \textbf{Gia tốc kế:} Đặt FC theo sáu mặt, sau đó hiệu chuẩn mức ngang khi drone trên mặt phẳng.
+    \item \textbf{La bàn:} Hiệu chuẩn ngoài trời, xa vật kim loại, sau đó bù dòng nếu cần vì dây nguồn gây nhiễu.
+    \item \textbf{Tay điều khiển:} Hiệu chuẩn dải kênh và gán công tắc chế độ bay.
+    \item \textbf{ESC:} Hiệu chuẩn dải ga cho cả bốn ESC, sau đó kiểm tra động cơ khởi động đồng thời.
+    \item \textbf{Đo pin:} So điện áp và dòng hiển thị với đồng hồ và wattmeter, chỉnh hệ số nếu lệch.
+    \item \textbf{Hướng động cơ:} Dùng Motor Test để kiểm tra thứ tự và chiều quay.
+\end{enumerate}
+
+\section{Tinh chỉnh bộ điều khiển}
+
+\begin{enumerate}
+    \item Bắt đầu bay không tải với PID mặc định, kiểm tra rung trên log.
+    \item Đặt notch dựa trên phổ rung, chạy lại kiểm tra.
+    \item Chạy AutoTune từng trục khi gió nhẹ. Ghi lại giá trị trước và sau.
+    \item Lặp lại kiểm tra đáp ứng khi tăng tải. Tải 1 kg làm tăng quán tính nên có thể cần bộ PID riêng.
+    \item Kiểm tra \texttt{MOT\_THST\_HOVER} (mức ga treo học được) ở từng bậc tải.
+\end{enumerate}
+
+Giá trị PID cuối cùng được ghi ở Phụ lục \ref{apd:A2}. \todoNhom{Điền giá trị PID sau khi tinh chỉnh.}
+
+\section{Ghi và phân tích dữ liệu}
+
+Cấu hình cơ sở không có telemetry tầm xa, nên dữ liệu được ghi trên thẻ nhớ FC dưới dạng log nhị phân và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCOU} (đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{GPS} và \texttt{CTUN} (điều khiển độ cao).
+
+\section{Khả năng mở rộng phần mềm}
+
+Để đáp ứng yêu cầu FC lập trình được, nhóm có ba mức can thiệp: tham số, script Lua trên FC và sửa mã C++ của ArduPilot. Giai đoạn 1 chủ yếu dùng mức tham số. \todoNhom{Nếu có script hoặc sửa mã, mô tả ở đây và đưa mã vào Phụ lục B.}

@@ -43,17 +43,16 @@ Tham số `pages=-` dùng để chèn toàn bộ các trang của PDF.
 
 | Nhóm | File | Nội dung |
 |:---|:---|:---|
-| Bản đã ký | `1_PhieuNV_signed.pdf` | Phiếu nhiệm vụ đồ án |
-| Bản đã ký | `2_PhieuChamHD_signed.pdf` | Phiếu chấm hướng dẫn |
-| Bản đã ký | `3_PhieuChamPB_signed.pdf` | Phiếu chấm phản biện |
 | Bản chưa ký | `1_PhieuNV.pdf` | Phiếu nhiệm vụ đồ án |
 | Bản chưa ký | `2_PhieuChamHD.pdf` | Phiếu chấm hướng dẫn |
 | Bản chưa ký | `3_PhieuChamPB.pdf` | Phiếu chấm phản biện |
 | File gốc | `Phieu.docx` | File Word, không được LaTeX chèn trực tiếp |
 
-Thông thường nên sử dụng các file có hậu tố `_signed.pdf`.
+Khi nhóm có phiếu đã ký, đặt tên file có hậu tố `_signed.pdf` theo đúng dòng `\includepdf` trong `main.tex`. Phiếu đã ký của nhóm khác trong folder mẫu không được đưa vào repo này vì repo công khai.
 
 ## 2. Các file cần chỉnh sửa
+
+Tên đề tài, GVHD, hội đồng, họ tên và MSSV chỉ cần sửa một lần tại `thesis_info.tex`.
 
 Các đường dẫn dưới đây tính từ thư mục `Report_Latex_Template/`.
 
@@ -108,7 +107,7 @@ Thêm các mục BibTeX vào `Report_Latex_Template/refs_list.bib`, sau đó tr�
 
 Không nên đưa nguồn vào báo cáo nếu nguồn đó không được sử dụng hoặc không được trích dẫn trong nội dung.
 
-Trong template mới, dòng `\include{references}` trong `main.tex` đang được comment vì chưa có tài liệu tham khảo và chưa có lệnh `\cite{...}`. Sau khi nhóm thêm nguồn và trích dẫn, bỏ dấu `%` ở dòng này rồi chạy BibTeX.
+Báo cáo đã có trích dẫn nên dòng `\include{references}` trong `main.tex` đang được bật. Sau khi thêm nguồn mới, cần chạy lại BibTeX.
 
 ## 5. Luồng viết báo cáo drone
 
@@ -180,6 +179,6 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-Nếu đã có trích dẫn BibTeX và đã bật `\include{references}`, chạy thêm `bibtex main` giữa hai lần chạy `pdflatex`. Không chạy `bibtex main` khi báo cáo chưa có lệnh `\cite{...}`, vì BibTeX sẽ báo không tìm thấy citation. Sau khi biên dịch, kiểm tra mục lục, danh mục hình/bảng, số trang, các bảng dài, hình ảnh và các trang scan.
+Báo cáo đã bật tài liệu tham khảo nên cần chạy `bibtex main` giữa hai lần chạy `pdflatex`. Sau khi biên dịch, kiểm tra mục lục, danh mục hình/bảng, số trang, các bảng dài, hình ảnh và các trang scan.
 
 Các dòng `\includepdf` trong `main.tex` vẫn đang được comment. Chỉ bỏ dấu `%` sau khi nhóm đã đặt đúng file scan của mình vào `Report_Latex_Template/PhieuScan/`.

@@ -1,0 +1,294 @@
+% ===================================================
+% 1. PACKAGES - CÁC GÓI THƯ VIỆN
+% ===================================================
+
+% --- Encoding & Language ---
+\usepackage[utf8]{inputenc} % Thường mặc định, nhưng nên khai báo rõ
+\usepackage{vntex}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx}[ptm] % Font Times New Roman like
+\usepackage[fontsize=13pt]{scrextend} % Chỉnh font size cơ bản
+
+% --- Layout & Geometry ---
+\usepackage{geometry}
+\usepackage{a4wide}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{indentfirst} % Thụt đầu dòng đoạn đầu tiên
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{lastpage}
+\usepackage{blindtext}
+\usepackage{appendix}
+\usepackage{multicol}
+
+% --- Math & Sciences ---
+\usepackage{amsmath, amssymb, latexsym}
+\usepackage{amsfonts}
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+
+% --- Tables ---
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{hhline}
+\usepackage{booktabs}
+\usepackage{longfbox}
+
+% --- Graphics & Colors ---
+\usepackage{graphicx}
+\usepackage{graphics}
+\usepackage{epsfig}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows,arrows.meta,snakes,backgrounds,calc,positioning,shapes.geometric,fit}
+\usepackage{pdfpages}
+\usepackage{rotating}
+\usepackage{ragged2e}
+\usepackage[normalem]{ulem} % Gạch chân
+
+% --- Lists ---
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{minted}
+\usepackage{listings}
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\small,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=false,
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+    tabsize=4,
+    showstringspaces=false,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{teal},
+    captionpos=b
+}
+\lstdefinestyle{plain}{
+    language={},
+    basicstyle=\ttfamily\small,
+    frame=single,
+    breaklines=true,
+    keywordstyle=\color{black},
+    commentstyle=\color{black},
+    stringstyle=\color{black}
+}
+
+% --- Algorithms ---
+% Lưu ý: Bạn đang dùng hỗn hợp algorithm2e và algorithmic, có thể gây conflict.
+% Mình giữ nguyên theo yêu cầu, nhưng nên cân nhắc chỉ dùng 1 loại.
+% % \usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+% --- Bibliography ---
+% \usepackage[style=ieee,sorting=none]{biblatex}
+
+% --- Hyperlinks (Nên load cuối cùng) ---
+\usepackage{hyperref}
+\hypersetup{
+    urlcolor=blue,
+    linkcolor=black,
+    citecolor=black,
+    colorlinks=true,
+    bookmarksnumbered=true
+}
+\usepackage{comment}
+\usepackage{xurl}
+
+% ===================================================
+% 2. CONFIGURATION - CẤU HÌNH CHI TIẾT
+% ===================================================
+
+
+% --- Vietnamese Labels (Tên tiếng Việt) ---
+\AtBeginDocument{\renewcommand*\contentsname{Mục lục}}
+\AtBeginDocument{\renewcommand*\refname{Danh mục tài liệu tham khảo}}
+\AtBeginDocument{\renewcommand*\bibname{Danh mục tài liệu tham khảo}}
+\AtBeginDocument{\renewcommand*\tablename{Bảng}}
+\AtBeginDocument{\renewcommand*\figurename{Hình}}
+\AtBeginDocument{\renewcommand*\chaptername{Chương}}
+\AtBeginDocument{\renewcommand*\listtablename{Danh mục bảng}}
+\AtBeginDocument{\renewcommand*\listfigurename{Danh mục hình ảnh}}
+\AtBeginDocument{\renewcommand*\appendixname{Phụ lục}}
+\AtBeginDocument{\floatname{algorithm}{Giải thuật}}
+
+% --- Page Layout (Geometry) ---
+% --- Page Layout (Geometry) & Footer ---
+\ifprintversion
+    % CẤU HÌNH CHO BẢN IN GIẤY (2 MẶT)
+    \def\thesislayout{
+        \newgeometry{
+            a4paper,
+            total={210mm,297mm},
+            inner=30mm, % Lề đóng gáy
+            outer=20mm, % Lề ngoài
+            top=20mm,
+            bottom=20mm
+        }
+    }
+    \def\thesisheadlayout{
+        \geometry{
+            a4paper,
+            total={210mm,297mm},
+            inner=40mm, % Bìa thường cần gáy rộng hơn chút
+            outer=30mm,
+            top=30mm,
+            bottom=30mm
+        }
+    }
+    
+    % CẤU HÌNH CHO TRANG TRỐNG TỰ ĐỘNG (INTENTIONALLY LEFT BLANK)
+    \fancypagestyle{blankpage}{
+        \fancyhf{} 
+        \fancyfoot[C]{\thepage} % Số trang căn giữa
+        \renewcommand{\headrulewidth}{0pt} % Không đường kẻ trên
+        \renewcommand{\footrulewidth}{0pt} % Không đường kẻ dưới
+    }
+
+    \makeatletter
+    \def\cleardoublepage{\clearpage\if@twoside \ifodd\c@page\else
+        \null
+        \vfill
+        \begin{center}
+            \textbf{\textit{Trang này được cố ý để trống!}}
+        \end{center}
+        \vfill
+        \thispagestyle{blankpage}
+        \newpage
+        \if@twocolumn\hbox{}\newpage\fi\fi\fi}
+    \makeatother
+
+\else
+    % CẤU HÌNH CHO BẢN MỀM PDF NỘP ONLINE (1 MẶT)
+    \def\thesislayout{ 
+        \newgeometry{
+            a4paper,
+            total={210mm,297mm},
+            left=30mm,
+            top=20mm,
+            bottom=20mm,
+            right=20mm
+        }
+    }
+    \def\thesisheadlayout{ 
+        \geometry{
+            a4paper,
+            total={210mm,297mm},
+            left=40mm,
+            top=30mm,
+            bottom=30mm,
+            right=30mm
+        }
+    }
+\fi
+
+% Áp dụng layout mặc định ban đầu
+\thesisheadlayout
+
+
+% --- Header & Footer chung (Áp dụng cho cả bản in và bản PDF) ---
+\setlength{\headheight}{40pt}
+\fancyfoot{} 
+\fancyfoot[C]{\thepage} % Số trang ở giữa dưới cùng
+\renewcommand{\headrulewidth}{0pt} % Bỏ hoàn toàn đường kẻ trên
+\renewcommand{\footrulewidth}{0pt} % Bỏ hoàn toàn đường kẻ dưới
+
+
+% --- Spacing & Indent ---
+\renewcommand{\baselinestretch}{1.3} % Giãn dòng 1.3
+\setlength\parindent{0pt} % Không thụt đầu dòng
+\setlength{\floatsep}{5pt plus 2pt minus 2pt} % Khoảng cách giữa 2 float
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt} % Khoảng cách giữa float và text
+\setlength{\intextsep}{10pt plus 2pt minus 2pt} % Khoảng cách giữa float và text khi dùng [H]
+\setlength{\parskip}{6pt plus 2pt minus 1pt} % Khoảng cách giữa các đoạn
+
+% --- Table of Contents (TOC) Setup ---
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+\renewcommand{\cftfigpresnum}{\figurename~}
+\renewcommand{\cftfignumwidth}{5em}
+\renewcommand{\cfttabpresnum}{\tablename~}
+\renewcommand{\cfttabnumwidth}{5em}
+
+% Custom Sub-sub-subsection
+\makeatletter
+\newcounter {subsubsubsection}[subsubsection]
+\renewcommand\thesubsubsubsection{\thesubsubsection .\@alph\c@subsubsubsection}
+\newcommand\subsubsubsection{\@startsection{subsubsubsection}{4}{\z@}%
+                                     {-3.25ex\@plus -1ex \@minus -.2ex}%
+                                     {1.5ex \@plus .2ex}%
+                                     {\normalfont\normalsize\bfseries}}
+\newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
+\newcommand*{\subsubsubsectionmark}[1]{}
+\makeatother
+
+% ===== Chapter =====
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries}{\chaptertitlename{} \thechapter}{0pt}{\Huge}
+
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+
+% ===== Section =====
+\titleformat{\section}
+{\normalfont\Large\bfseries}
+{\thesection}{1em}{}
+
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+% ===== Subsection =====
+\titleformat{\subsection}
+{\normalfont\large\bfseries}
+{\thesubsection}{1em}{}
+
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% ===== Subsubsection =====
+\titleformat{\subsubsection}
+{\normalfont\normalsize\bfseries}
+{\thesubsubsection}{1em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+
+% ===== Subsubsubsection =====
+\titlespacing*{\subsubsubsection}{0pt}{6pt}{2pt}
+
+
+
+
+% ===================================================
+% 3. MATH & ALGORITHMS DEFINITIONS
+% ===================================================
+
+% --- Theorem Environments ---
+\newtheorem{theorem}{{\bf Theorem}}
+\newtheorem{property}{{\bf Property}}
+\newtheorem{proposition}{{\bf Proposition}}
+\newtheorem{corollary}[proposition]{{\bf Corollary}}
+\newtheorem{lemma}[proposition]{{\bf Lemma}}
+
+% --- Algorithm Settings ---
+% \RestyleAlgo{ruled}
+% \SetKwComment{Comment}{/* }{ */}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+% --- Utility Commands ---
+\newcommand\tab[1][1cm]{\hspace*{#1}}
+\newcommand\blank[1]{\rule[-.2ex]{#1}{.4pt}}
+
+% --- Đánh dấu nội dung nhóm còn phải điền (tìm toàn bộ bằng từ khóa TODO) ---
+\newcommand{\todoNhom}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\chuaDo}{\textcolor{red}{[chưa đo]}}
+\newcommand{\cd}{\textcolor{red}{[ ]}} % ô chưa đo trong bảng hẹp

@@ -1,0 +1,94 @@
+\chapter{Cách viết một section/chapter}
+\vspace{-0.8cm}
+\textit{Ở chương 1 ... (Giới thiệu nếu có)}
+
+(Nếu báo cáo dài, tổ chức phức tạp, nên chia các mục con nhỏ thành các file, tên file đặt tên của mục con để dễ nhận biết, ví dụ như sau)
+\input{chapters/S0_HowToWrite/S0_01_Huong_Dan_Toan}
+\input{chapters/S0_HowToWrite/S0_02_Huong_Dan_Bang_Hinh}
+
+(Nếu báo cáo ngắn hoặc làm biếng, thì viết luôn tất cả nội dung của chương vô file này cũng chả sao)
+\section{Toán học}
+\subsection{Biểu thức, phương trình}
+Môi trường align rất hữu  dụng:
+\begin{align}
+    Similarity(\vec{a},\vec{b}) = cos(\theta)=\frac{\vec{a}\cdot \vec{b}}{||\vec{a}||\hspace{0.1cm}||\vec{b}||}
+\end{align}
+
+
+\subsection{Bảng biểu, hình ảnh}
+\subsubsection{Hình ảnh}
+Tất cả hình ảnh nên đặt trong figures (hoặc tùy bạn).
+
+Chèn một hình ảnh:
+
+Tham số [hbt] giúp latex tự động tối ưu không gian hiển thị text và hình ảnh, do đó đôi khi hình ảnh sẽ bị đẩy ra trang sau, có thể dùng tham số [H] để cố định hình ảnh tại một vị trí mong muốn.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/hcmut.png}
+    \caption{Tiêu đề sẽ được căn giữa nếu ngắn }
+    \label{fig:samplehcmut1}
+\end{figure}
+
+\begin{figure}[hbt]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/hcmut.png}
+    \caption{và căn trái nếu dài hơn 1 dòng (câu này giúp cái tiêu đề dài hơn 1 dòng), đây là quy ước chung}
+    \label{fig:samplehcmut2}
+\end{figure}
+
+\begin{figure}[hbt]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/hcmut.png}
+    \caption{\centering Nếu bạn vẫn muốn căn giữa một tiêu đề dài \\thì dùng mẫu này (câu này giúp cái tiêu đề dài hơn 1 dòng)}
+    \label{fig:samplehcmut3}
+\end{figure}
+
+\subsubsection{Bảng}
+Chèn một bảng, có thể dùng trang web \url{https://www.tablesgenerator.com/}
+
+\begin{table}[H]
+    \centering
+    \small
+    \caption{Lưu ý tiêu đề của bảng đặt phía trên bảng, tiêu đề của ảnh đặt phía dưới ảnh}
+    \scalebox{0.8}{ 
+    \begin{tabular}{rrrrrrrrrrrrrr}
+        \hline
+        age & sex & cp & trestbps & chol & fbs & restecg & thalach & exang & oldpeak & slope & ca & thal & num \\
+        \hline
+        63  & 1 & 1 & 145 & 233 & 1 & 2 & 150 & 0 & 2.3 & 3 & 0.0 & 6.0 & 0 \\
+        67  & 1 & 4 & 160 & 286 & 0 & 2 & 108 & 1 & 1.5 & 2 & 3.0 & 3.0 & 2 \\
+        67  & 1 & 4 & 120 & 229 & 0 & 2 & 129 & 1 & 2.6 & 2 & 2.0 & 7.0 & 1 \\
+        37  & 1 & 3 & 130 & 250 & 0 & 0 & 187 & 0 & 3.5 & 3 & 0.0 & 3.0 & 0 \\
+        41  & 0 & 2 & 130 & 204 & 0 & 2 & 172 & 0 & 1.4 & 1 & 0.0 & 3.0 & 0 \\
+        56  & 1 & 2 & 120 & 236 & 0 & 0 & 178 & 0 & 0.8 & 1 & 0.0 & 3.0 & 0 \\
+        62  & 0 & 4 & 140 & 268 & 0 & 2 & 160 & 0 & 3.6 & 3 & 2.0 & 3.0 & 3 \\
+        57  & 0 & 4 & 120 & 354 & 0 & 0 & 163 & 1 & 0.6 & 1 & 0.0 & 3.0 & 0 \\
+        63  & 1 & 4 & 130 & 254 & 0 & 2 & 147 & 0 & 1.4 & 2 & 1.0 & 7.0 & 2 \\
+        53  & 1 & 4 & 140 & 203 & 1 & 2 & 155 & 1 & 3.1 & 3 & 0.0 & 7.0 & 1 \\
+        \hline
+    \end{tabular}}
+    \label{tab:sampletable1}
+\end{table}
+
+\section{May be useful}
+
+\begin{algorithm}[hbt]
+\caption{Supervised fine-tuning of the Projector module}\label{alg:sft}
+\begin{algorithmic}[1]
+\REQUIRE Dataset $\mathcal{D}$ of (user query $X_q$, knowledge embedding $X_{kn}$, target entity $X_a$) tuples.
+\REQUIRE Pre-trained LLM $f_\phi(.)$.
+\REQUIRE Initialized Projector module with parameters $\theta$.
+\REQUIRE Learning rate $\alpha$, batch size $B$, number of epochs $N$.
+\ENSURE Fine-tuned Projector module parameters $\theta$.
+\FOR{$epoch = 1$ to $N$}
+\FOR{each batch of tuples $(X_{q}, X_{kn}, X_a) \in \mathcal{D}$ of size $B$}
+\STATE Compute the concatenated input vector: $[H_q, H_{kn}]$
+\STATE Feed the concatenated vector to the LLM: $f_\phi([H_q, H_{kn}])$
+\STATE Obtain the LLM's predicted probability distribution over its vocabulary.
+\STATE Calculate the loss $\mathcal{L}_{sft} = - \mathbb{E}_{(X_{kn},X_q,X_a) \sim \mathcal{D}_{sft}}\sum_{i=1}^{L} \log p(x_i | X_{kn}, X_q, X_{a<i}; \theta)$.
+\STATE Update Projector module parameters $\theta$ using a gradient descent optimizer with learning rate $\alpha$ and the loss $\mathcal{L}_{sft}$: $\theta \leftarrow \theta - \alpha \nabla_\theta \mathcal{L}_{sft}$.
+\ENDFOR
+\ENDFOR
+\RETURN $\theta$
+\end{algorithmic}
+\end{algorithm}

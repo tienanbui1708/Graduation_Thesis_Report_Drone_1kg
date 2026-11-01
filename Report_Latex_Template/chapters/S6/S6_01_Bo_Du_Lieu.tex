@@ -1,0 +1,56 @@
+\section{Thiết lập kiểm thử}
+
+\subsection{Môi trường và thiết bị}
+
+Thử trên bàn được thực hiện trong không gian kín, có gá chắc. Thử bay được thực hiện ở bãi trống, không có người trong vùng bay, gió không quá 5 m/s, sau khi đáp ứng điều kiện ở Mục \ref{sec:phaply}. \todoNhom{Ghi địa điểm, ngày, nhiệt độ, tốc độ gió từng buổi thử.}
+
+\begin{table}[H]
+\centering
+\caption{Thiết bị đo.}
+\label{tab:S6_thietbi}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{5cm}|p{9.5cm}|}
+\hline
+\textbf{Thiết bị} & \textbf{Mục đích} \\ \hline
+Giá thử lực đẩy, cân & Đo lực đẩy một động cơ \\ \hline
+Wattmeter MDL307 & Đo áp, dòng, công suất dưới đất \\ \hline
+Nhiệt kế hồng ngoại & Đo nhiệt động cơ, ESC, pin sau thử \\ \hline
+Máy kiểm tra pin, đồng hồ vạn năng & Đo áp từng cell, kiểm tra chập mạch \\ \hline
+Cân điện tử & Cân linh kiện, tải và toàn bộ drone \\ \hline
+Log ArduPilot, camera & Dữ liệu bay và bằng chứng hình ảnh \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Kịch bản kiểm thử}
+
+Mỗi bài chỉ bắt đầu khi bài trước đạt.
+
+\begin{longtable}{|p{0.9cm}|p{3.5cm}|p{5.6cm}|p{3.9cm}|}
+\caption{Các kịch bản kiểm thử.}
+\label{tab:S6_kichban} \\
+\hline
+\textbf{Mã} & \textbf{Bài thử} & \textbf{Nội dung} & \textbf{Tiêu chí đạt} \\ \hline
+\endfirsthead
+\hline
+\textbf{Mã} & \textbf{Bài thử} & \textbf{Nội dung} & \textbf{Tiêu chí đạt} \\ \hline
+\endhead
+T0 & Bàn lực đẩy & 1 động cơ + 1 ESC + 1 cánh ở 6S, tăng ga theo bậc & Lực đẩy full ga từ 1950 g; lệch không quá 10\% so với bảng; không mất đồng bộ \\ \hline
+T1 & Kiểm tra tháo cánh & FC, GPS, RX, hướng động cơ, failsafe mất sóng, geofence, RTL trên giao diện & Tất cả mục checklist đạt \\ \hline
+T2 & Cấp nguồn lần đầu & Qua smoke stopper & Không chập, không nóng bất thường \\ \hline
+T3 & Treo thấp & Có dây giữ, Stabilize, ga thấp & Cất cánh thẳng, không dao động \\ \hline
+T4 & Bay không tải & Stabilize, AltHold, Loiter; AutoTune & Giữ độ cao, giữ vị trí; rung đạt \\ \hline
+T5 & Tăng tải & 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg, treo và bay chậm ở mỗi bậc & Mỗi bậc đạt tiêu chí dừng ở dưới \\ \hline
+T6 & Failsafe trên không & RTL bằng công tắc, tắt tay phát, mô phỏng pin yếu, chạm fence & Hành vi đúng Bảng \ref{tab:S4_failsafe} \\ \hline
+T7 & Nhiệm vụ & Bay đầy tải theo kịch bản bán kính 300 m, hạ cánh dỡ tải, quay về & Không quá 8 phút, pin còn từ 20\% \\ \hline
+T8 & Thả tải (tùy chọn) & Thả ở độ cao thấp, kiểm tra phản ứng & Không mất ổn định \\ \hline
+\end{longtable}
+
+\subsection{Tiêu chí dừng thử}
+
+Dừng bài thử và không tăng tải khi xảy ra một trong các điều kiện: ga treo đọc trên log (đầu ra \texttt{RCOU}) vượt 60--65\%, trong khi \texttt{MOT\_THST\_HOVER} kỳ vọng 0,35--0,45 ở tải 1 kg; sụt áp mạnh hoặc áp cell dưới tải dưới 3,5 V; động cơ, ESC hoặc pin quá nóng; rung cao hoặc có clipping trên log; drone dao động hoặc khó điều khiển.
+
+Các tài liệu của nhóm đang ghi bậc tải khác nhau: 0,25 kg, 0,2 kg hoặc 0 -- 0,5 -- 1 kg. Báo cáo dùng bậc 0,25 kg theo phần đã chốt. \todoNhom{Thống nhất bậc tải.}
+
+\subsection{Biến đo và lưu trữ dữ liệu}
+
+Mỗi lần thử lưu các tệp log gốc, ảnh, video và điều kiện thử. Tên tệp có dạng ngày, mã bài thử, khối lượng tải và số lần thử, ví dụ \texttt{20261201\_T5\_tai500g\_lan2}. Số liệu chỉ được tính từ dữ liệu gốc. Số chưa đo ghi rõ là ước lượng.
