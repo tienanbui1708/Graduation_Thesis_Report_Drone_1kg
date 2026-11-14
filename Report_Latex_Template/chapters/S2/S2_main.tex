@@ -1,57 +1,155 @@
-\chapter{Các nghiên cứu liên quan}
+% !TEX root = ../../main.tex
+\chapter{Tổng quan nghiên cứu liên quan}
 
-Chương này khảo sát các nền tảng có liên quan theo năm nhóm: sản phẩm thương mại, drone tự chế trong nước, nền tảng 650 mm dùng Pixhawk, các thử nghiệm mang tải và các hướng tự phát triển FC. Tiêu chí đánh giá xuất phát từ yêu cầu của đề tài: bay chậm có GPS, mang tải 1 kg thường xuyên, FC mở và mua linh kiện từ nhiều nguồn. Một số nguồn là video trình diễn nên chỉ được dùng như bằng chứng tham khảo, không dùng làm số liệu thiết kế.
+\section{Bối cảnh kinh tế và nhu cầu UAV tải trọng lớn}
 
-\section{Các nền tảng thương mại và bộ kit phát triển}
+Sự bùng nổ của kỷ nguyên kinh tế đang đặt ra những yêu cầu khắt khe và mang tính bước ngoặt đối với công nghệ Hàng không Vũ trụ, đặc biệt là trong lĩnh vực Phương tiện Bay Không người lái (UAV -- \textit{Unmanned Aerial Vehicle}). Trong thập kỷ qua, công nghệ máy bay không người lái đã có những bước tiến hóa vượt bậc, chuyển dịch từ các nền tảng quy mô nhỏ phục vụ mục đích giải trí, nhiếp ảnh, sang các hệ thống trên không phức tạp, đóng vai trò như các cỗ máy công nghiệp và dân dụng đích thực. Báo cáo thị trường toàn cầu cũng như các phân tích chuyên sâu đều chỉ ra rằng, khi mật độ hoạt động của UAV ngày càng lớn, nhu cầu về các phương tiện bay có khả năng chịu tải trọng cao (\textit{heavy-lift drones}) càng trở nên bức thiết.
 
-Saolatek S650 Standard là cấu hình bán tại Việt Nam gần nhất với đề tài: khung đường chéo 650 mm, Pixhawk 6C, GPS M10, động cơ SunnySky X4112S KV400, cánh Tarot 1555 và ESC EOLO 50A, tải tối đa công bố 1,2 kg \cite{saolatek_s650}. Giá khởi điểm công bố 1.139 USD. Nhóm dùng sản phẩm này để xác nhận rằng khung, FC, GPS, động cơ và cánh được chọn là tổ hợp khả thi trên thực tế, nhưng không sao chép cấu hình. Điểm khác là nhóm tự lắp ráp, tự cấu hình và dùng một pin 6S 6000 mAh thay vì cụm pin 6S4P của nhà sản xuất.
+Trong số các cấu hình khí động học hiện có, máy bay đa cánh quạt (\textit{multirotor}) nổi lên như một nền tảng ưu việt nhất cho các nhiệm vụ đòi hỏi độ chính xác cao. Khác với máy bay cánh bằng yêu cầu đường băng cất hạ cánh và có tốc độ tối thiểu lớn để duy trì lực nâng, hệ thống multirotor cung cấp khả năng cất hạ cánh thẳng đứng (VTOL -- \textit{Vertical Take-Off and Landing}), tính linh hoạt cơ động tuyệt đối và khả năng bay treo (\textit{hovering}) ổn định trong các điều kiện không gian chật hẹp hoặc địa hình hiểm trở. Những đặc tính này là tối quan trọng đối với các nhiệm vụ tương tác vật lý trực tiếp với môi trường, chẳng hạn như gắp thả hàng hóa, tưới tiêu điểm, hay thả phao cứu sinh.
 
-Holybro X650 Development Kit là bộ kit cùng cỡ 650 mm với Pixhawk 6C, PM02 V3 và GPS M10; hãng công bố giới hạn cất cánh 6,3 kg \cite{holybro_x650}. Thông số này cho thấy cỡ khung và FC đã chọn dư khả năng cho MTOW 3,9 kg, nhưng đây vẫn là kit của một hãng nên không dùng làm phương án mua.
+Tuy nhiên, thách thức lớn nhất hiện nay nằm ở giới hạn tải trọng hữu ích (\textit{payload capacity}). Hầu hết các dòng drone thương mại tiêu chuẩn trên thị trường hiện nay chỉ được thiết kế để mang mức tải trọng nhỏ gọn, thông thường dưới 5~kg. Một số nền tảng chuyên dụng cho nông nghiệp có thể nâng từ 25~kg đến trên 50~kg, nhưng chúng lại bị khóa chặt về mặt thiết kế cấu trúc và phần mềm, không cho phép tùy biến cho các nhiệm vụ khác biệt. Thực tế này dẫn đến sự thiếu hụt nghiêm trọng các nền tảng multirotor tải trọng lớn đa nhiệm, đặc biệt là phân khúc xoay quanh ngưỡng 40~kg. 
 
-Radiolink M435 có thử tải 3 kg thật và dùng Pixhawk \cite{video_m435}, nhưng định hướng vận tải tốc độ cao và được hãng đóng gói gần như trọn bộ, nên không phù hợp yêu cầu bay chậm và mua đa nguồn.
+Mức tải trọng 40~kg không phải là một con số ngẫu nhiên; đây là ngưỡng khối lượng lý tưởng để một hệ thống UAV có thể chuyên chở một bộ thiết bị cứu hộ chuyên nghiệp, một trạm thu phát sóng di động, hoặc các khối hàng hóa logistics y tế, trong khi vẫn duy trì được kích thước đủ nhỏ gọn để triển khai nhanh chóng từ một xe bán tải dân sự.
 
-\section{Các drone tự chế trong nước}
+Tại Việt Nam, thị trường drone đang chứng kiến tốc độ tăng trưởng ấn tượng. Các số liệu thống kê chỉ ra rằng Việt Nam hiện là thị trường drone nông nghiệp lớn thứ hai Đông Nam Á, với tốc độ tăng trưởng số lượng máy bay bán ra đạt từ 35\% đến 45\% mỗi năm. Bất chấp tiềm năng ứng dụng to lớn đó, các hệ thống drone tải trọng lớn đang hoạt động tại Việt Nam hầu hết là các sản phẩm nguyên chiếc được nhập khẩu từ các nhà sản xuất thiết bị gốc (OEM) nước ngoài. Bức tranh nghiên cứu và phát triển (R\&D) nội địa phản ánh sự phân mảnh lớn: các dự án tự chủ trong nước chủ yếu dừng lại ở các dòng UAV trinh sát trọng lượng nhẹ hoặc các drone cứu hộ có sức nâng hạn chế dưới 15~kg. Sự vắng bóng của một nền tảng nghiên cứu, thiết kế, và chế tạo nội địa đối với hệ thống đa cánh quạt sức nâng 40~kg đã tạo ra một khoảng trống công nghệ chiến lược.
 
-Kênh Sáng Tạo .COM có nhiều video chế tạo drone với quy trình cơ khí và đi dây rõ ràng. Quadcopter KST500 dùng DJI Naza-M V2, động cơ 2212 920KV và cánh 10$\times$4,5 \cite{video_kst500_quad}; phiên bản hexacopter dùng Tarot ZYX-M GPS \cite{video_kst500_hex}. Cả hai bay kiểu GPS ổn định nhưng động lực quá nhỏ cho tải 1 kg và FC không phải nền tảng mở. Video KST500 cũng ghi lại việc cánh 10 inch chạm nhau và phải đổi xuống cánh 8 inch, một ví dụ thực tế về tầm quan trọng của khe hở cánh.
+Chương này tập trung phân tích hệ thống các công trình nghiên cứu liên quan, qua đó làm rõ bốn luận điểm cốt lõi:
+\begin{enumerate}
+    \item Đánh giá toàn diện các ứng dụng của drone trong tìm kiếm cứu nạn;
+    \item Phân tích thực trạng và giới hạn của các dự án drone tại Việt Nam;
+    \item Tổng hợp xu thế nghiên cứu drone tải trọng lớn đa ngành trên thế giới (từ vật liệu, động lực học đến điều khiển);
+    \item Khẳng định tính cấp thiết, vai trò tiên phong của việc phát triển một hệ thống multirotor mang tải 40~kg nhằm bù đắp những khiếm khuyết của nền công nghiệp nội địa.
+\end{enumerate}
 
-Quadcopter 2,6 m của cùng kênh có thử nâng tạ thật \cite{video_kst_26m,video_kst_26m_nangta}, là tư liệu tốt về phân phối điện công suất lớn, tay đòn và phương pháp tăng tải dần. Tuy nhiên kích thước, chi phí và mức nguy hiểm vượt xa phạm vi của đề tài.
+\section{Ứng dụng của UAV trong Quản lý Thảm họa và Tìm kiếm Cứu nạn (SAR)}
 
-\section{Nền tảng khung 650 mm kết hợp Pixhawk}
+Môi trường quản lý thảm họa và tìm kiếm cứu nạn (SAR -- \textit{Search and Rescue}) được đặc trưng bởi tính bất định cao, rủi ro sinh mạng lớn và sức ép thời gian cực kỳ khắt khe. Các nghiên cứu học thuật đã chứng minh rằng sự can thiệp của UAV trong quản lý thiên tai không chỉ giới hạn ở việc cải thiện tầm nhìn mà còn tái cấu trúc toàn bộ chuỗi cung ứng cứu hộ. Sự tiến hóa của UAV trong SAR đang dịch chuyển mạnh mẽ từ vai trò là ``con mắt trinh sát trên không'' sang vai trò ``bàn tay can thiệp vật lý'', trực tiếp tương tác và thay đổi cục diện hiện trường.
 
-Đây là nhóm sát với đề tài nhất về kiến trúc. Các video Tarot 650 + Pixhawk cho thấy quy trình lắp đầy đủ và khả năng bay ngoài trời ổn định, kể cả khi mang GoPro và gimbal \cite{video_tarot650_lapRap,video_tarot650_bay}. Ghi chép \cite{blog_tarot650} mô tả một Tarot 650 dùng Pixhawk, cánh Tarot 1555 và pin 4S 5000 mAh, đạt 13--14 phút mỗi pin; tác giả cũng gặp lỗi mất đồng bộ động cơ -- ESC và phải chỉnh timing. Chi tiết này cho thấy một tổ hợp động cơ -- ESC cần được thử trên bàn trước khi bay.
+\subsection{Hậu cần nhân đạo và vận chuyển vật tư y tế khẩn cấp}
 
-Video ZD680 cho thấy cỡ khung 650--680 mm với Pixhawk 6C cất cánh theo kiểu GPS \cite{video_zd680}. Video lắp ráp Pixhawk 6C Mini gần đây cung cấp kiến trúc ngoại vi hiện đại dựa trên ArduPilot \cite{video_px6cmini_ardupilot}. Hạn chế chung của nhóm nguồn này là chưa chứng minh trực tiếp khả năng mang tải rời 1 kg, nên nhóm phải tự thử tải.
+Trong các tình huống thiên tai quy mô lớn như bão lũ, lở đất, hay động đất, sự đứt gãy của hệ thống giao thông mặt đất là rào cản lớn nhất đối với công tác cứu trợ. Drone đang được cộng đồng quốc tế tích cực triển khai như một mạng lưới logistics nhân đạo khẩn cấp, có khả năng vượt qua mọi rào cản địa hình để cung cấp vật tư y tế, máu, vắc-xin và hàng hóa thiết yếu.
 
-\section{Các thử nghiệm mang tải}
+Minh chứng mang tính biểu tượng nhất cho năng lực vận tải y tế bằng drone là mạng lưới phân phối máu tại Rwanda, được triển khai thương mại từ cuối năm 2016 bởi công ty Zipline. Hệ thống này đã cứu sống hàng nghìn bệnh nhân ở các vùng nông thôn hẻo lánh bằng cách rút ngắn thời gian giao máu từ nhiều giờ đồng hồ xuống chỉ còn 15--30 phút. Mặc dù hệ thống tại Rwanda ban đầu sử dụng máy bay cánh bằng, xu hướng hiện nay đang chuyển dịch sang multirotor để có thể giao hàng chính xác mà không cần bệ phóng hay cơ cấu bắt giữ.
 
-Video F450 + động cơ 2216 + Pixhawk có thử tải 1 kg \cite{video_f450_1kg}. Nhóm xem đây là bằng chứng thử ngắn hạn ở sát giới hạn, không phải cấu hình vận hành: nhấc được tải khác với mang tải an toàn. Thực nghiệm Halo4 mang 2 kg \cite{video_halo4} không dùng GPS nên không phải cấu hình để sao chép, nhưng gợi ý cách thử: gắn chắc tải gần trọng tâm, cất lên thấp, quan sát khả năng giữ độ cao và phản ứng điều khiển.
+Bên cạnh máu và vắc-xin, việc vận chuyển các thiết bị y tế nặng cũng đang được nghiên cứu sâu rộng. Các chuyên gia y tế và kỹ thuật đã chỉ ra rằng việc tích hợp máy khử rung tim tự động (AED -- \textit{Automated External Defibrillators}) lên các hệ thống drone tải trọng trung bình và lớn đã mở ra một kỷ nguyên mới cho hậu cần y tế từ xa. Tại khu vực vùng núi hiểm trở hoặc môi trường hoang dã, nơi xe cứu thương không thể tiếp cận trong ``khoảng thời gian vàng'' (dưới 10 phút đối với bệnh nhân ngừng tim), drone mang AED có khả năng bay theo đường chim bay và hạ cánh tự động, gia tăng đáng kể cơ hội sống sót cho nạn nhân.
 
-\section{Các hướng tự phát triển bộ điều khiển bay}
+Đáng chú ý hơn, với sự tiến bộ của công nghệ tải trọng hạng nặng, các nghiên cứu mới đang tập trung vào việc vận chuyển hợp tác (\textit{cooperative transportation}). Thay vì sử dụng một siêu máy bay duy nhất, các thuật toán cho phép nhiều quadrotor kết nối với nhau thông qua một liên kết cứng (\textit{rigid connection}) để cùng nâng và vận chuyển một khối lượng hàng hóa vượt quá sức tải của một drone đơn lẻ. Khả năng này cực kỳ hữu ích trong môi trường tìm kiếm cứu nạn hoặc khảo sát nông nghiệp, nơi mà các máy móc hạng nặng cần được chuyển qua các địa hình đứt gãy do lũ lụt. Trong các hoạt động cứu hộ vùng núi cao, UAV đa chức năng thậm chí được lập trình để mang theo các khối thuốc nổ với khối lượng lớn, nhằm thực hiện việc thả chất nổ có kiểm soát (\textit{controlled avalanche detachment}), giải phóng các sườn tuyết thiếu ổn định trước khi đội cứu hộ mặt đất tiến vào. Tất cả những ứng dụng logistics vật lý này đều yêu cầu một nền tảng sức nâng ổn định ở mức hàng chục kilôgam, minh chứng rõ rệt cho nhu cầu về một hệ thống drone 40~kg.
 
-Đồ án \cite{hk253datn059} xây dựng drone trinh sát với FC tự phát triển trên ESP32, gồm PID đa tầng, lọc Kalman, GPS và truyền hình ảnh. Chuỗi video của Green Technology tự thiết kế phần cứng FC trên STM32, nạp firmware và chỉnh PID \cite{video_greentech_fc}. Hai nguồn này có giá trị học thuật toán, nhưng đều ở quy mô drone nhỏ và chưa đủ độ tin cậy, GPS và tải trọng để áp dụng cho drone gần 4 kg.
+\subsection{Khảo sát địa hình, lập bản đồ 3D và trinh sát}
 
-Về mặt hệ sinh thái, các khảo sát cho thấy FC mã nguồn mở đã đủ trưởng thành cho nghiên cứu \cite{lim2012build,ebeid2018survey}. PX4 \cite{meier2015px4} và ArduPilot \cite{ardupilot_docs} đều cung cấp sẵn ước lượng trạng thái, điều khiển vị trí và ghi log, đồng thời cho phép sửa mã nguồn.
+Bên cạnh vai trò vận chuyển vật chất, hoạt động trinh sát không tải (chỉ mang cụm cảm biến) là nền tảng cốt lõi của mọi chiến dịch SAR. Ở giai đoạn đầu của thảm họa, lực lượng phản ứng nhanh cần sự nhận thức tình huống (\textit{situational awareness}). Hệ thống cảm biến và ứng dụng khảo sát địa hình bằng drone bao gồm:
 
-\section{Tổng kết và khoảng trống nghiên cứu}
+\textbf{Thiết lập Mô hình Địa hình Kỹ thuật số (DEM) và Đo đạc quang ảnh:} UAV đóng vai trò thiết yếu trong việc tạo ra các mô hình kỹ thuật số về độ cao và bề mặt (DEM -- \textit{Digital Elevation Model}) với độ phân giải siêu cao thông qua kỹ thuật đo ảnh (\textit{photogrammetry}). So với khảo sát truyền thống, trắc địa bằng UAV không chỉ tăng tốc độ thu thập dữ liệu về khối lượng đất đá sạt lở (\textit{earthwork volume}) mà còn bảo đảm sự an toàn tuyệt đối cho nhân viên khảo sát. Dữ liệu 3D này được sử dụng để lập kế hoạch định tuyến an toàn cho lực lượng mặt đất, tránh các khu vực có kết cấu địa chất suy yếu dễ xảy ra sạt lở thứ cấp.
 
-Bảng \ref{tab:S2_sosanh} tổng hợp mức đáp ứng các tiêu chí của đề tài. Không có một nguồn nào đáp ứng đồng thời bốn tiêu chí. Vì vậy đề tài không sao chép một cấu hình mà tổng hợp từ nhiều nguồn và tự xác lập căn cứ cho từng nhóm linh kiện. Khoảng trống đề tài cần lấp đầy là: \textit{một cấu hình 650 mm tự tích hợp, được kiểm chứng bằng số đo lực đẩy và thử tải tăng dần, với quy trình có thể tái sử dụng}.
+\textbf{Hệ thống Camera Quang học và Hồng ngoại Nhiệt:} Việc định vị nạn nhân trong rừng rậm, ban đêm, hoặc tại hiện trường hỏa hoạn có khói dày đặc là bất khả thi với mắt thường. Sự kết hợp giữa camera quang phổ rộng và camera ảnh nhiệt trên drone cho phép quét diện rộng để phát hiện dấu hiệu thân nhiệt của người sống sót. Nền tảng tải trọng lớn có lợi thế tuyệt đối ở khía cạnh này, bởi nó có thể mang theo cụm gimbal camera quang học kết hợp hồng ngoại kích thước lớn, độ phân giải cao và các thấu kính zoom quang học viễn vọng có trọng lượng đáng kể.
+
+\textbf{Hệ thống Nhận diện Nạn nhân Lở tuyết bằng Sóng vô tuyến (Avalanche Beacon/ARTVA):} Silvagni cùng các cộng sự (2017) đã giải quyết bài toán tìm kiếm nạn nhân bị vùi lấp dưới lở tuyết bằng cách thiết kế hệ thống UAV đa chức năng mang tải từ 1--1{,}5~kg (gồm camera nhiệt và bộ thu sóng beacon). Đột phá của nghiên cứu là đưa Bộ xử lý Tín hiệu Số (DSP -- \textit{Digital Signal Processor}) lên thẳng bo mạch UAV. Thay vì truyền tín hiệu thô về trạm mặt đất gây suy hao tín hiệu (\textit{signal degradation}), DSP trên máy bay tự động xử lý các khối tín hiệu lấy mẫu ở tần số 40~kHz, tính toán giá trị hiệu dụng (RMS) và gửi trực tiếp cho bộ điều khiển tự động (\textit{autopilot}). Hệ thống hoạt động qua 4 pha: Tiền chuyến bay (Pre-flight), Bay rà soát lưới (GRID flight), Bay theo hình chữ thập (CROSS flight) để định vị chính xác, và Hạ cánh/Đánh dấu (Landing/Marking), kết hợp cảm biến laser bám địa hình ở độ cao 1~m với sai số định vị dưới 1~m. Các nền tảng tải trọng 40~kg trong tương lai có thể mang đồng thời hệ thống beacon này, kèm theo trạm phân tích AI và robot đào bới nhỏ, kết hợp cả khảo sát lẫn can thiệp.
+
+\subsection{Phối hợp bầy đàn (Swarming), Trí tuệ nhân tạo (AI) và Viễn thông}
+
+Sự phức tạp của không gian thảm họa yêu cầu các thuật toán AI nhúng sâu vào nền tảng vật lý của UAV để ra quyết định tự chủ (\textit{autonomous decision-making}). Mạng nơ-ron nhân tạo và thị giác máy tính, tiêu biểu như thuật toán YOLOv5, được triển khai trên UAV để tự động nhận dạng nạn nhân hoặc các đặc trưng của thảm họa theo thời gian thực với tốc độ vượt trội so với quan sát thủ công.
+
+Bên cạnh đó, việc chuyển đổi từ điều khiển đơn lẻ sang tối ưu hóa bầy đàn drone (\textit{UAV swarming}) là bước tiến mang tính cách mạng trong chiến thuật tìm kiếm cứu nạn. Bầy đàn UAV cho phép mở rộng phạm vi tìm kiếm theo cấp số nhân và tạo các mạng truyền thông vô tuyến định nghĩa bằng phần mềm (SDR -- \textit{Software Defined Radio}), biến phi đội UAV mang trạm phát sóng tải trọng nặng thành các tháp viễn thông di động, phục hồi liên lạc cho vùng lõi thảm họa.
 
 \begin{table}[H]
 \centering
-\caption{So sánh các nền tảng tham khảo với yêu cầu của đề tài.}
-\label{tab:S2_sosanh}
+\caption{Năng lực ứng dụng cốt lõi của Drone trong công tác SAR.}
+\label{tab:S2_ungdung_sar}
 \renewcommand{\arraystretch}{1.25}
 \small
-\begin{tabular}{|p{4.5cm}|p{2.1cm}|p{2.1cm}|p{1.7cm}|p{2.1cm}|}
+\begin{tabular}{|p{3.5cm}|p{5.5cm}|p{5.5cm}|}
 \hline
-\textbf{Nền tảng} & \textbf{Bay GPS chậm} & \textbf{Tải 1 kg thường xuyên} & \textbf{FC mở} & \textbf{Mua đa nguồn} \\ \hline
-Saolatek S650 Standard & Đạt & Đạt (công bố) & Đạt & Không (kit) \\ \hline
-Radiolink M435 & Không (tốc độ cao) & Đạt & Đạt & Không \\ \hline
-KST500 Quad/Hexa & Đạt & Không & Không & Một phần \\ \hline
-Quadcopter KST 2,6 m & Đạt & Dư tải, quá lớn & Chưa rõ & Một phần \\ \hline
-F450 + 2216 + Pixhawk & Đạt & Sát giới hạn & Đạt & Đạt \\ \hline
-Tarot 650 + Pixhawk & Đạt & Chưa chứng minh & Đạt & Đạt \\ \hline
-FC tự làm (ESP32, STM32) & Một phần & Không & Đạt & Đạt \\ \hline
-\textbf{Đề tài này} & \textbf{Mục tiêu} & \textbf{Mục tiêu, cần đo} & \textbf{Đạt} & \textbf{Đạt} \\ \hline
+\textbf{Năng lực ứng dụng cốt lõi} & \textbf{Cơ chế hoạt động \& Ý nghĩa chiến lược} & \textbf{Yêu cầu kỹ thuật đối với hệ thống UAV} \\ \hline
+Vận chuyển Hậu cần Y tế \& Nhu yếu phẩm & Vận chuyển máu, vắc-xin, máy khử rung tim (AED) xuyên qua địa hình đứt gãy, giảm thời gian tiếp cận nạn nhân. & Yêu cầu drone tải trọng trung bình đến lớn, hệ thống nhả tải (\textit{payload hook}) an toàn, cơ chế ổn định động lực học cao. \\ \hline
+Can thiệp Vật lý Khẩn cấp & Thả phao tự nổi cho người đuối nước, ném chất nổ tạo lở tuyết nhân tạo (\textit{controlled avalanche}) để dọn đường. & Sức nâng từ 10--40~kg, tính dự phòng linh kiện cao, khung vỏ chịu được dao động mạnh. \\ \hline
+Trinh sát \& Đo đạc Quang ảnh (Không tải) & Dựng bản đồ DEM bằng đo ảnh, quét camera nhiệt, tích hợp sóng vô tuyến (beacon) phân tích bằng DSP trên bo mạch. & Đòi hỏi thời gian bay dài (\textit{endurance}), khả năng bám địa hình chính xác và kháng nhiễu từ trường. \\ \hline
+Triển khai AI \& Kết nối Mạng tạm thời & Sử dụng thuật toán YOLOv5, AI tự định hướng, tạo trạm phát sóng vô tuyến SDR từ trên không. & Tải trọng đủ lớn để cõng máy tính nhúng cấu hình cao và trạm phát sóng vô tuyến kèm nguồn dự phòng. \\ \hline
 \end{tabular}
 \end{table}
+
+Tóm lại, toàn bộ các chức năng khảo sát, AI hay kết nối mạng sẽ giảm đi nhiều ý nghĩa nếu máy bay không có khả năng thâm nhập hiện trường và cung cấp hàng hóa cứu trợ vật lý. Giới hạn về tải trọng chính là nút thắt cổ chai ngăn cản UAV chuyển mình từ cỗ máy trinh sát thành cánh tay nối dài của con người.
+
+\section{Thực trạng phân mảnh và bức tranh dự án Drone tại Việt Nam}
+
+Sự dịch chuyển công nghệ drone tại Việt Nam trong những năm qua phản ánh một nghịch lý: sự bùng nổ của các ứng dụng thương mại nhập khẩu trái ngược với sự tụt hậu tương đối của năng lực chế tạo khung gầm và hệ thống động lực cơ khí lõi ở các mức tải trọng lớn.
+
+\subsection{Sự thâm nhập của nền tảng tải trọng cao trong Nông Lâm nghiệp}
+
+Nông nghiệp chính xác (\textit{Precision Agriculture}) là động lực kinh tế lớn nhất thúc đẩy sự phổ biến của drone tải trọng lớn tại Việt Nam. Các phương thức canh tác truyền thống đòi hỏi nhiều nhân công và phơi nhiễm hóa chất đang dần bị thay thế bởi các hệ thống rải phân và phun thuốc tự động.
+
+Hiện tại, các hợp tác xã và doanh nghiệp nông nghiệp tại Việt Nam phụ thuộc gần như hoàn toàn vào các hệ thống nhập khẩu từ các thương hiệu lớn như DJI. Sự xuất hiện của các thiết bị như DJI T55 đã thiết lập tiêu chuẩn mới về sức chở cho drone dân dụng tại Việt Nam: bình rải 80 lít, tải trọng rải tối đa 55~kg, lưu lượng 400~kg/phút, trọng lượng rỗng 36{,}7~kg. Nhờ đó, máy bay xử lý 20--30 ha canh tác mỗi ngày, tiết kiệm 20\% thuốc trừ sâu và 80\% nước.
+
+Nhận thức được rủi ro phụ thuộc công nghệ ngoại nhập, các doanh nghiệp và viện nghiên cứu trong nước đã bắt đầu nghiên cứu chế tạo. Tại Triển lãm Quốc tế Đổi mới Sáng tạo Việt Nam 2025, công ty CT UAV đã trình làng các mẫu máy bay nội địa, nổi bật là mẫu CT-Spectral mang tải 12~kg. Việc làm chủ thiết kế một chiếc drone 12~kg là thành tựu đáng khích lệ, nhưng vẫn còn khoảng cách lớn so với tiêu chuẩn vận tải công nghiệp 40--50~kg hiện nay.
+
+Ở quy mô học thuật, các sinh viên và nhóm nghiên cứu từ các đại học hàng đầu cũng đang triển khai tích hợp thiết bị cơ khí lên UAV, tiêu biểu như đề tài ``Thiết kế, chế tạo máy bắn hạt khí nén tự động tích hợp drone phục vụ phục hồi rừng'' của sinh viên Trường Đại học Công nghệ -- ĐHQGHN. Những nghiên cứu này yêu cầu drone cõng theo hệ thống khí nén, đạn hạt giống và cơ cấu nhả cơ khí, minh chứng cho nhu cầu cấp thiết về một nền tảng tải trọng lớn để thử nghiệm các ý tưởng cơ điện tử phức tạp.
+
+\subsection{Nghiên cứu ứng cứu khẩn cấp, PCCC và phục hồi hạ tầng}
+
+Khí hậu nhiệt đới gió mùa phức tạp tại Việt Nam, đặc trưng bởi bão lũ và ngập lụt thường xuyên, đã biến quốc gia thành thao trường thực tế để phát triển công nghệ drone cứu nạn. Mặc dù tải trọng mang theo chưa lớn, các kỹ sư Việt Nam đã chứng minh tính sáng tạo trong việc tối ưu hóa ứng dụng:
+\begin{itemize}
+    \item \textbf{Cứu hộ giao thông và đuối nước:} Viện Khoa học \& Công nghệ Giao thông Vận tải đã nghiên cứu thiết bị bay phục vụ tìm kiếm cứu hộ tai nạn giao thông mang tải 5~kg, trang bị camera hồng ngoại và có khả năng hạ cánh mặt nước biến thành phao cứu sinh tự nổi. Tuy nhiên, nếu cần thả đồng thời nhiều phao hoặc thiết bị cắt thủy lực nặng trên 20~kg, hệ thống sẽ quá tải.
+    \item \textbf{Phục hồi hạ tầng viễn thông:} Tập đoàn Viettel tiên phong dùng drone kéo và cố định tuyến cáp quang qua các khu vực bị chia cắt do lũ lụt, đòi hỏi lực đẩy mạnh mẽ để thắng trọng lượng tĩnh của cáp và lực cản của gió.
+    \item \textbf{Phòng cháy chữa cháy (PCCC):} Hệ thống Hexarotor Firefighting UAV của CT UAV được phát triển để tiếp cận chữa cháy tại các ngõ hẹp hoặc nhà cao tầng đô thị. Tuy nhiên, sức chở chất chữa cháy của hệ thống vẫn bị giới hạn nếu không mở rộng tải trọng lên ngưỡng 40--50~kg.
+    \item \textbf{Nghiên cứu hàn lâm:} Tại Đại học Bách Khoa Hà Nội và ĐHQG-HCM, các đề tài liên tục giải quyết bài toán ổn định khí động học, bộ điều khiển bay, và tích hợp AI phát hiện vị trí thả áo phao cứu nạn, chứng minh năng lực tính toán và lập trình điều khiển đã tiệm cận chuẩn hiện đại.
+\end{itemize}
+
+\subsection{Đánh giá khoảng trống công nghệ và sự thiếu hụt nền tảng 40 kg}
+
+Thị trường drone tại Việt Nam được phân loại rõ ràng dựa trên trọng lượng tải trọng theo Bảng \ref{tab:S2_phankhuc_vn}.
+
+\begin{table}[H]
+\centering
+\caption{Phân khúc tải trọng UAV tại thị trường Việt Nam.}
+\label{tab:S2_phankhuc_vn}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.5cm}|p{4.8cm}|p{6.2cm}|}
+\hline
+\textbf{Phân khúc tải trọng} & \textbf{Nguồn gốc \& Đặc tính} & \textbf{Hiện trạng phát triển \& Ứng dụng} \\ \hline
+Hạng Nhẹ (Dưới 15~kg) & Hỗn hợp (Nội địa tự chủ, lắp ráp và Nhập khẩu) & Phát triển rất mạnh. Các cơ sở hàn lâm và doanh nghiệp nội địa đã làm chủ cơ khí và điều khiển bay (tuần tra, phao cá nhân 5~kg, rải hạt). \\ \hline
+Hạng Nặng (25~kg -- 55~kg) & Gần như Nhập khẩu 100\% từ OEM nước ngoài (như DJI) & Phụ thuộc hoàn toàn vào công nghệ ngoại, chủ yếu ứng dụng trong nông nghiệp (phun thuốc, rải phân). \\ \hline
+Hệ thống chuyên dụng 40~kg nội địa & Khoảng trống công nghệ R\&D Nội địa & Thiếu vắng hoàn toàn các nguyên mẫu thực nghiệm do kỹ sư trong nước tự phát triển và thiết kế. \\ \hline
+\end{tabular}
+\end{table}
+
+Thực trạng cho thấy: Việt Nam nắm giữ năng lực tốt trong nghiên cứu thuật toán AI, thị giác máy tính và các ứng dụng cơ điện tử sáng tạo. Tuy nhiên, nền tảng vật lý lõi -- cụ thể là bộ khung gầm cơ khí tải trọng lớn kết hợp hệ thống động lực do kỹ sư trong nước tự tính toán và làm chủ -- lại là mắt xích yếu nhất. Các kỹ sư nội địa đang có ``bộ não'' điều khiển thông minh nhưng lại thiếu ``cơ bắp'' (khung vỏ sức nâng 40~kg). Việc dùng khung drone nông nghiệp nhập khẩu cho cứu hộ hay logistics chỉ là giải pháp tình thế, bởi đặc tính động lực học của chất lỏng rải ra hoàn toàn khác với một kiện hàng vật lý hay thiết bị y tế nặng treo đung đưa dưới dây cáp. Do đó, việc tự chủ thiết kế nền tảng 40~kg là yêu cầu cấp thiết.
+
+\section{Xu hướng toàn cầu về nghiên cứu Drone tải trọng lớn}
+
+Nâng khối lượng tải trọng từ 5~kg lên 40~kg không đơn thuần là nhân tỉ lệ kích thước động cơ và khung vỏ, mà kéo theo những biến đổi phi tuyến tính về khí động học, ứng suất cấu trúc và dao động cơ học. Cộng đồng quốc tế đang dồn nguồn lực vào ba trụ cột chính:
+
+\subsection{Tối ưu hóa cấu trúc khung vỏ và vật liệu tiên tiến}
+
+Khi UAV mang tải 40~kg, khối lượng kết hợp với gia tốc trọng trường và xung lực cơ động sẽ dồn ứng suất uốn, ứng suất xoắn và lực cắt cực lớn vào các khớp nối cánh tay đòn (\textit{arms}) và đĩa trung tâm (\textit{center plate}). Nếu dùng hợp kim nhôm hoặc thép thông thường, trọng lượng rỗng sẽ quá nặng, triệt tiêu gần hết lực nâng khả dụng.
+
+Xu hướng toàn cầu là ứng dụng sợi carbon dệt ngâm tẩm sẵn (\textit{twill weave carbon fiber prepreg}) kết hợp thuật toán Tối ưu hóa Cấu trúc Topology (\textit{Structural Topology Optimization}). Phân tích phần tử hữu hạn (FEA -- \textit{Finite Element Analysis}) được áp dụng để mô phỏng độ biến dạng và mỏi vật liệu dưới tải trọng tĩnh và động, giúp cắt giảm 7{,}2\% đến 38{,}1\% khối lượng khung so với ống carbon truyền thống.
+
+Đặc biệt, nghiên cứu của Kotarski và cộng sự (2023) trên tạp chí \textit{Aerospace} đã đề xuất kiến trúc mô-đun (\textit{modular architecture}) cho UAV tải trọng lớn. Kiến trúc này cho phép tháo lắp và thay đổi số lượng cánh tay đòn (từ 4 cánh lên 6 hoặc 8 cánh) tùy theo nhiệm vụ, giúp tối ưu hóa hậu cần, bảo dưỡng và giảm chi phí phát triển.
+
+\subsection{Bài toán năng lượng và tối ưu hóa hệ thống động lực}
+
+Hệ thống động lực bao gồm ba thành phần cơ bản: Động cơ không chổi than (BLDC), Bộ điều tốc (ESC) và Cánh quạt. Nguyên tắc khí động học thiết yếu cho multirotor hạng nặng là duy trì tỷ lệ Lực đẩy trên Trọng lượng (TWR -- \textit{Thrust-to-Weight Ratio}) tối thiểu từ $2{,}0$ đến $2{,}5$. TWR $\ge 2{,}0$ bảo đảm bộ điều khiển bay có đủ dự phòng lực đẩy để bù trừ mô-men xoắn, giữ thăng bằng khi gặp gió giật hoặc khi tải trọng treo bị lắc làm lệch trọng tâm đột ngột.
+
+Nếu hệ thống tải 40~kg có tổng trọng lượng cất cánh tối đa (MTOW) là 80~kg, tổng lực đẩy cực đại cần đạt ít nhất 160~kg. Với cấu hình octocopter (8 động cơ), mỗi trục phải tạo ra ít nhất 20~kg lực đẩy. Để sinh mô-men xoắn lớn kéo cánh quạt sợi carbon kích thước lớn (36--43 inch), động cơ bắt buộc phải có chỉ số KV cực thấp (như dòng T-MOTOR U15XXL KV29).
+
+Về nguồn năng lượng, do pin Lithium-ion tiêu chuẩn có mật độ năng lượng giới hạn (chỉ duy trì bay tải nặng từ 10--25 phút), các hướng nghiên cứu hiện đại đang kết hợp pin nhiên liệu (\textit{Fuel Cell}) lai để gia tăng thời gian bay cho các nhiệm vụ cứu hộ cự ly xa.
+
+\subsection{Kiểm soát động lực học phi tuyến và ổn định tải trọng}
+
+Tải trọng 40~kg kết nối cứng hoặc treo dưới dây cáp làm biến đổi hoàn toàn ma trận quán tính (\textit{inertia matrix}) và vị trí trọng tâm (CG) của máy bay. Trong các nhiệm vụ SAR, hiệu ứng con lắc (\textit{pendulum effect}) của khối hàng 40~kg khi tăng tốc, phanh hoặc đổi hướng sẽ tạo ra mô-men phản hồi dội ngược trở lại khung, có nguy cơ gây mất ổn định và lật úp máy bay.
+
+Các nhà nghiên cứu áp dụng Phân tích Ổn định Tuyến tính kết hợp Mô phỏng Phi tuyến để khảo sát hành vi này, đồng thời ứng dụng kỹ thuật Điều khiển Chế độ Trượt Thời gian Định trước (\textit{Predefined-time Sliding Mode Control}) nhằm triệt tiêu các dao động ngoại sinh (gió giật) lẫn nội sinh (hàng hóa lắc lư), bảo đảm khả năng tiếp cận và hạ tải an toàn.
+
+\section{Kết luận và định hướng cho giai đoạn 1 của đề tài}
+
+Tổng quan các nghiên cứu trong và ngoài nước khẳng định: phát triển hệ thống drone đa cánh quạt tải trọng 40~kg là mục tiêu có giá trị thực tiễn và tính cấp thiết chiến lược đối với công tác cứu nạn thiên tai và logistics khẩn cấp tại Việt Nam. 
+
+Tuy nhiên, việc chế tạo trực tiếp một cỗ máy bay hạng nặng 80~kg (MTOW) ngay từ đầu tiềm ẩn rủi ro rất lớn về an toàn bay, chi phí đầu tư linh kiện và độ phức tạp trong thuật toán điều khiển. Do đó, lộ trình khoa học chuẩn mực đòi hỏi phải xây dựng một **bước đệm thực nghiệm ở quy mô nhỏ hơn** để làm chủ toàn bộ chuỗi công nghệ cốt lõi:
+\begin{enumerate}
+    \item Quy trình lựa chọn và phối ghép tương thích động cơ -- ESC -- cánh quạt -- pin;
+    \item Đo đạc kiểm chứng lực đẩy và công suất thực tế trên bàn thử tĩnh;
+    \item Cấu hình bộ điều khiển bay mã nguồn mở (ArduPilot/Pixhawk) tích hợp GPS, cảm biến và failsafe;
+    \item Quy trình thử nghiệm bay tăng tải từng bước để thu thập dữ liệu nhật ký bay.
+\end{enumerate}
+
+Đó chính là lý do và mục tiêu trực tiếp của **Giai đoạn 1** trong đề tài này: hiện thực hóa một quadcopter cỡ 650~mm mang tải 1~kg, làm nền tảng kiểm chứng phương pháp luận và tích lũy dữ liệu kỹ thuật vững chắc trước khi mở rộng quy mô lên hệ thống tải trọng 40~kg trong giai đoạn tiếp theo.

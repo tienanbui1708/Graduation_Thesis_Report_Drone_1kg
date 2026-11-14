@@ -1,18 +1,43 @@
+% !TEX root = ../../main.tex
 \chapter{Giới thiệu}
 
 \section{Bối cảnh và tính cấp thiết của đề tài}
 
-Multirotor đã trở thành nền tảng phổ biến trong nghiên cứu và ứng dụng UAV nhờ cấu trúc cơ khí đơn giản, khả năng cất hạ cánh thẳng đứng và treo tại chỗ \cite{mahony2012multirotor}. Với bài toán vận chuyển hàng, yêu cầu cốt lõi không còn là bay được mà là bay ổn định khi mang tải, còn đủ dự trữ lực đẩy khi gặp gió và quay về an toàn khi xảy ra sự cố.
+\textbf{Bối cảnh khách quan và sự bế tắc của phương thức cứu hộ truyền thống: }Dưới tác động cực đoan của biến đổi khí hậu, Việt Nam đang đối mặt với tần suất và cường độ ngày càng tăng của các siêu bão, lũ quét và sạt lở đất. Các thảm họa này chia cắt hoàn toàn nhiều khu dân cư, đòi hỏi việc tiếp tế nhu yếu phẩm và y tế phải được thực hiện khẩn cấp.
 
-Đề tài \MaDeTai{} được đăng ký với tên ``\TenDeTai''. Định hướng ban đầu của nhóm cho giai đoạn 1 là nghiên cứu lý thuyết cho drone tải trên 40 kg. Sau khi trao đổi vào giữa tháng 10/2026, hướng này được đánh giá là không đủ thời gian thực hiện. Nhóm chuyển sang lắp ráp một quadcopter tải 1 kg trong Đồ án môn học Kỹ thuật Máy tính ở học kỳ này, và dự kiến lắp ráp drone 8 cánh tải 50 kg trong Đồ án tốt nghiệp ở học kỳ sau. Giai đoạn 1 vì vậy không nhằm chứng minh năng lực mang tải lớn, mà nhằm học trên phần cứng thật toàn bộ quy trình: tính toán, chọn linh kiện, đo lực đẩy, thử tăng tải và đọc nhật ký bay. Kinh nghiệm và chuỗi công thức tính toán này là đầu vào cho giai đoạn 2.
-
-Các sản phẩm thương mại và bộ kit có sẵn không đáp ứng mục tiêu học tập này, vì hầu hết lựa chọn thiết kế đã được nhà sản xuất quyết định. Ngược lại, các dự án tự chế dùng vi điều khiển phổ thông như đồ án \cite{hk253datn059} cho thấy nhóm có thể làm chủ thuật toán, nhưng khung nhỏ và động lực nhỏ không phù hợp để mang tải 1 kg lặp lại nhiều lần. Đề tài chọn hướng giữa: tự thiết kế cấu hình và tự tích hợp linh kiện mua lẻ từ nhiều nguồn, trên một bộ điều khiển bay mã nguồn mở đã được kiểm chứng.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/lang_nu_lu_quet.jpg}
+    \caption{Hình ảnh Làng Nủ bị lũ cuốn.}
+    \label{fig:lang_nu_lu_quet}
+\end{figure}
+Tuy nhiên, các phương tiện cứu hộ cứu nạn vẫn còn gặp nhiều điểm yếu: 
+\begin{itemize}
+    \item Đường thủy và đường bộ: bất lực trước các địa hình sạt lỡ nặng, dòng chảy siết và nhiều chướng ngại vật. 
+    \item Đường hàng không: chi phí vận hành trực thăng cực kỳ lớn, cần bãi đáp rộng và không thể tiếp cận với các địa hình hẻm núi hẹp.
+    \item Drone trinh sát nhỏ: chỉ có thể xem tình hình được mà không thể mang vác hàng cứu trợ nặng và chịu được môi trường thời tiết khắc nghiệt.   
+\end{itemize}
+\textbf{Nhu cầu cấp bách: }Cần một hệ thống drone lớn có khả năng mang tới đến 40 kg phục vụ cho công tác cứu nạn cúu hộ ở vùng xâu, vùng xa có địa hình đặc biệt. \\
+\textbf{Mang theo hàng cứu trợ: }do sức gió lớn nên hàng mang theo liên tục vị xô đẩy tạo ra momen xoắn cực kỳ lớn, fc phải liên tục điều hướng và lực của động cơ để giữ cho drone luôn thăng bằng \\
+\textbf{Láp ráp drone mang tải 1 kg trong giai đoạn 1: }trước khi lắp được drone với tải trọng lớn thì nhóm sẽ thử nghiệm trước với drone tải trọng nhỏ. \\
+\begin{itemize}
+    \item Nghiên cứu các linh kiện cần thiết cho một drone mang tải. Tìm hiểu các linh kiện tương tác với nhau ra sao và chọn linh kiện làm sao tối ưu và hiệu quả nhất.
+    \item Biết được quy trình lắp đặt drone và tích lũy được nhiều kinh nghiệm trước khi lắp được drone lớn.
+    \item Nghiên cứu các mã nguồn mở, các thuật toán cân bằng và tối ưu hiệu năng cho drone.
+    \item Kiểm thử cách bay drone và đặt các tình huống cấp bách giả định và hướng xử lý.
+\end{itemize}    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/drone_1kg.png}
+    \caption{Drone mang tải 1 kg.}
+    \label{fig:drone_1kg}
+\end{figure}
 
 \section{Mục tiêu của đề tài}
 
 \subsection{Mục tiêu tổng quát}
 
-Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậm, ổn định bằng GPS, mang được tải tối đa 1 kg, với bộ điều khiển bay mã nguồn mở và tổng chi phí dưới 23 triệu đồng.
+Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậm, ổn định bằng GPS, mang được tải tối đa 1 kg, với bộ điều khiển bay mã nguồn mở và thời gian bay hơn 10 phút.
 
 \subsection{Mục tiêu cụ thể}
 
@@ -40,48 +65,10 @@ Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậ
     \item Không khẳng định prototype này là phương tiện đã đạt tải lớn; kết quả không suy trực tiếp sang drone 50 kg.
     \item Không thiết kế FC từ đầu. Không gộp cấu hình F450/ESP32/MPU6050 đã khảo sát trước đó.
     \item Camera, máy tính nhúng, telemetry tầm xa và pin dự phòng không thuộc cấu hình cơ sở.
+    \item không có cơ tự quay về. 
     \item Cơ cấu thả tải bằng servo là tùy chọn, chỉ thực hiện khi đã hoàn thành các bài kiểm thử chính.
     \item Không tái sử dụng FC hay hệ động lực của drone này cho giai đoạn 2; chỉ dùng lại dụng cụ đo và phương pháp thử.
 \end{itemize}
-
-\section{Lợi thế và thách thức}
-
-\textbf{Lợi thế.} Nền tảng khung 650 mm kết hợp Pixhawk đã có nhiều tư liệu lắp ráp và bay thực tế \cite{video_tarot650_lapRap,blog_tarot650}. ArduPilot có tài liệu đầy đủ, hỗ trợ sẵn GPS, failsafe, geofence và ghi nhật ký, giúp nhóm tập trung vào tích hợp và kiểm thử.
-
-\textbf{Thách thức.} Thời gian còn lại ngắn sau khi đổi hướng; một phần linh kiện phải đặt từ Trung Quốc nên có rủi ro chậm hàng. Dữ liệu lực đẩy của nhà sản xuất không đủ để kết luận cho tổ hợp cụ thể của nhóm, vì vậy phải đo lại. Bay ngoài trời với drone gần 4 kg, cánh 15 inch và pin LiPo 6S có rủi ro an toàn và cần tuân thủ quy định pháp luật về tàu bay không người lái (Mục \ref{sec:phaply}).
-
-\section{Đối tượng và ý nghĩa của đề tài}
-
-\textbf{Đối tượng nghiên cứu} là hệ thống quadcopter mang tải gồm phân hệ động lực, phân hệ nguồn, bộ điều khiển bay và firmware, cùng quy trình thử tải tăng dần.
-
-\textbf{Ý nghĩa thực tiễn:} Nhóm có một nền tảng bay thật để thử nghiệm. \textbf{Ý nghĩa đối với giai đoạn 2:} Phương pháp đo lực đẩy, tăng tải, đọc log và quản lý rủi ro được kiểm chứng ở quy mô nhỏ, nơi sai sót có hậu quả thấp hơn nhiều so với drone tải 50 kg.
-
-\section{Đóng góp của đề tài}
-
-\begin{itemize}
-    \item Một cấu hình quadcopter mang tải 1 kg được thiết kế có căn cứ, mua lẻ từ nhiều nguồn.
-    \item Bộ tính toán thiết kế và ma trận tương thích có thể dùng lại khi đổi linh kiện.
-    \item Quy trình lắp ráp, hiệu chuẩn, kiểm tra an toàn và thử tải tăng dần cho hệ ArduPilot.
-    \item Bộ số liệu đo thực tế so với số tính toán. \todoNhom{Bổ sung sau khi có dữ liệu đo.}
-\end{itemize}
-
-\section{Phân chia công việc}
-
-Ba thành viên phụ trách ba phân hệ nhưng mọi lựa chọn đều được kiểm tra chéo, vì động cơ, ESC, cánh, pin, FC và firmware phụ thuộc lẫn nhau. Phạm vi của từng người được tóm tắt ở Bảng \ref{tab:S1_phancong}; chi tiết khai báo trách nhiệm nằm ở Phụ lục \ref{apd:A1}.
-
-\begin{table}[H]
-\centering
-\caption{Phân chia phân hệ giữa các thành viên.}
-\label{tab:S1_phancong}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{|p{2.7cm}|p{4.2cm}|p{7.7cm}|}
-\hline
-\textbf{Thành viên} & \textbf{Phân hệ} & \textbf{Nội dung chính} \\ \hline
-Nguyễn Minh Hiển & Động lực và giao tiếp cơ khí & Động cơ, ESC, cánh, lực đẩy -- dòng -- công suất, khung, gá lắp, khe hở cánh, trọng tâm \\ \hline
-Bùi Tiến An & Pin, FC và nguồn & Pin, ngân sách công suất, thời gian bay, FC, phân phối nguồn, đấu dây, BOM \\ \hline
-Thạch Minh Hưng & Firmware và điều khiển & Kiến trúc firmware, cảm biến, vòng điều khiển, PID, mixer, giao thức ESC, failsafe, hiệu chuẩn \\ \hline
-\end{tabular}
-\end{table}
 
 \section{Cấu trúc của báo cáo}
 
