@@ -1,71 +1,164 @@
 % !TEX root = ../../main.tex
 \chapter{Giới thiệu}
+\label{chap:gioi_thieu}
 
 \section{Bối cảnh và tính cấp thiết của đề tài}
 
-\textbf{Bối cảnh khách quan và sự bế tắc của phương thức cứu hộ truyền thống: }Dưới tác động cực đoan của biến đổi khí hậu, Việt Nam đang đối mặt với tần suất và cường độ ngày càng tăng của các siêu bão, lũ quét và sạt lở đất. Các thảm họa này chia cắt hoàn toàn nhiều khu dân cư, đòi hỏi việc tiếp tế nhu yếu phẩm và y tế phải được thực hiện khẩn cấp.
+\textbf{Yêu cầu của đề tài: }Đề tài đặt mục tiêu dài hạn là nghiên cứu một hệ thống drone đa cánh quạt có khả năng mang tải trên 40 kg. Trước khi đi vào thiết kế, nhóm khảo sát thị trường drone hiện nay để trả lời câu hỏi: phân khúc drone cỡ lớn, mang tải nặng đang được ứng dụng vào những công việc gì. Kết quả khảo sát cho thấy drone đã vượt khỏi vai trò quay phim, chụp ảnh và đang được dùng trong nhiều lĩnh vực cần mang thiết bị hoặc hàng hóa có khối lượng đáng kể.
+
+\textbf{Các ứng dụng chính của drone cỡ lớn trên thị trường: }
+\begin{itemize}
+    \item \textbf{Giao hàng:} Drone vận chuyển bưu kiện, thuốc men hoặc hàng hóa nhỏ tới khu vực khó tiếp cận bằng đường bộ, rút ngắn thời gian giao nhận ở chặng cuối. TP.HCM đã triển khai chương trình thử nghiệm giao hàng bằng thiết bị bay không người lái trong năm 2026 \cite{nnmt_giaohang_hcm} (Hình~\ref{fig:drone_giao_hang}).
+    \item \textbf{Cứu hộ cứu nạn:} Drone tiếp tế nhu yếu phẩm, thả phao cứu sinh hoặc thuốc men tới vùng bị chia cắt do lũ lụt, sạt lở mà xuồng, xe và trực thăng khó tiếp cận. Tỉnh Điện Biên đã cấp phép thử nghiệm có kiểm soát khoảng 6.000 chuyến bay UAV cho logistics, y tế, nông nghiệp và đo đạc bản đồ ở vùng núi \cite{vnplus_dienbien_uav} (Hình~\ref{fig:drone_cuu_ho}).
+    \item \textbf{Nông nghiệp:} Drone phun thuốc bảo vệ thực vật, rải phân bón và hạt giống trên diện tích lớn, giảm công lao động và hạn chế người tiếp xúc trực tiếp với hóa chất \cite{osu_spray_drone} (Hình~\ref{fig:drone_nong_nghiep}).
+    \item \textbf{Biểu diễn nghệ thuật:} Đội hình hàng trăm đến hàng nghìn drone gắn đèn LED bay theo kịch bản lập trình sẵn để tạo hình ảnh trên bầu trời, thay thế dần cho pháo hoa. Tại TP.HCM đã có những màn trình diễn quy mô hơn 10.000 drone \cite{vnexpress_10500_drone} (Hình~\ref{fig:drone_bieu_dien}).
+    \item \textbf{Thiết kế bản đồ 3D:} Drone mang camera bay quét theo đường bay lưới, chụp ảnh chồng lấp để dựng bản đồ trực giao và mô hình 3D địa hình phục vụ khảo sát, quy hoạch \cite{dji_drone_surveying} (Hình~\ref{fig:drone_ban_do_3d}).
+    \item \textbf{Giám sát công trình trên cao:} Drone kiểm tra công trình xây dựng, đường dây điện, cầu và các kết cấu cao, thay cho việc đưa người lên giàn giáo hoặc dùng xe nâng \cite{bluebeam_eye_sky} (Hình~\ref{fig:drone_giam_sat}).
+\end{itemize}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{figures/lang_nu_lu_quet.jpg}
-    \caption{Hình ảnh Làng Nủ bị lũ cuốn.}
-    \label{fig:lang_nu_lu_quet}
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneGiaoHang.jpg}
+    \caption[Drone đa cánh quạt vận chuyển kiện hàng.]{Drone đa cánh quạt vận chuyển kiện hàng (nguồn ảnh: \cite{dntt_giaohang_drone}).}
+    \label{fig:drone_giao_hang}
 \end{figure}
-Tuy nhiên, các phương tiện cứu hộ cứu nạn vẫn còn gặp nhiều điểm yếu: 
-\begin{itemize}
-    \item Đường thủy và đường bộ: bất lực trước các địa hình sạt lỡ nặng, dòng chảy siết và nhiều chướng ngại vật. 
-    \item Đường hàng không: chi phí vận hành trực thăng cực kỳ lớn, cần bãi đáp rộng và không thể tiếp cận với các địa hình hẻm núi hẹp.
-    \item Drone trinh sát nhỏ: chỉ có thể xem tình hình được mà không thể mang vác hàng cứu trợ nặng và chịu được môi trường thời tiết khắc nghiệt.   
-\end{itemize}
-\textbf{Nhu cầu cấp bách: }Cần một hệ thống drone lớn có khả năng mang tới đến 40 kg phục vụ cho công tác cứu nạn cúu hộ ở vùng xâu, vùng xa có địa hình đặc biệt. \\
-\textbf{Mang theo hàng cứu trợ: }do sức gió lớn nên hàng mang theo liên tục vị xô đẩy tạo ra momen xoắn cực kỳ lớn, fc phải liên tục điều hướng và lực của động cơ để giữ cho drone luôn thăng bằng \\
-\textbf{Láp ráp drone mang tải 1 kg trong giai đoạn 1: }trước khi lắp được drone với tải trọng lớn thì nhóm sẽ thử nghiệm trước với drone tải trọng nhỏ. \\
-\begin{itemize}
-    \item Nghiên cứu các linh kiện cần thiết cho một drone mang tải. Tìm hiểu các linh kiện tương tác với nhau ra sao và chọn linh kiện làm sao tối ưu và hiệu quả nhất.
-    \item Biết được quy trình lắp đặt drone và tích lũy được nhiều kinh nghiệm trước khi lắp được drone lớn.
-    \item Nghiên cứu các mã nguồn mở, các thuật toán cân bằng và tối ưu hiệu năng cho drone.
-    \item Kiểm thử cách bay drone và đặt các tình huống cấp bách giả định và hướng xử lý.
-\end{itemize}    
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{figures/drone_1kg.png}
-    \caption{Drone mang tải 1 kg.}
-    \label{fig:drone_1kg}
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneCuuHo.jpg}
+    \caption[Drone đa cánh quạt phục vụ cứu hộ và ứng phó khẩn cấp.]{Drone đa cánh quạt phục vụ cứu hộ và ứng phó khẩn cấp (nguồn ảnh: \cite{vnplus_dienbien_uav}).}
+    \label{fig:drone_cuu_ho}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneNongNghiep.jpg}
+    \caption[Drone phun thuốc bảo vệ thực vật trong nông nghiệp.]{Drone phun thuốc bảo vệ thực vật trong nông nghiệp (nguồn ảnh: \cite{leher_spray_drone}).}
+    \label{fig:drone_nong_nghiep}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneBieuDienNgheThuat.jpg}
+    \caption[Đội hình drone gắn đèn LED biểu diễn nghệ thuật.]{Đội hình drone gắn đèn LED biểu diễn nghệ thuật trên bầu trời đêm (nguồn ảnh: \cite{sforum_drone_light}).}
+    \label{fig:drone_bieu_dien}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneThietKeBanDo3D.jpg}
+    \caption[Minh họa drone quét địa hình để dựng bản đồ 3D.]{Minh họa drone quét địa hình để dựng bản đồ 3D (nguồn ảnh: \cite{igd_topo_survey}).}
+    \label{fig:drone_ban_do_3d}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneGiamSatCongTrinhTrenCao.jpg}
+    \caption[Drone giám sát công trình xây dựng trên cao.]{Drone giám sát công trình xây dựng trên cao (nguồn ảnh: \cite{bluebeam_drones_construction}).}
+    \label{fig:drone_giam_sat}
+\end{figure}
+
+\textbf{Thách thức khi làm drone tải nặng: }Drone tải trên 40 kg có khối lượng cất cánh lớn, dùng động cơ và pin công suất cao, chi phí linh kiện đắt. Một sai sót trong tính toán, lắp ráp, cấu hình bộ điều khiển bay hay kiểm thử đều có thể làm drone rơi, gây hư hỏng thiết bị đắt tiền và nguy hiểm cho người xung quanh. Nhóm chưa có kinh nghiệm thực tế với drone mang tải, nên việc bắt tay ngay vào drone cỡ lớn có rủi ro cao về chi phí lẫn an toàn.
+
+\textbf{Giai đoạn 1 -- drone mang tải 1 kg: }Trong khuôn khổ đồ án chuyên ngành Kỹ thuật Máy tính, nhóm tập trung nghiên cứu, thiết kế, lắp ráp, lập trình, mô phỏng và kiểm thử bay một drone mang tải 1 kg (Hình~\ref{fig:drone_1kg_cua_nhom}). Drone nhỏ có chi phí thấp, hư hỏng khi thử nghiệm dễ khắc phục, nhưng vẫn đi qua đủ các bước của một drone mang tải. Qua giai đoạn này, nhóm hướng đến:
+\begin{itemize}
+    \item Nắm được chức năng của từng linh kiện, cách các linh kiện tương tác với nhau và phương pháp tính toán để chọn cấu hình phù hợp với tải.
+    \item Làm quen với quy trình lắp ráp, đi dây và kiểm tra trước khi bay, tích lũy kinh nghiệm thực tế trước khi làm drone lớn.
+    \item Nghiên cứu mã nguồn mở của bộ điều khiển bay, các vòng điều khiển cân bằng và cách cấu hình, tinh chỉnh tham số.
+    \item Xây dựng quy trình mô phỏng và kiểm thử bay tăng tải dần, đặt các tình huống sự cố giả định và hướng xử lý.
+    \item Hạn chế tối đa những thiệt hại có thể xảy ra khi nghiên cứu và hiện thực drone tải trên 40 kg ở giai đoạn sau.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figures/chuong1/Drone1kgCuaNhom.jpg}
+    \caption{Drone mang tải 1 kg của nhóm trong giai đoạn 1.}
+    \label{fig:drone_1kg_cua_nhom}
 \end{figure}
 
 \section{Mục tiêu của đề tài}
 
 \subsection{Mục tiêu tổng quát}
 
-Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậm, ổn định bằng GPS, mang được tải tối đa 1 kg, với bộ điều khiển bay mã nguồn mở và thời gian bay hơn 10 phút.
+Đề tài được chia thành hai giai đoạn với hai mục tiêu nối tiếp nhau:
+\begin{itemize}
+    \item \textbf{Mục tiêu dài hạn của đề tài:} nghiên cứu, thiết kế và lắp ráp một hệ thống drone đa cánh quạt có khả năng mang tải trên 40 kg, đúng với tên đề tài. Mục tiêu này được thực hiện ở giai đoạn 2.
+    \item \textbf{Mục tiêu của giai đoạn 1:} thiết kế, lắp ráp, lập trình và kiểm thử một quadcopter cấu hình X cỡ 650 mm, bay chậm và ổn định bằng GPS, mang được tải tối đa 1 kg, dùng bộ điều khiển bay mã nguồn mở ArduPilot. Giai đoạn này là bước đệm để nhóm làm chủ quy trình tính toán, chọn linh kiện, lắp ráp, cấu hình và kiểm thử với chi phí và rủi ro thấp trước khi chuyển sang drone tải lớn.
+\end{itemize}
+
+\textbf{Báo cáo này chỉ trình bày giai đoạn 1.} Kế hoạch cho giai đoạn 2 được trình bày ở Chương~\ref{chap:ket_luan}. Thông số nhiệm vụ bay của giai đoạn 1 được tóm tắt trong Bảng~\ref{tab:S1_thong_so_nhiem_vu}; các giá trị thời gian bay là mục tiêu, kèm giá trị tính lý thuyết, sẽ được kiểm chứng bằng thực nghiệm ở Chương~\ref{chap:thuc_nghiem}.
+
+\begin{table}[H]
+    \centering
+    \caption{Thông số nhiệm vụ bay của drone giai đoạn 1.}
+    \label{tab:S1_thong_so_nhiem_vu}
+    \begin{tabular}{|p{0.38\textwidth}|p{0.52\textwidth}|}
+        \hline
+        \textbf{Hạng mục} & \textbf{Phương án giai đoạn 1} \\
+        \hline
+        Kiến trúc & Quad X, 4 rotor, khung Tarot Iron Man 650 \\
+        \hline
+        Khối lượng cất cánh tối đa (MTOW) thiết kế & 3,9 kg (ước tính ban đầu khoảng 3,75 kg) \\
+        \hline
+        Tải khi cất cánh & Tối đa 1 kg \\
+        \hline
+        Khối lượng drone không tải & Tối đa 2,9 kg \\
+        \hline
+        Pin & LiPo 6S1P 6000 mAh 75C, 22,2 V danh định, 133,2 Wh \\
+        \hline
+        Năng lượng dùng được (dự phòng 20\%) & Khoảng 106,6 Wh \\
+        \hline
+        Công suất treo đầy tải / không tải & Khoảng 445 W / 285 W (tính lý thuyết) \\
+        \hline
+        Tỷ số lực đẩy trên trọng lượng (TWR) & Khoảng 2,7 ở 22,2 V; khoảng 2,2 khi giới hạn dòng 60 A \\
+        \hline
+        Bán kính hoạt động & Danh định $\leq$ 300 m, tối đa 500 m, trong tầm nhìn \\
+        \hline
+        Độ cao nhiệm vụ & $\leq$ 30 m AGL (Above Ground Level) \\
+        \hline
+        Tốc độ hành trình & 3--5 m/s \\
+        \hline
+        Tổng thời gian một nhiệm vụ & Không quá 8 phút \\
+        \hline
+        Thời gian bay khi đầy tải & Mục tiêu $\geq$ 10 phút (lý thuyết 14,4 phút) \\
+        \hline
+        Thời gian bay khi không tải & Mục tiêu $\geq$ 15 phút (lý thuyết khoảng 22 phút) \\
+        \hline
+        Dự phòng pin cuối chuyến & $\geq$ 20\% (khoảng 3,6--3,7 V/cell khi nghỉ) \\
+        \hline
+        Gió vận hành & $\leq$ 5 m/s, giật $\leq$ 7 m/s \\
+        \hline
+        Phương thức giao hàng & Chính: hạ cánh và dỡ tải; phụ: thả tải bằng servo \\
+        \hline
+    \end{tabular}
+\end{table}
 
 \subsection{Mục tiêu cụ thể}
 
 \begin{enumerate}
-    \item \textbf{Xác định yêu cầu:} Lập bộ thông số nền (system baseline) cho nhiệm vụ gồm tải, khối lượng, bán kính, thời gian bay và điều kiện vận hành.
-    \item \textbf{Tính toán thiết kế:} Tính lực đẩy, TWR, công suất, dòng điện, khối lượng và thời gian bay; chỉ rõ giả thiết của từng phép tính.
-    \item \textbf{Chọn cấu hình:} So sánh các phương án động cơ, cánh, ESC, pin, FC, khung và liên kết điều khiển; kiểm tra tương thích chéo giữa các phân hệ.
-    \item \textbf{Tích hợp hệ thống:} Lắp ráp, đi dây, nạp ArduPilot Copter, hiệu chuẩn cảm biến và cấu hình failsafe.
-    \item \textbf{Kiểm thử định lượng:} Đo lực đẩy trên bàn thử, sau đó bay không tải và tăng tải theo các bậc 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg; đánh giá bằng nhật ký bay.
-    \item \textbf{Đúc kết quy trình:} Ghi lại phương pháp và bài học có thể dùng lại cho giai đoạn 2.
+    \item \textbf{Xác định yêu cầu:} Lập bộ thông số nhiệm vụ nền (system baseline) gồm tải, MTOW, bán kính, độ cao, tốc độ, thời gian bay, dự phòng pin và điều kiện gió như Bảng~\ref{tab:S1_thong_so_nhiem_vu}.
+    \item \textbf{Tính toán thiết kế:} Tính lực đẩy, TWR, công suất, dòng điện, khối lượng và thời gian bay; chỉ rõ giả thiết của từng phép tính và đối chiếu với bảng lực đẩy của nhà sản xuất.
+    \item \textbf{Chọn cấu hình:} So sánh các phương án động cơ, cánh, ESC, pin, FC, GPS, khung và liên kết điều khiển; kiểm tra tương thích giữa các phân hệ.
+    \item \textbf{Tích hợp hệ thống:} Lắp ráp, đi dây, nạp ArduPilot Copter, hiệu chuẩn cảm biến, cấu hình liên kết điều khiển ELRS và failsafe (mất sóng, pin yếu).
+    \item \textbf{Mô phỏng và kiểm thử định lượng:} Chạy thử cấu hình trên mô phỏng trước khi bay thật; đo lực đẩy trên bàn thử, sau đó bay không tải và tăng tải theo các bậc 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg; đánh giá bằng nhật ký bay.
+    \item \textbf{Đúc kết quy trình:} Ghi lại phương pháp tính toán, lắp ráp, kiểm thử và bài học để dùng lại cho drone tải trên 40 kg ở giai đoạn 2.
 \end{enumerate}
 
 \section{Phạm vi của đề tài}
 
 \textbf{Trong phạm vi:}
 \begin{itemize}
-    \item Một quadcopter cấu hình X, bay ngoài trời trong tầm nhìn, bán kính danh định không quá 300 m, tối đa 500 m, độ cao không quá 30 m AGL.
-    \item Tải cố định trên khay cứng dưới khung, tối đa 1 kg. Phương thức giao hàng chính là hạ cánh rồi dỡ tải.
-    \item Cấu hình, hiệu chuẩn và tinh chỉnh ArduPilot Copter; PX4 chỉ dùng để so sánh.
+    \item Một quadcopter cấu hình X, khung 650 mm, bay ngoài trời trong tầm nhìn (VLOS), bán kính danh định không quá 300 m, tối đa 500 m, độ cao không quá 30 m AGL, gió không quá 5 m/s.
+    \item Tải đặt trên khay cứng gắn dưới khung, tối đa 1 kg. Phương thức giao hàng chính là hạ cánh rồi dỡ tải.
+    \item Cấu hình, hiệu chuẩn và tinh chỉnh ArduPilot Copter trên Pixhawk 6C Mini; cấu hình và phân tích log chuyến bay bằng Mission Planner.
+    \item Failsafe cơ bản: mất sóng điều khiển thì quay về điểm cất cánh (RTL); pin yếu thì quay về hoặc hạ cánh.
     \item Đo thực nghiệm lực đẩy, dòng, công suất, nhiệt, rung và thời gian bay.
 \end{itemize}
 
 \textbf{Ngoài phạm vi:}
 \begin{itemize}
-    \item Không khẳng định prototype này là phương tiện đã đạt tải lớn; kết quả không suy trực tiếp sang drone 50 kg.
-    \item Không thiết kế FC từ đầu. Không gộp cấu hình F450/ESP32/MPU6050 đã khảo sát trước đó.
-    \item Camera, máy tính nhúng, telemetry tầm xa và pin dự phòng không thuộc cấu hình cơ sở.
-    \item không có cơ tự quay về. 
+    \item Không khẳng định prototype này đạt được tải lớn; kết quả không suy trực tiếp sang drone tải trên 40 kg.
+    \item Không thiết kế FC từ đầu. Không dùng lại cấu hình F450/ESP32/MPU6050 đã khảo sát trước đó.
+    \item Camera, máy tính nhúng, telemetry mặt đất và pin dự phòng không thuộc cấu hình cơ sở. Ứng dụng bản đồ 3D chỉ là hướng mở rộng trên cùng drone sau khi hoàn thành các bài kiểm thử mang tải.
     \item Cơ cấu thả tải bằng servo là tùy chọn, chỉ thực hiện khi đã hoàn thành các bài kiểm thử chính.
     \item Không tái sử dụng FC hay hệ động lực của drone này cho giai đoạn 2; chỉ dùng lại dụng cụ đo và phương pháp thử.
 \end{itemize}
@@ -74,11 +167,10 @@ Thiết kế, lắp ráp và kiểm thử một quadcopter cỡ 650 mm bay chậ
 
 Nội dung phần còn lại của báo cáo được tổ chức như sau:
 \begin{itemize}
-    \item \textbf{Chương 2. Các nghiên cứu liên quan:} Khảo sát sản phẩm thương mại, drone tự chế, nền tảng Tarot 650 + Pixhawk và các bộ điều khiển bay mở; xác định khoảng trống của đề tài.
-    \item \textbf{Chương 3. Cơ sở lý thuyết và công nghệ:} Động lực học quadcopter, lực đẩy và công suất, BLDC -- ESC -- cánh, pin LiPo, cảm biến, PID và ArduPilot.
-    \item \textbf{Chương 4. Phân tích và thiết kế hệ thống:} Yêu cầu, kiến trúc, tính toán, lựa chọn linh kiện và kiểm tra tương thích.
-    \item \textbf{Chương 5. Chế tạo và hiện thực:} BOM, lắp ráp, cấu hình firmware, hiệu chuẩn và tinh chỉnh.
-    \item \textbf{Chương 6. Thực nghiệm và đánh giá:} Thiết lập kiểm thử, kịch bản, chỉ số đo và kết quả.
-    \item \textbf{Chương 7. An toàn bay:} Quy định, kiểm tra trước chuyến bay, sổ rủi ro, failsafe và bảo trì.
-    \item \textbf{Chương 8. Kết luận:} Tổng kết, hạn chế và kế hoạch giai đoạn 2.
+    \item \textbf{Chương~\ref{chap:co_so_ly_thuyet}. Cơ sở lý thuyết vật lý:} Động lực học quadcopter, lực đẩy và công suất, BLDC -- ESC -- cánh, pin LiPo và hệ thống nguồn, cảm biến, PID, ArduPilot và các nghiên cứu liên quan.
+    \item \textbf{Chương~\ref{chap:thiet_ke}. Phân tích và thiết kế hệ thống:} Yêu cầu, kiến trúc, tính toán, lựa chọn linh kiện và kiểm tra tương thích.
+    \item \textbf{Chương~\ref{chap:mo_phong}. Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt:} Kiểm chứng cấu hình trên môi trường mô phỏng trước khi bay thật.
+    \item \textbf{Chương~\ref{chap:hien_thuc}. Chế tạo và hiện thực hệ thống:} BOM và chi phí, lắp ráp, cấu hình firmware, hiệu chuẩn, lỗi gặp khi lắp ráp và tinh chỉnh.
+    \item \textbf{Chương~\ref{chap:thuc_nghiem}. Thực nghiệm, đánh giá và an toàn bay:} Thiết lập kiểm thử, kịch bản, kết quả bay thử ban đầu, chỉ số đánh giá, quy định pháp luật, địa điểm bay, kiểm tra trước chuyến bay và sổ rủi ro.
+    \item \textbf{Chương~\ref{chap:ket_luan}. Kết luận:} Tổng kết, đánh giá mức độ hoàn thành, hạn chế, bài học và kế hoạch giai đoạn 2.
 \end{itemize}

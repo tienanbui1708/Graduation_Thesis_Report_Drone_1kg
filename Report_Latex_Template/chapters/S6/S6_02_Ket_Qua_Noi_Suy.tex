@@ -42,7 +42,7 @@ Drone đầy tải 1 kg & Tối đa 3,9 & \chuaDo \\ \hline
 \end{tabular}
 \end{table}
 
-Từ Bảng \ref{tab:S6_thrust} tính lại TWR thật và đối chiếu với Mục \ref{sec:S4_dotincay}.
+Từ Bảng \ref{tab:S6_thrust} tính lại TWR thật và đối chiếu với Mục \ref{sec:S3_dotincay}.
 
 \subsection{Thử tải tăng dần (T5)}
 
@@ -98,7 +98,7 @@ Chạm fence & RTL & \chuaDo \\ \hline
 Sai số điểm hạ RTL (m) & Trong sai số GPS & \chuaDo \\ \hline
 Nhiệm vụ 300 m, thời gian (phút) & Không quá 8 & \chuaDo \\ \hline
 Pin còn lại sau nhiệm vụ (\%) & Từ 20 & \chuaDo \\ \hline
-Tỷ lệ hoàn thành nhiệm vụ (\%) & \todoNhom{đặt số lần thử} & \chuaDo \\ \hline
+Tỷ lệ hoàn thành nhiệm vụ (\%) & 100 & \chuaDo \\ \hline
 \end{tabular}
 \end{table}
 
@@ -113,6 +113,7 @@ Tỷ lệ hoàn thành nhiệm vụ (\%) & \todoNhom{đặt số lần thử} & 
 \hline
 \textbf{Chỉ số} & \textbf{Tính toán} & \textbf{Mục tiêu} & \textbf{Đo} \\ \hline
 TWR ở MTOW, giới hạn 60 A & 2,2 & Từ 2,0 & \chuaDo \\ \hline
+\texttt{MOT\_THST\_HOVER} không tải & 0,22--0,27 & -- & khoảng 0,20 \\ \hline
 \texttt{MOT\_THST\_HOVER} đầy tải & 0,37 & 0,35--0,45 & \chuaDo \\ \hline
 Công suất treo đầy tải (W) & 445 & -- & \chuaDo \\ \hline
 Thời gian bay đầy tải (phút) & 14,4 & Từ 10 & \chuaDo \\ \hline
@@ -122,4 +123,4 @@ Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
 
 \section{Thảo luận}
 
-\todoNhom{Sau khi có số đo: giải thích sai lệch so với tính toán, bậc tải cao nhất đạt được và nguyên nhân giới hạn, ảnh hưởng của tải tới PID và rung, bài học cho giai đoạn 2.}
+Kết quả đến thời điểm này cho thấy phần cứng và cấu hình cơ bản đã đạt: drone lắp ráp xong, các bài kiểm tra không cánh đạt, log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$ và rung thấp ở PID mặc định. Ga treo không tải khoảng 0,20 gần với mô phỏng và thấp hơn ước lượng thận trọng ở điện áp danh định, nên dự trữ lực đẩy cho tải 1 kg nhiều khả năng đạt yêu cầu TWR từ 2,0. Các vấn đề còn lại thuộc về vận hành và tinh chỉnh: học ga treo, xử lý mất cân bằng yaw, kỹ thuật hạ cánh và hoàn thiện đầu nối XT90. Bài học chính cho giai đoạn 2 là phải phân tích log ngay sau mỗi lần bay thay vì đoán nguyên nhân bằng quan sát: hiện tượng ``động cơ bên phải quay nhanh hơn' tưởng là lỗi roll nhưng thực chất là mất cân bằng yaw.

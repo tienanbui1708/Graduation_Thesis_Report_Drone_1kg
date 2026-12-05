@@ -24,7 +24,7 @@ Pixhawk 6C Mini + PM02 V3 & \url{https://moodfpv.com/san-pham/holybro-pixhawk-6c
 GPS Holybro M10 & \url{https://moodfpv.com/san-pham/gps-holybro-m10-standard-10-pin/} \\ \hline
 SunnySky X4112S 400KV & \url{https://www.taobao.com/list/item/35435981659.htm} \\ \hline
 Hobbywing XRotor 40A & \url{https://vn.shp.ee/xF8qhD6L} \\ \hline
-Pin Ovonic 6S 6000 mAh & \url{https://moodfpv.com/san-pham/pin-lipo-ovonic-fpv-6000mah-6s-22-2v-75c-xt90/} \\ \hline
+Pin Gens Ace 6S 6000 mAh & \url{https://item.taobao.com/item.htm?id=583565154002} \\ \hline
 RadioMaster Pocket ELRS & \url{https://moodfpv.com/san-pham/tay-dieu-khien-radiomaster-pocket-crush-elrs-radio-controller/} \\ \hline
 BetaFPV SuperD & \url{https://moodfpv.com/san-pham/mach-thu-song-rx-betafpv-superd-elrs-diversity-receiver/} \\ \hline
 Sạc Gens Ace iMars S100 & \url{https://moodfpv.com/san-pham/sac-pin-can-bang-rc-gens-ace-imars-s100-g-tech-ac-100w-2-6s/} \\ \hline
@@ -41,13 +41,13 @@ Khung Tarot, cánh EOLO & Taobao, xem bảng BOM của nhóm \\ \hline
 \begin{tabular}{|p{3.4cm}|p{5.5cm}|p{5cm}|}
 \hline
 \textbf{Cổng FC} & \textbf{Thiết bị} & \textbf{Ghi chú} \\ \hline
-POWER & PM02 V3 & 5,2 V, đo áp và dòng \\ \hline
+POWER1 & PM02 V3 & 5,2 V, đo áp và dòng \\ \hline
 GPS1 & GPS Holybro M10 & JST-GH 10 chân \\ \hline
 TELEM2 & BetaFPV SuperD & CRSF, TX và RX nối chéo \\ \hline
-PWM 1 & ESC 1 (trước phải, CCW) & Tín hiệu + GND \\ \hline
-PWM 2 & ESC 2 (sau trái, CCW) & Tín hiệu + GND \\ \hline
-PWM 3 & ESC 3 (trước trái, CW) & Tín hiệu + GND \\ \hline
-PWM 4 & ESC 4 (sau phải, CW) & Tín hiệu + GND \\ \hline
+MAIN OUT 1 & ESC 1 (trước phải, CCW) & Tín hiệu + GND \\ \hline
+MAIN OUT 2 & ESC 2 (sau trái, CCW) & Tín hiệu + GND \\ \hline
+MAIN OUT 3 & ESC 3 (trước trái, CW) & Tín hiệu + GND \\ \hline
+MAIN OUT 4 & ESC 4 (sau phải, CW) & Tín hiệu + GND \\ \hline
 USB-C & Máy tính & Mission Planner, không cấp nguồn cho động cơ \\ \hline
 \end{tabular}
 \end{table}
@@ -62,15 +62,15 @@ USB-C & Máy tính & Mission Planner, không cấp nguồn cho động cơ \\ \h
 \begin{tabular}{|c|p{9.8cm}|c|c|}
 \hline
 \textbf{STT} & \textbf{Hạng mục} & \textbf{Đạt} & \textbf{Ngày} \\ \hline
-1 & Đúng firmware, khung Quad X & [ ] & \\ \hline
+1 & Đúng firmware, khung Quad X & Đạt & 26/11 \\ \hline
 2 & Hướng FC khớp với mũi drone trên giao diện & [ ] & \\ \hline
 3 & Hiệu chuẩn gia tốc kế và mức ngang & [ ] & \\ \hline
 4 & Hiệu chuẩn la bàn ngoài trời & [ ] & \\ \hline
-5 & Hiệu chuẩn tay điều khiển, gán chế độ bay & [ ] & \\ \hline
-6 & Hiệu chuẩn dải ga ESC & [ ] & \\ \hline
-7 & Thứ tự và chiều quay động cơ đúng bằng Motor Test & [ ] & \\ \hline
+5 & Hiệu chuẩn tay điều khiển, gán chế độ bay & Đạt & 26/11 \\ \hline
+6 & Hiệu chuẩn dải ga ESC & Đạt & 2/12 \\ \hline
+7 & Thứ tự và chiều quay động cơ đúng bằng Motor Test & Đạt & 27/11 \\ \hline
 8 & Áp và dòng khớp với đồng hồ, wattmeter & [ ] & \\ \hline
-9 & Failsafe mất sóng kích hoạt khi tắt tay phát & [ ] & \\ \hline
+9 & Failsafe mất sóng kích hoạt khi tắt tay phát & Đạt & 27/11 \\ \hline
 10 & Failsafe pin, fence, RTL đúng cấu hình & [ ] & \\ \hline
 11 & Không có cảnh báo pre-arm & [ ] & \\ \hline
 \end{tabular}
@@ -78,7 +78,7 @@ USB-C & Máy tính & Mission Planner, không cấp nguồn cho động cơ \\ \h
 
 \section{Tham số PID cuối cùng}
 
-\todoNhom{Điền giá trị PID từng trục ở trạng thái không tải và tải 1 kg, kèm phiên bản firmware.}
+Firmware đã nạp là ArduCopter V4.7.2 (fb773567) trên Pixhawk 6C. Đến thời điểm hoàn thành báo cáo, drone dùng bộ PID mặc định của phiên bản này; log bay thử cho thấy bộ PID mặc định giữ tư thế ổn định khi không tải (Mục~\ref{sec:S6_bay_thu}). Giá trị PID sau AutoTune ở trạng thái không tải và tải 1 kg được ghi lại ở bài thử T4 và T5.
 
 \section{Nhật ký thử nghiệm}
 

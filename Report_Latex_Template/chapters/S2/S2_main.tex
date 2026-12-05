@@ -1,155 +1,619 @@
-% !TEX root = ../../main.tex
-\chapter{Tổng quan nghiên cứu liên quan}
+\chapter{Cơ sở lý thuyết vật lý}
+\label{chap:co_so_ly_thuyet}
 
-\section{Bối cảnh kinh tế và nhu cầu UAV tải trọng lớn}
+Chương này trình bày nền tảng lý thuyết để chọn cấu hình, lắp ráp và cấu hình drone. Nội dung đi từ nguyên lý chuyển động của quadcopter, các định luật vật lý quyết định lực đẩy và công suất, đến nguyên lý của động cơ, ESC, pin và hệ thống nguồn. Phần sau của chương tập trung vào mảng Kỹ thuật Máy tính: kiến trúc mạch điều khiển bay, các giao thức truyền thông giữa các module, thuật toán điều khiển và cấu trúc phần mềm ArduPilot. Cuối chương tổng hợp các nghiên cứu và dự án liên quan mà nhóm dùng làm cơ sở cho thiết kế. Việc áp dụng các công thức để tính toán và chọn linh kiện cụ thể được trình bày ở Chương~\ref{chap:thiet_ke}.
 
-Sự bùng nổ của kỷ nguyên kinh tế đang đặt ra những yêu cầu khắt khe và mang tính bước ngoặt đối với công nghệ Hàng không Vũ trụ, đặc biệt là trong lĩnh vực Phương tiện Bay Không người lái (UAV -- \textit{Unmanned Aerial Vehicle}). Trong thập kỷ qua, công nghệ máy bay không người lái đã có những bước tiến hóa vượt bậc, chuyển dịch từ các nền tảng quy mô nhỏ phục vụ mục đích giải trí, nhiếp ảnh, sang các hệ thống trên không phức tạp, đóng vai trò như các cỗ máy công nghiệp và dân dụng đích thực. Báo cáo thị trường toàn cầu cũng như các phân tích chuyên sâu đều chỉ ra rằng, khi mật độ hoạt động của UAV ngày càng lớn, nhu cầu về các phương tiện bay có khả năng chịu tải trọng cao (\textit{heavy-lift drones}) càng trở nên bức thiết.
+\section{Tổng quan về quadcopter}
 
-Trong số các cấu hình khí động học hiện có, máy bay đa cánh quạt (\textit{multirotor}) nổi lên như một nền tảng ưu việt nhất cho các nhiệm vụ đòi hỏi độ chính xác cao. Khác với máy bay cánh bằng yêu cầu đường băng cất hạ cánh và có tốc độ tối thiểu lớn để duy trì lực nâng, hệ thống multirotor cung cấp khả năng cất hạ cánh thẳng đứng (VTOL -- \textit{Vertical Take-Off and Landing}), tính linh hoạt cơ động tuyệt đối và khả năng bay treo (\textit{hovering}) ổn định trong các điều kiện không gian chật hẹp hoặc địa hình hiểm trở. Những đặc tính này là tối quan trọng đối với các nhiệm vụ tương tác vật lý trực tiếp với môi trường, chẳng hạn như gắp thả hàng hóa, tưới tiêu điểm, hay thả phao cứu sinh.
+Multirotor được phân loại theo số rotor (quad, hexa, octo) và cách bố trí (dạng $+$, dạng X, đồng trục). Quadcopter có ít rotor nhất trong các loại phổ biến nên cơ khí đơn giản, giá thành thấp, nhưng không có dự phòng: mất một động cơ thường dẫn đến mất điều khiển. Trong cấu hình X, bốn rotor nằm trên hai đường chéo; hai rotor trên cùng một đường chéo quay cùng chiều, hai đường chéo quay ngược chiều nhau. Nhờ đó mô-men phản lực của hai cặp triệt tiêu nhau khi treo, và drone không tự xoay quanh trục đứng.
 
-Tuy nhiên, thách thức lớn nhất hiện nay nằm ở giới hạn tải trọng hữu ích (\textit{payload capacity}). Hầu hết các dòng drone thương mại tiêu chuẩn trên thị trường hiện nay chỉ được thiết kế để mang mức tải trọng nhỏ gọn, thông thường dưới 5~kg. Một số nền tảng chuyên dụng cho nông nghiệp có thể nâng từ 25~kg đến trên 50~kg, nhưng chúng lại bị khóa chặt về mặt thiết kế cấu trúc và phần mềm, không cho phép tùy biến cho các nhiệm vụ khác biệt. Thực tế này dẫn đến sự thiếu hụt nghiêm trọng các nền tảng multirotor tải trọng lớn đa nhiệm, đặc biệt là phân khúc xoay quanh ngưỡng 40~kg. 
-
-Mức tải trọng 40~kg không phải là một con số ngẫu nhiên; đây là ngưỡng khối lượng lý tưởng để một hệ thống UAV có thể chuyên chở một bộ thiết bị cứu hộ chuyên nghiệp, một trạm thu phát sóng di động, hoặc các khối hàng hóa logistics y tế, trong khi vẫn duy trì được kích thước đủ nhỏ gọn để triển khai nhanh chóng từ một xe bán tải dân sự.
-
-Tại Việt Nam, thị trường drone đang chứng kiến tốc độ tăng trưởng ấn tượng. Các số liệu thống kê chỉ ra rằng Việt Nam hiện là thị trường drone nông nghiệp lớn thứ hai Đông Nam Á, với tốc độ tăng trưởng số lượng máy bay bán ra đạt từ 35\% đến 45\% mỗi năm. Bất chấp tiềm năng ứng dụng to lớn đó, các hệ thống drone tải trọng lớn đang hoạt động tại Việt Nam hầu hết là các sản phẩm nguyên chiếc được nhập khẩu từ các nhà sản xuất thiết bị gốc (OEM) nước ngoài. Bức tranh nghiên cứu và phát triển (R\&D) nội địa phản ánh sự phân mảnh lớn: các dự án tự chủ trong nước chủ yếu dừng lại ở các dòng UAV trinh sát trọng lượng nhẹ hoặc các drone cứu hộ có sức nâng hạn chế dưới 15~kg. Sự vắng bóng của một nền tảng nghiên cứu, thiết kế, và chế tạo nội địa đối với hệ thống đa cánh quạt sức nâng 40~kg đã tạo ra một khoảng trống công nghệ chiến lược.
-
-Chương này tập trung phân tích hệ thống các công trình nghiên cứu liên quan, qua đó làm rõ bốn luận điểm cốt lõi:
-\begin{enumerate}
-    \item Đánh giá toàn diện các ứng dụng của drone trong tìm kiếm cứu nạn;
-    \item Phân tích thực trạng và giới hạn của các dự án drone tại Việt Nam;
-    \item Tổng hợp xu thế nghiên cứu drone tải trọng lớn đa ngành trên thế giới (từ vật liệu, động lực học đến điều khiển);
-    \item Khẳng định tính cấp thiết, vai trò tiên phong của việc phát triển một hệ thống multirotor mang tải 40~kg nhằm bù đắp những khiếm khuyết của nền công nghiệp nội địa.
-\end{enumerate}
-
-\section{Ứng dụng của UAV trong Quản lý Thảm họa và Tìm kiếm Cứu nạn (SAR)}
-
-Môi trường quản lý thảm họa và tìm kiếm cứu nạn (SAR -- \textit{Search and Rescue}) được đặc trưng bởi tính bất định cao, rủi ro sinh mạng lớn và sức ép thời gian cực kỳ khắt khe. Các nghiên cứu học thuật đã chứng minh rằng sự can thiệp của UAV trong quản lý thiên tai không chỉ giới hạn ở việc cải thiện tầm nhìn mà còn tái cấu trúc toàn bộ chuỗi cung ứng cứu hộ. Sự tiến hóa của UAV trong SAR đang dịch chuyển mạnh mẽ từ vai trò là ``con mắt trinh sát trên không'' sang vai trò ``bàn tay can thiệp vật lý'', trực tiếp tương tác và thay đổi cục diện hiện trường.
-
-\subsection{Hậu cần nhân đạo và vận chuyển vật tư y tế khẩn cấp}
-
-Trong các tình huống thiên tai quy mô lớn như bão lũ, lở đất, hay động đất, sự đứt gãy của hệ thống giao thông mặt đất là rào cản lớn nhất đối với công tác cứu trợ. Drone đang được cộng đồng quốc tế tích cực triển khai như một mạng lưới logistics nhân đạo khẩn cấp, có khả năng vượt qua mọi rào cản địa hình để cung cấp vật tư y tế, máu, vắc-xin và hàng hóa thiết yếu.
-
-Minh chứng mang tính biểu tượng nhất cho năng lực vận tải y tế bằng drone là mạng lưới phân phối máu tại Rwanda, được triển khai thương mại từ cuối năm 2016 bởi công ty Zipline. Hệ thống này đã cứu sống hàng nghìn bệnh nhân ở các vùng nông thôn hẻo lánh bằng cách rút ngắn thời gian giao máu từ nhiều giờ đồng hồ xuống chỉ còn 15--30 phút. Mặc dù hệ thống tại Rwanda ban đầu sử dụng máy bay cánh bằng, xu hướng hiện nay đang chuyển dịch sang multirotor để có thể giao hàng chính xác mà không cần bệ phóng hay cơ cấu bắt giữ.
-
-Bên cạnh máu và vắc-xin, việc vận chuyển các thiết bị y tế nặng cũng đang được nghiên cứu sâu rộng. Các chuyên gia y tế và kỹ thuật đã chỉ ra rằng việc tích hợp máy khử rung tim tự động (AED -- \textit{Automated External Defibrillators}) lên các hệ thống drone tải trọng trung bình và lớn đã mở ra một kỷ nguyên mới cho hậu cần y tế từ xa. Tại khu vực vùng núi hiểm trở hoặc môi trường hoang dã, nơi xe cứu thương không thể tiếp cận trong ``khoảng thời gian vàng'' (dưới 10 phút đối với bệnh nhân ngừng tim), drone mang AED có khả năng bay theo đường chim bay và hạ cánh tự động, gia tăng đáng kể cơ hội sống sót cho nạn nhân.
-
-Đáng chú ý hơn, với sự tiến bộ của công nghệ tải trọng hạng nặng, các nghiên cứu mới đang tập trung vào việc vận chuyển hợp tác (\textit{cooperative transportation}). Thay vì sử dụng một siêu máy bay duy nhất, các thuật toán cho phép nhiều quadrotor kết nối với nhau thông qua một liên kết cứng (\textit{rigid connection}) để cùng nâng và vận chuyển một khối lượng hàng hóa vượt quá sức tải của một drone đơn lẻ. Khả năng này cực kỳ hữu ích trong môi trường tìm kiếm cứu nạn hoặc khảo sát nông nghiệp, nơi mà các máy móc hạng nặng cần được chuyển qua các địa hình đứt gãy do lũ lụt. Trong các hoạt động cứu hộ vùng núi cao, UAV đa chức năng thậm chí được lập trình để mang theo các khối thuốc nổ với khối lượng lớn, nhằm thực hiện việc thả chất nổ có kiểm soát (\textit{controlled avalanche detachment}), giải phóng các sườn tuyết thiếu ổn định trước khi đội cứu hộ mặt đất tiến vào. Tất cả những ứng dụng logistics vật lý này đều yêu cầu một nền tảng sức nâng ổn định ở mức hàng chục kilôgam, minh chứng rõ rệt cho nhu cầu về một hệ thống drone 40~kg.
-
-\subsection{Khảo sát địa hình, lập bản đồ 3D và trinh sát}
-
-Bên cạnh vai trò vận chuyển vật chất, hoạt động trinh sát không tải (chỉ mang cụm cảm biến) là nền tảng cốt lõi của mọi chiến dịch SAR. Ở giai đoạn đầu của thảm họa, lực lượng phản ứng nhanh cần sự nhận thức tình huống (\textit{situational awareness}). Hệ thống cảm biến và ứng dụng khảo sát địa hình bằng drone bao gồm:
-
-\textbf{Thiết lập Mô hình Địa hình Kỹ thuật số (DEM) và Đo đạc quang ảnh:} UAV đóng vai trò thiết yếu trong việc tạo ra các mô hình kỹ thuật số về độ cao và bề mặt (DEM -- \textit{Digital Elevation Model}) với độ phân giải siêu cao thông qua kỹ thuật đo ảnh (\textit{photogrammetry}). So với khảo sát truyền thống, trắc địa bằng UAV không chỉ tăng tốc độ thu thập dữ liệu về khối lượng đất đá sạt lở (\textit{earthwork volume}) mà còn bảo đảm sự an toàn tuyệt đối cho nhân viên khảo sát. Dữ liệu 3D này được sử dụng để lập kế hoạch định tuyến an toàn cho lực lượng mặt đất, tránh các khu vực có kết cấu địa chất suy yếu dễ xảy ra sạt lở thứ cấp.
-
-\textbf{Hệ thống Camera Quang học và Hồng ngoại Nhiệt:} Việc định vị nạn nhân trong rừng rậm, ban đêm, hoặc tại hiện trường hỏa hoạn có khói dày đặc là bất khả thi với mắt thường. Sự kết hợp giữa camera quang phổ rộng và camera ảnh nhiệt trên drone cho phép quét diện rộng để phát hiện dấu hiệu thân nhiệt của người sống sót. Nền tảng tải trọng lớn có lợi thế tuyệt đối ở khía cạnh này, bởi nó có thể mang theo cụm gimbal camera quang học kết hợp hồng ngoại kích thước lớn, độ phân giải cao và các thấu kính zoom quang học viễn vọng có trọng lượng đáng kể.
-
-\textbf{Hệ thống Nhận diện Nạn nhân Lở tuyết bằng Sóng vô tuyến (Avalanche Beacon/ARTVA):} Silvagni cùng các cộng sự (2017) đã giải quyết bài toán tìm kiếm nạn nhân bị vùi lấp dưới lở tuyết bằng cách thiết kế hệ thống UAV đa chức năng mang tải từ 1--1{,}5~kg (gồm camera nhiệt và bộ thu sóng beacon). Đột phá của nghiên cứu là đưa Bộ xử lý Tín hiệu Số (DSP -- \textit{Digital Signal Processor}) lên thẳng bo mạch UAV. Thay vì truyền tín hiệu thô về trạm mặt đất gây suy hao tín hiệu (\textit{signal degradation}), DSP trên máy bay tự động xử lý các khối tín hiệu lấy mẫu ở tần số 40~kHz, tính toán giá trị hiệu dụng (RMS) và gửi trực tiếp cho bộ điều khiển tự động (\textit{autopilot}). Hệ thống hoạt động qua 4 pha: Tiền chuyến bay (Pre-flight), Bay rà soát lưới (GRID flight), Bay theo hình chữ thập (CROSS flight) để định vị chính xác, và Hạ cánh/Đánh dấu (Landing/Marking), kết hợp cảm biến laser bám địa hình ở độ cao 1~m với sai số định vị dưới 1~m. Các nền tảng tải trọng 40~kg trong tương lai có thể mang đồng thời hệ thống beacon này, kèm theo trạm phân tích AI và robot đào bới nhỏ, kết hợp cả khảo sát lẫn can thiệp.
-
-\subsection{Phối hợp bầy đàn (Swarming), Trí tuệ nhân tạo (AI) và Viễn thông}
-
-Sự phức tạp của không gian thảm họa yêu cầu các thuật toán AI nhúng sâu vào nền tảng vật lý của UAV để ra quyết định tự chủ (\textit{autonomous decision-making}). Mạng nơ-ron nhân tạo và thị giác máy tính, tiêu biểu như thuật toán YOLOv5, được triển khai trên UAV để tự động nhận dạng nạn nhân hoặc các đặc trưng của thảm họa theo thời gian thực với tốc độ vượt trội so với quan sát thủ công.
-
-Bên cạnh đó, việc chuyển đổi từ điều khiển đơn lẻ sang tối ưu hóa bầy đàn drone (\textit{UAV swarming}) là bước tiến mang tính cách mạng trong chiến thuật tìm kiếm cứu nạn. Bầy đàn UAV cho phép mở rộng phạm vi tìm kiếm theo cấp số nhân và tạo các mạng truyền thông vô tuyến định nghĩa bằng phần mềm (SDR -- \textit{Software Defined Radio}), biến phi đội UAV mang trạm phát sóng tải trọng nặng thành các tháp viễn thông di động, phục hồi liên lạc cho vùng lõi thảm họa.
-
-\begin{table}[H]
+\begin{figure}[H]
 \centering
-\caption{Năng lực ứng dụng cốt lõi của Drone trong công tác SAR.}
-\label{tab:S2_ungdung_sar}
-\renewcommand{\arraystretch}{1.25}
-\small
-\begin{tabular}{|p{3.5cm}|p{5.5cm}|p{5.5cm}|}
-\hline
-\textbf{Năng lực ứng dụng cốt lõi} & \textbf{Cơ chế hoạt động \& Ý nghĩa chiến lược} & \textbf{Yêu cầu kỹ thuật đối với hệ thống UAV} \\ \hline
-Vận chuyển Hậu cần Y tế \& Nhu yếu phẩm & Vận chuyển máu, vắc-xin, máy khử rung tim (AED) xuyên qua địa hình đứt gãy, giảm thời gian tiếp cận nạn nhân. & Yêu cầu drone tải trọng trung bình đến lớn, hệ thống nhả tải (\textit{payload hook}) an toàn, cơ chế ổn định động lực học cao. \\ \hline
-Can thiệp Vật lý Khẩn cấp & Thả phao tự nổi cho người đuối nước, ném chất nổ tạo lở tuyết nhân tạo (\textit{controlled avalanche}) để dọn đường. & Sức nâng từ 10--40~kg, tính dự phòng linh kiện cao, khung vỏ chịu được dao động mạnh. \\ \hline
-Trinh sát \& Đo đạc Quang ảnh (Không tải) & Dựng bản đồ DEM bằng đo ảnh, quét camera nhiệt, tích hợp sóng vô tuyến (beacon) phân tích bằng DSP trên bo mạch. & Đòi hỏi thời gian bay dài (\textit{endurance}), khả năng bám địa hình chính xác và kháng nhiễu từ trường. \\ \hline
-Triển khai AI \& Kết nối Mạng tạm thời & Sử dụng thuật toán YOLOv5, AI tự định hướng, tạo trạm phát sóng vô tuyến SDR từ trên không. & Tải trọng đủ lớn để cõng máy tính nhúng cấu hình cao và trạm phát sóng vô tuyến kèm nguồn dự phòng. \\ \hline
-\end{tabular}
-\end{table}
+\begin{tikzpicture}[scale=0.85,
+  rotor/.style={circle,draw,thick,minimum size=17mm,align=center,font=\small}]
+  \draw[line width=2pt] (-2.2,-2.2)--(2.2,2.2);
+  \draw[line width=2pt] (-2.2,2.2)--(2.2,-2.2);
+  \node[draw,fill=white,minimum width=14mm,minimum height=10mm,font=\small] at (0,0) {FC};
+  \node[rotor,fill=white] at (2.5,2.5) {M1\\CCW};
+  \node[rotor,fill=white] at (-2.5,-2.5) {M2\\CCW};
+  \node[rotor,fill=white] at (-2.5,2.5) {M3\\CW};
+  \node[rotor,fill=white] at (2.5,-2.5) {M4\\CW};
+  \draw[-{Latex[length=3mm]},thick] (0,0.6)--(0,3.1) node[above,font=\small]{Mũi drone ($x_B$)};
+  \draw[-{Latex[length=3mm]},thick] (0.8,0)--(3.4,0) node[right,font=\small]{$y_B$};
+\end{tikzpicture}
+\caption{Quy ước đánh số và chiều quay động cơ của Quad X theo ArduPilot, nhìn từ trên xuống.}
+\label{fig:S2_quadx}
+\end{figure}
 
-Tóm lại, toàn bộ các chức năng khảo sát, AI hay kết nối mạng sẽ giảm đi nhiều ý nghĩa nếu máy bay không có khả năng thâm nhập hiện trường và cung cấp hàng hóa cứu trợ vật lý. Giới hạn về tải trọng chính là nút thắt cổ chai ngăn cản UAV chuyển mình từ cỗ máy trinh sát thành cánh tay nối dài của con người.
+\subsection{Nguyên lý chuyển động của Quad X}
 
-\section{Thực trạng phân mảnh và bức tranh dự án Drone tại Việt Nam}
-
-Sự dịch chuyển công nghệ drone tại Việt Nam trong những năm qua phản ánh một nghịch lý: sự bùng nổ của các ứng dụng thương mại nhập khẩu trái ngược với sự tụt hậu tương đối của năng lực chế tạo khung gầm và hệ thống động lực cơ khí lõi ở các mức tải trọng lớn.
-
-\subsection{Sự thâm nhập của nền tảng tải trọng cao trong Nông Lâm nghiệp}
-
-Nông nghiệp chính xác (\textit{Precision Agriculture}) là động lực kinh tế lớn nhất thúc đẩy sự phổ biến của drone tải trọng lớn tại Việt Nam. Các phương thức canh tác truyền thống đòi hỏi nhiều nhân công và phơi nhiễm hóa chất đang dần bị thay thế bởi các hệ thống rải phân và phun thuốc tự động.
-
-Hiện tại, các hợp tác xã và doanh nghiệp nông nghiệp tại Việt Nam phụ thuộc gần như hoàn toàn vào các hệ thống nhập khẩu từ các thương hiệu lớn như DJI. Sự xuất hiện của các thiết bị như DJI T55 đã thiết lập tiêu chuẩn mới về sức chở cho drone dân dụng tại Việt Nam: bình rải 80 lít, tải trọng rải tối đa 55~kg, lưu lượng 400~kg/phút, trọng lượng rỗng 36{,}7~kg. Nhờ đó, máy bay xử lý 20--30 ha canh tác mỗi ngày, tiết kiệm 20\% thuốc trừ sâu và 80\% nước.
-
-Nhận thức được rủi ro phụ thuộc công nghệ ngoại nhập, các doanh nghiệp và viện nghiên cứu trong nước đã bắt đầu nghiên cứu chế tạo. Tại Triển lãm Quốc tế Đổi mới Sáng tạo Việt Nam 2025, công ty CT UAV đã trình làng các mẫu máy bay nội địa, nổi bật là mẫu CT-Spectral mang tải 12~kg. Việc làm chủ thiết kế một chiếc drone 12~kg là thành tựu đáng khích lệ, nhưng vẫn còn khoảng cách lớn so với tiêu chuẩn vận tải công nghiệp 40--50~kg hiện nay.
-
-Ở quy mô học thuật, các sinh viên và nhóm nghiên cứu từ các đại học hàng đầu cũng đang triển khai tích hợp thiết bị cơ khí lên UAV, tiêu biểu như đề tài ``Thiết kế, chế tạo máy bắn hạt khí nén tự động tích hợp drone phục vụ phục hồi rừng'' của sinh viên Trường Đại học Công nghệ -- ĐHQGHN. Những nghiên cứu này yêu cầu drone cõng theo hệ thống khí nén, đạn hạt giống và cơ cấu nhả cơ khí, minh chứng cho nhu cầu cấp thiết về một nền tảng tải trọng lớn để thử nghiệm các ý tưởng cơ điện tử phức tạp.
-
-\subsection{Nghiên cứu ứng cứu khẩn cấp, PCCC và phục hồi hạ tầng}
-
-Khí hậu nhiệt đới gió mùa phức tạp tại Việt Nam, đặc trưng bởi bão lũ và ngập lụt thường xuyên, đã biến quốc gia thành thao trường thực tế để phát triển công nghệ drone cứu nạn. Mặc dù tải trọng mang theo chưa lớn, các kỹ sư Việt Nam đã chứng minh tính sáng tạo trong việc tối ưu hóa ứng dụng:
+Quadcopter chỉ có bốn đầu vào (lực đẩy của bốn rotor) nhưng chuyển động trong không gian sáu bậc tự do, nên là hệ thiếu dẫn động. Bộ điều khiển bay (FC) tạo mọi chuyển động bằng cách thay đổi lực đẩy giữa các rotor:
 \begin{itemize}
-    \item \textbf{Cứu hộ giao thông và đuối nước:} Viện Khoa học \& Công nghệ Giao thông Vận tải đã nghiên cứu thiết bị bay phục vụ tìm kiếm cứu hộ tai nạn giao thông mang tải 5~kg, trang bị camera hồng ngoại và có khả năng hạ cánh mặt nước biến thành phao cứu sinh tự nổi. Tuy nhiên, nếu cần thả đồng thời nhiều phao hoặc thiết bị cắt thủy lực nặng trên 20~kg, hệ thống sẽ quá tải.
-    \item \textbf{Phục hồi hạ tầng viễn thông:} Tập đoàn Viettel tiên phong dùng drone kéo và cố định tuyến cáp quang qua các khu vực bị chia cắt do lũ lụt, đòi hỏi lực đẩy mạnh mẽ để thắng trọng lượng tĩnh của cáp và lực cản của gió.
-    \item \textbf{Phòng cháy chữa cháy (PCCC):} Hệ thống Hexarotor Firefighting UAV của CT UAV được phát triển để tiếp cận chữa cháy tại các ngõ hẹp hoặc nhà cao tầng đô thị. Tuy nhiên, sức chở chất chữa cháy của hệ thống vẫn bị giới hạn nếu không mở rộng tải trọng lên ngưỡng 40--50~kg.
-    \item \textbf{Nghiên cứu hàn lâm:} Tại Đại học Bách Khoa Hà Nội và ĐHQG-HCM, các đề tài liên tục giải quyết bài toán ổn định khí động học, bộ điều khiển bay, và tích hợp AI phát hiện vị trí thả áo phao cứu nạn, chứng minh năng lực tính toán và lập trình điều khiển đã tiệm cận chuẩn hiện đại.
+    \item \textbf{Lên, xuống:} tăng hoặc giảm đều cả bốn rotor để tổng lực đẩy lớn hơn hoặc nhỏ hơn trọng lượng.
+    \item \textbf{Nghiêng (roll, pitch):} tăng lực một phía và giảm phía đối diện, tạo mô-men làm thân nghiêng. Khi thân nghiêng, vector lực đẩy có thành phần nằm ngang nên drone di chuyển theo hướng nghiêng.
+    \item \textbf{Xoay quanh trục đứng (yaw):} mỗi cánh quay sinh mô-men phản lực ngược chiều quay lên thân. Tăng cặp rotor quay ngược chiều kim đồng hồ (CCW) và giảm cặp quay cùng chiều (CW) thì mô-men phản lực tổng hướng theo chiều kim đồng hồ, drone xoay phải; làm ngược lại thì drone xoay trái. Tổng lực đẩy giữ nguyên nên độ cao không đổi.
 \end{itemize}
 
-\subsection{Đánh giá khoảng trống công nghệ và sự thiếu hụt nền tảng 40 kg}
-
-Thị trường drone tại Việt Nam được phân loại rõ ràng dựa trên trọng lượng tải trọng theo Bảng \ref{tab:S2_phankhuc_vn}.
+Bảng~\ref{tab:S2_chuyen_dong} tóm tắt thay đổi lực đẩy của từng động cơ theo quy ước Hình~\ref{fig:S2_quadx}.
 
 \begin{table}[H]
-\centering
-\caption{Phân khúc tải trọng UAV tại thị trường Việt Nam.}
-\label{tab:S2_phankhuc_vn}
-\renewcommand{\arraystretch}{1.25}
-\small
-\begin{tabular}{|p{3.5cm}|p{4.8cm}|p{6.2cm}|}
-\hline
-\textbf{Phân khúc tải trọng} & \textbf{Nguồn gốc \& Đặc tính} & \textbf{Hiện trạng phát triển \& Ứng dụng} \\ \hline
-Hạng Nhẹ (Dưới 15~kg) & Hỗn hợp (Nội địa tự chủ, lắp ráp và Nhập khẩu) & Phát triển rất mạnh. Các cơ sở hàn lâm và doanh nghiệp nội địa đã làm chủ cơ khí và điều khiển bay (tuần tra, phao cá nhân 5~kg, rải hạt). \\ \hline
-Hạng Nặng (25~kg -- 55~kg) & Gần như Nhập khẩu 100\% từ OEM nước ngoài (như DJI) & Phụ thuộc hoàn toàn vào công nghệ ngoại, chủ yếu ứng dụng trong nông nghiệp (phun thuốc, rải phân). \\ \hline
-Hệ thống chuyên dụng 40~kg nội địa & Khoảng trống công nghệ R\&D Nội địa & Thiếu vắng hoàn toàn các nguyên mẫu thực nghiệm do kỹ sư trong nước tự phát triển và thiết kế. \\ \hline
-\end{tabular}
+    \centering
+    \caption{Thay đổi lực đẩy của bốn động cơ theo từng chuyển động ($\uparrow$: tăng, $\downarrow$: giảm, $=$: giữ).}
+    \label{tab:S2_chuyen_dong}
+    \begin{tabular}{|l|c|c|c|c|p{0.34\textwidth}|}
+        \hline
+        \textbf{Chuyển động} & \textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} & \textbf{Đại lượng tác động} \\
+        \hline
+        Bay lên & $\uparrow$ & $\uparrow$ & $\uparrow$ & $\uparrow$ & Tổng lực đẩy $T > mg$ \\
+        \hline
+        Hạ xuống & $\downarrow$ & $\downarrow$ & $\downarrow$ & $\downarrow$ & Tổng lực đẩy $T < mg$ \\
+        \hline
+        Tiến (chúi mũi) & $\downarrow$ & $\uparrow$ & $\downarrow$ & $\uparrow$ & Mô-men pitch, góc $\theta$ \\
+        \hline
+        Lùi (ngóc mũi) & $\uparrow$ & $\downarrow$ & $\uparrow$ & $\downarrow$ & Mô-men pitch, góc $\theta$ \\
+        \hline
+        Sang phải & $\downarrow$ & $\uparrow$ & $\uparrow$ & $\downarrow$ & Mô-men roll, góc $\phi$ \\
+        \hline
+        Sang trái & $\uparrow$ & $\downarrow$ & $\downarrow$ & $\uparrow$ & Mô-men roll, góc $\phi$ \\
+        \hline
+        Xoay phải (yaw) & $\uparrow$ & $\uparrow$ & $\downarrow$ & $\downarrow$ & Mô-men phản lực, góc $\psi$ \\
+        \hline
+        Xoay trái (yaw) & $\downarrow$ & $\downarrow$ & $\uparrow$ & $\uparrow$ & Mô-men phản lực, góc $\psi$ \\
+        \hline
+    \end{tabular}
 \end{table}
 
-Thực trạng cho thấy: Việt Nam nắm giữ năng lực tốt trong nghiên cứu thuật toán AI, thị giác máy tính và các ứng dụng cơ điện tử sáng tạo. Tuy nhiên, nền tảng vật lý lõi -- cụ thể là bộ khung gầm cơ khí tải trọng lớn kết hợp hệ thống động lực do kỹ sư trong nước tự tính toán và làm chủ -- lại là mắt xích yếu nhất. Các kỹ sư nội địa đang có ``bộ não'' điều khiển thông minh nhưng lại thiếu ``cơ bắp'' (khung vỏ sức nâng 40~kg). Việc dùng khung drone nông nghiệp nhập khẩu cho cứu hộ hay logistics chỉ là giải pháp tình thế, bởi đặc tính động lực học của chất lỏng rải ra hoàn toàn khác với một kiện hàng vật lý hay thiết bị y tế nặng treo đung đưa dưới dây cáp. Do đó, việc tự chủ thiết kế nền tảng 40~kg là yêu cầu cấp thiết.
+Trong thực tế FC không điều khiển từng động cơ theo bảng trên một cách rời rạc. Các lệnh lực đẩy tổng, roll, pitch và yaw được cộng chồng với nhau qua bộ trộn động cơ (mixer), trình bày ở Mục~\ref{sec:S2_dong_luc_hoc}.
 
-\section{Xu hướng toàn cầu về nghiên cứu Drone tải trọng lớn}
+\section{Mô hình động lực học}
+\label{sec:S2_dong_luc_hoc}
 
-Nâng khối lượng tải trọng từ 5~kg lên 40~kg không đơn thuần là nhân tỉ lệ kích thước động cơ và khung vỏ, mà kéo theo những biến đổi phi tuyến tính về khí động học, ứng suất cấu trúc và dao động cơ học. Cộng đồng quốc tế đang dồn nguồn lực vào ba trụ cột chính:
+\subsection{Hệ quy chiếu}
 
-\subsection{Tối ưu hóa cấu trúc khung vỏ và vật liệu tiên tiến}
+Mô hình dùng hệ quán tính NED (Bắc -- Đông -- Xuống) và hệ thân gắn với drone, trục $x_B$ hướng về mũi, $y_B$ sang phải, $z_B$ xuống dưới. Hướng của thân được mô tả bằng các góc Euler roll $\phi$, pitch $\theta$, yaw $\psi$ thông qua ma trận quay $R$ từ hệ thân sang hệ quán tính \cite{beard2012small}. Theo quy ước này, roll dương là nghiêng cánh phải xuống, pitch dương là ngóc mũi lên, yaw dương là xoay theo chiều kim đồng hồ khi nhìn từ trên xuống.
 
-Khi UAV mang tải 40~kg, khối lượng kết hợp với gia tốc trọng trường và xung lực cơ động sẽ dồn ứng suất uốn, ứng suất xoắn và lực cắt cực lớn vào các khớp nối cánh tay đòn (\textit{arms}) và đĩa trung tâm (\textit{center plate}). Nếu dùng hợp kim nhôm hoặc thép thông thường, trọng lượng rỗng sẽ quá nặng, triệt tiêu gần hết lực nâng khả dụng.
+\subsection{Lực và mô-men của rotor}
 
-Xu hướng toàn cầu là ứng dụng sợi carbon dệt ngâm tẩm sẵn (\textit{twill weave carbon fiber prepreg}) kết hợp thuật toán Tối ưu hóa Cấu trúc Topology (\textit{Structural Topology Optimization}). Phân tích phần tử hữu hạn (FEA -- \textit{Finite Element Analysis}) được áp dụng để mô phỏng độ biến dạng và mỏi vật liệu dưới tải trọng tĩnh và động, giúp cắt giảm 7{,}2\% đến 38{,}1\% khối lượng khung so với ống carbon truyền thống.
+Với tốc độ quay $\omega_i$, rotor $i$ sinh ra lực đẩy và mô-men cản \cite{mahony2012multirotor}:
+\begin{equation}
+    T_i = k_T\,\omega_i^2, \qquad Q_i = k_Q\,\omega_i^2
+    \label{eq:S2_rotor}
+\end{equation}
+trong đó $k_T$, $k_Q$ là các hệ số phụ thuộc hình học cánh và mật độ không khí. Đặt $l_x$, $l_y$ là khoảng cách từ trục động cơ đến các trục thân. Theo quy ước Hình~\ref{fig:S2_quadx}, tổng lực đẩy và các mô-men điều khiển là:
+\begin{equation}
+    \begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix}
+    =
+    \begin{bmatrix}
+    1 & 1 & 1 & 1 \\
+    -l_y & l_y & l_y & -l_y \\
+    l_x & -l_x & l_x & -l_x \\
+    k_m & k_m & -k_m & -k_m
+    \end{bmatrix}
+    \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix},
+    \qquad k_m = \frac{k_Q}{k_T}
+    \label{eq:S2_mixer}
+\end{equation}
+Hàng yaw mang dấu dương ở hai động cơ quay CCW (M1, M2) vì mô-men phản lực của chúng lên thân hướng theo chiều yaw dương. Nghịch đảo ma trận trong \eqref{eq:S2_mixer} chính là bộ trộn động cơ của FC: từ lực đẩy tổng và ba mô-men mong muốn, FC tính ra lực đẩy cần cho từng động cơ. Kết quả này khớp với Bảng~\ref{tab:S2_chuyen_dong}.
 
-Đặc biệt, nghiên cứu của Kotarski và cộng sự (2023) trên tạp chí \textit{Aerospace} đã đề xuất kiến trúc mô-đun (\textit{modular architecture}) cho UAV tải trọng lớn. Kiến trúc này cho phép tháo lắp và thay đổi số lượng cánh tay đòn (từ 4 cánh lên 6 hoặc 8 cánh) tùy theo nhiệm vụ, giúp tối ưu hóa hậu cần, bảo dưỡng và giảm chi phí phát triển.
+\subsection{Phương trình chuyển động}
 
-\subsection{Bài toán năng lượng và tối ưu hóa hệ thống động lực}
+Áp dụng Newton -- Euler cho vật rắn khối lượng $m$, ma trận quán tính $J$ và vận tốc góc $\boldsymbol{\Omega}$:
+\begin{align}
+    m\,\dot{\mathbf{v}} &= m g\,\mathbf{e}_3 - T R\,\mathbf{e}_3 + \mathbf{F}_{\text{gió}} \\
+    J\,\dot{\boldsymbol{\Omega}} &= -\boldsymbol{\Omega}\times J\boldsymbol{\Omega} + \boldsymbol{\tau}
+\end{align}
+Khi treo, $T = mg$. Tải gắn cứng làm thay đổi $m$, $J$ và có thể làm lệch trọng tâm. Tải càng xa trọng tâm thì một phần lực đẩy càng bị dùng để bù mô-men, làm giảm dự trữ điều khiển và khiến một động cơ phải chạy mạnh hơn các động cơ còn lại. Đây là cơ sở của yêu cầu đặt pin và tải gần trọng tâm.
 
-Hệ thống động lực bao gồm ba thành phần cơ bản: Động cơ không chổi than (BLDC), Bộ điều tốc (ESC) và Cánh quạt. Nguyên tắc khí động học thiết yếu cho multirotor hạng nặng là duy trì tỷ lệ Lực đẩy trên Trọng lượng (TWR -- \textit{Thrust-to-Weight Ratio}) tối thiểu từ $2{,}0$ đến $2{,}5$. TWR $\ge 2{,}0$ bảo đảm bộ điều khiển bay có đủ dự phòng lực đẩy để bù trừ mô-men xoắn, giữ thăng bằng khi gặp gió giật hoặc khi tải trọng treo bị lắc làm lệch trọng tâm đột ngột.
+\section{Cân bằng lực và tỷ số lực đẩy trên trọng lượng}
 
-Nếu hệ thống tải 40~kg có tổng trọng lượng cất cánh tối đa (MTOW) là 80~kg, tổng lực đẩy cực đại cần đạt ít nhất 160~kg. Với cấu hình octocopter (8 động cơ), mỗi trục phải tạo ra ít nhất 20~kg lực đẩy. Để sinh mô-men xoắn lớn kéo cánh quạt sợi carbon kích thước lớn (36--43 inch), động cơ bắt buộc phải có chỉ số KV cực thấp (như dòng T-MOTOR U15XXL KV29).
+\subsection{Định luật II Newton theo phương thẳng đứng}
 
-Về nguồn năng lượng, do pin Lithium-ion tiêu chuẩn có mật độ năng lượng giới hạn (chỉ duy trì bay tải nặng từ 10--25 phút), các hướng nghiên cứu hiện đại đang kết hợp pin nhiên liệu (\textit{Fuel Cell}) lai để gia tăng thời gian bay cho các nhiệm vụ cứu hộ cự ly xa.
+Khi thân nghiêng một góc $\theta$, chỉ thành phần $T\cos\theta$ của tổng lực đẩy chống lại trọng lực. Theo phương thẳng đứng:
+\begin{equation}
+    T\cos\theta - mg - D_z = m\,a_z
+    \label{eq:S2_newton}
+\end{equation}
+với $D_z$ là lực cản theo phương đứng, $a_z$ là gia tốc đứng. Khi treo ($\theta=0$, $D_z=0$, $a_z=0$), mỗi động cơ trong $n$ động cơ gánh lực $T_{\text{treo}} = mg/n$. Muốn bay ngang ở góc nghiêng $\theta$ mà vẫn giữ độ cao, tổng lực đẩy phải tăng lên $mg/\cos\theta$.
 
-\subsection{Kiểm soát động lực học phi tuyến và ổn định tải trọng}
+\subsection{Tỷ số lực đẩy trên trọng lượng}
 
-Tải trọng 40~kg kết nối cứng hoặc treo dưới dây cáp làm biến đổi hoàn toàn ma trận quán tính (\textit{inertia matrix}) và vị trí trọng tâm (CG) của máy bay. Trong các nhiệm vụ SAR, hiệu ứng con lắc (\textit{pendulum effect}) của khối hàng 40~kg khi tăng tốc, phanh hoặc đổi hướng sẽ tạo ra mô-men phản hồi dội ngược trở lại khung, có nguy cơ gây mất ổn định và lật úp máy bay.
+Tỷ số lực đẩy trên trọng lượng (TWR) được định nghĩa:
+\begin{equation}
+    \mathrm{TWR} = \frac{\sum T_{i,\max}}{mg}
+    \label{eq:S2_twr}
+\end{equation}
+TWR quyết định ba khả năng của drone, đều suy ra từ \eqref{eq:S2_newton}:
+\begin{itemize}
+    \item \textbf{Góc nghiêng lớn nhất còn giữ được độ cao:} $\cos\theta_{\max} = 1/\mathrm{TWR}$.
+    \item \textbf{Gia tốc leo lớn nhất:} $a_{\text{leo,max}} = (\mathrm{TWR}-1)\,g$.
+    \item \textbf{Dư lực cho điều khiển tư thế:} khi treo, mỗi động cơ chạy ở mức $1/\mathrm{TWR}$ lực tối đa. FC tạo mô-men bằng cách tăng một bên và giảm bên đối diện; nếu động cơ đã gần 100\% thì không còn khả năng sửa tư thế (bão hòa).
+\end{itemize}
 
-Các nhà nghiên cứu áp dụng Phân tích Ổn định Tuyến tính kết hợp Mô phỏng Phi tuyến để khảo sát hành vi này, đồng thời ứng dụng kỹ thuật Điều khiển Chế độ Trượt Thời gian Định trước (\textit{Predefined-time Sliding Mode Control}) nhằm triệt tiêu các dao động ngoại sinh (gió giật) lẫn nội sinh (hàng hóa lắc lư), bảo đảm khả năng tiếp cận và hạ tải an toàn.
+\begin{table}[H]
+    \centering
+    \caption{Ảnh hưởng của TWR đến khả năng bay (tính theo các công thức trên).}
+    \label{tab:S2_twr}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{TWR} & \textbf{Góc nghiêng lớn nhất} & \textbf{Gia tốc leo lớn nhất} & \textbf{Mức lực khi treo} \\
+        \hline
+        1,5 & 48$^\circ$ & 0,5\,$g$ & 67\% \\
+        \hline
+        2,0 & 60$^\circ$ & 1,0\,$g$ & 50\% \\
+        \hline
+        2,7 & 68$^\circ$ & 1,7\,$g$ & 37\% \\
+        \hline
+    \end{tabular}
+\end{table}
 
-\section{Kết luận và định hướng cho giai đoạn 1 của đề tài}
+Các phương pháp chọn hệ động lực cho multirotor thường lấy TWR khoảng 2 làm ngưỡng tối thiểu cho drone mang tải: khi treo, động cơ chạy khoảng 50\% lực, phần còn lại dành cho chống gió, phanh và điều khiển tư thế \cite{biczyski2020,bershadsky2016}. Cần phân biệt phần trăm lực đẩy và phần trăm ga: vì $T\propto\omega^2$, mức ga khi treo cao hơn đáng kể so với phần trăm lực đẩy.
 
-Tổng quan các nghiên cứu trong và ngoài nước khẳng định: phát triển hệ thống drone đa cánh quạt tải trọng 40~kg là mục tiêu có giá trị thực tiễn và tính cấp thiết chiến lược đối với công tác cứu nạn thiên tai và logistics khẩn cấp tại Việt Nam. 
+\section{Lý thuyết động lượng cánh quạt}
 
-Tuy nhiên, việc chế tạo trực tiếp một cỗ máy bay hạng nặng 80~kg (MTOW) ngay từ đầu tiềm ẩn rủi ro rất lớn về an toàn bay, chi phí đầu tư linh kiện và độ phức tạp trong thuật toán điều khiển. Do đó, lộ trình khoa học chuẩn mực đòi hỏi phải xây dựng một **bước đệm thực nghiệm ở quy mô nhỏ hơn** để làm chủ toàn bộ chuỗi công nghệ cốt lõi:
-\begin{enumerate}
-    \item Quy trình lựa chọn và phối ghép tương thích động cơ -- ESC -- cánh quạt -- pin;
-    \item Đo đạc kiểm chứng lực đẩy và công suất thực tế trên bàn thử tĩnh;
-    \item Cấu hình bộ điều khiển bay mã nguồn mở (ArduPilot/Pixhawk) tích hợp GPS, cảm biến và failsafe;
-    \item Quy trình thử nghiệm bay tăng tải từng bước để thu thập dữ liệu nhật ký bay.
-\end{enumerate}
+\subsection{Mô hình đĩa tác động}
 
-Đó chính là lý do và mục tiêu trực tiếp của **Giai đoạn 1** trong đề tài này: hiện thực hóa một quadcopter cỡ 650~mm mang tải 1~kg, làm nền tảng kiểm chứng phương pháp luận và tích lũy dữ liệu kỹ thuật vững chắc trước khi mở rộng quy mô lên hệ thống tải trọng 40~kg trong giai đoạn tiếp theo.
+Lý thuyết động lượng coi cánh quạt là một đĩa mỏng diện tích $A$ đẩy dòng khí xuống \cite{leishman2006principles,nasa_propeller}. Giả thiết dòng khí một chiều, không nén, phân bố đều trên đĩa và bỏ qua xoáy. Áp dụng bảo toàn khối lượng, động lượng và năng lượng, vận tốc cảm ứng tại đĩa $v_i$ và công suất lý tưởng để tạo lực đẩy $T$ khi treo trong không khí mật độ $\rho$ là:
+\begin{equation}
+    v_i = \sqrt{\frac{T}{2\rho A}}, \qquad
+    P_{\text{lt}} = T\,v_i = \frac{T^{3/2}}{\sqrt{2\rho A}}
+    \label{eq:S2_momentum}
+\end{equation}
+Ví dụ, một cánh 15 inch ($D = 0{,}381$ m, $A \approx 0{,}114$ m$^2$) tạo lực đẩy 9,57 N ở $\rho = 1{,}225$ kg/m$^3$ thì $v_i \approx 5{,}85$ m/s và $P_{\text{lt}} \approx 56$ W.
+
+\subsection{Tải trên đĩa và hệ số chất lượng}
+
+Từ \eqref{eq:S2_momentum}, công suất trên một đơn vị lực đẩy là $P_{\text{lt}}/T = \sqrt{\mathrm{DL}/(2\rho)}$, với tải trên đĩa $\mathrm{DL} = T/A$. Cùng một lực đẩy, đĩa càng lớn thì tải trên đĩa càng thấp và càng ít tốn điện. Vì vậy với bài toán mang tải, cánh đường kính lớn và động cơ KV thấp có lợi về hiệu suất. Đường kính cánh lại bị giới hạn bởi kích thước khung (Mục~\ref{sec:S2_canh}).
+
+Công suất thực tế lớn hơn công suất lý tưởng do tổn hao biên dạng, xoáy đầu cánh và tổn hao điện. Hệ số chất lượng (figure of merit, FoM) và công suất điện lấy từ pin được liên hệ:
+\begin{equation}
+    \mathrm{FoM} = \frac{P_{\text{lt}}}{P_{\text{trục}}}, \qquad
+    P_{\text{điện}} = \frac{P_{\text{lt}}}{\mathrm{FoM}\cdot\eta_{\text{đc}}\,\eta_{\text{ESC}}}
+    \label{eq:S2_fom}
+\end{equation}
+với $\eta_{\text{đc}}$, $\eta_{\text{ESC}}$ là hiệu suất động cơ và ESC. So sánh $P_{\text{lt}}$ với cột công suất trong bảng thử nghiệm của nhà sản xuất là cách kiểm tra số liệu hãng có hợp lý về vật lý hay không: tỷ số $P_{\text{lt}}/P_{\text{điện}}$ phải luôn nhỏ hơn 1.
+
+Vì $P \propto T^{3/2}$ và khi treo $T = mg$, công suất treo tỉ lệ với $m^{3/2}$. Tỷ số giữa hai trạng thái khối lượng:
+\begin{equation}
+    \frac{P_2}{P_1} = \left(\frac{m_2}{m_1}\right)^{3/2}
+    \label{eq:S2_scale}
+\end{equation}
+Công thức này cho thấy thêm khối lượng (pin to hơn, tải nặng hơn) làm công suất tăng nhanh hơn tuyến tính.
+
+\subsection{Mô hình hệ số cánh quạt}
+
+Lực đẩy và mô-men cản của cánh thường được biểu diễn theo số vòng quay mỗi giây $n$ và đường kính $D$ \cite{quan2017}:
+\begin{equation}
+    T = C_T\,\rho\,n^2 D^4, \qquad Q = C_Q\,\rho\,n^2 D^5
+    \label{eq:S2_prop_coeff}
+\end{equation}
+với $C_T$, $C_Q$ là hệ số lực đẩy và hệ số mô-men của cánh. Đây là dạng cụ thể của \eqref{eq:S2_rotor}. Hệ quả: lực đẩy tỉ lệ với bình phương vòng quay, nên muốn gấp đôi lực đẩy thì vòng quay chỉ cần tăng khoảng $\sqrt{2}$ lần.
+
+\subsection{Ảnh hưởng của nhiệt độ không khí}
+
+Bảng thử nghiệm của hãng thường đo ở điều kiện chuẩn ($\rho \approx 1{,}225$ kg/m$^3$). Mật độ không khí $\rho = p/(R_{\text{kk}}\,T_{\text{kk}})$ giảm khi nhiệt độ tăng: ở 30$^\circ$C, $\rho$ giảm khoảng 5\%. Theo \eqref{eq:S2_prop_coeff}, cùng vòng quay thì lực đẩy giảm khoảng 5\%; theo \eqref{eq:S2_momentum}, cùng lực đẩy thì công suất treo tăng khoảng 2,6\%. Khi tính TWR cho khí hậu Việt Nam cần trừ phần suy giảm này.
+
+\section{Động cơ không chổi than, ESC và cánh quạt}
+
+\subsection{Động cơ BLDC}
+
+BLDC là động cơ từ trường vĩnh cửu, được chuyển mạch điện tử theo ba pha. Động cơ dùng cho drone thường là loại rotor ngoài (outrunner), ký hiệu cấu tạo dạng 24N22P, nghĩa là stator có 24 rãnh và rotor có 22 cực nam châm. Nhiều cực cho mô-men lớn ở vòng quay thấp, phù hợp quay trực tiếp cánh lớn mà không cần hộp số.
+
+Hằng số KV là số vòng/phút không tải trên mỗi volt. KV không phải công suất: KV thấp cho nhiều mô-men hơn trên mỗi ampe. Mô hình động cơ một chiều tương đương \cite{quan2017}:
+\begin{equation}
+    U = E + I\,R_m, \qquad E = \frac{N}{K_V}, \qquad
+    K_T \approx \frac{60}{2\pi K_V}, \qquad \tau = K_T\,(I - I_0)
+    \label{eq:S2_bldc}
+\end{equation}
+trong đó $U$ là điện áp đặt vào, $E$ là sức phản điện động, $N$ là vòng/phút, $R_m$ là điện trở cuộn dây, $I_0$ là dòng không tải, $K_T$ là hằng số mô-men (N$\cdot$m/A). Ví dụ với $K_V = 400$ v/ph/V thì $K_T \approx 0{,}024$ N$\cdot$m/A. Tổn hao đồng $I^2R_m$ biến thành nhiệt, là lý do động cơ có giới hạn dòng liên tục.
+
+\subsection{Bộ điều tốc điện tử}
+
+ESC nhận lệnh ga từ FC và tạo dòng ba pha cho động cơ. Cấu trúc gồm vi điều khiển, mạch lái cổng (gate driver), cầu ba pha sáu MOSFET và tụ lọc đầu vào. Với động cơ không có cảm biến vị trí, ESC dùng phương pháp đảo pha sáu bước: tại mỗi thời điểm cấp điện cho hai pha, đo sức phản điện động ở pha thứ ba để biết vị trí rotor và thời điểm chuyển bước tiếp theo. Tốc độ được điều chỉnh bằng độ rộng xung PWM tần số cao trên cầu MOSFET.
+
+Do ESC băm áp, dòng pin và dòng pha khác nhau. Bỏ qua tổn hao, bảo toàn công suất cho:
+\begin{equation}
+    U_{\text{pin}}\,I_{\text{pin}} = D\,U_{\text{pin}}\,I_{\text{pha}}
+    \quad\Rightarrow\quad I_{\text{pin}} = D\,I_{\text{pha}}
+    \label{eq:S2_esc_current}
+\end{equation}
+với $D$ là hệ số làm việc của PWM. Ở ga thấp, dòng pha qua MOSFET lớn hơn dòng đo ở pin; ở toàn ga $D\approx 1$ nên hai dòng bằng nhau. Vì vậy ESC được chọn theo dòng toàn ga của động cơ, kèm hệ số an toàn 1,2--1,5 cho xung dòng khi tăng ga đột ngột. Tổn hao dẫn trên MOSFET là $I^2R_{\text{DS(on)}}$: dòng tăng gấp đôi thì nhiệt tăng gấp bốn, nên dư dòng cũng là dư nhiệt.
+
+Tín hiệu ga từ FC là xung PWM chuẩn có độ rộng khoảng 1000--2000~$\mu$s, tương ứng từ không ga đến toàn ga, nên cần hiệu chuẩn dải ga để các ESC đáp ứng đồng nhất. ESC loại OPTO không có mạch BEC cấp 5~V ra đường tín hiệu, nên FC phải được cấp nguồn riêng. Firmware của ESC thương mại như Hobbywing là firmware đóng, chỉ cấu hình được ở mức nhà sản xuất cho phép; các firmware ESC mã nguồn mở như AM32 cho phép can thiệp sâu hơn nhưng cần kiểm thử kỹ trên bàn thử trước khi bay.
+
+\subsection{Cánh quạt và hình học khung}
+\label{sec:S2_canh}
+
+Cánh được ký hiệu theo đường kính và bước, ví dụ 15$\times$5,5 là đường kính 15 inch, bước 5,5 inch. Bước là quãng đường lý thuyết cánh tiến được sau một vòng quay. Đường kính ảnh hưởng chính đến lực đẩy và hiệu suất; bước cao cho tốc độ cao hơn nhưng tăng mô-men cản lên động cơ. Với drone mang tải bay chậm, thường ưu tiên đường kính lớn và bước vừa phải. Cánh lớn có quán tính lớn, làm đáp ứng chậm hơn và đòi hỏi khe hở đủ giữa các đĩa cánh. Số liệu trong bảng thử nghiệm của hãng chỉ dùng được khi đúng cỡ cánh đã đo.
+
+Với Quad X có trục cơ sở (khoảng cách chéo giữa hai động cơ đối diện) $L$, bốn động cơ nằm ở bốn góc hình vuông. Khoảng cách giữa hai động cơ kề nhau $s$ và khe hở giữa hai đầu cánh kề nhau $c$ là:
+\begin{equation}
+    s = \frac{L}{\sqrt{2}}, \qquad c = s - D
+    \label{eq:S2_clearance}
+\end{equation}
+Kinh nghiệm thực hành thường lấy $c \geq 10\%\,D$ để dòng khí hai cánh ít ảnh hưởng nhau và cánh không chạm nhau khi tay khung uốn. Ví dụ khung 650 mm cho $s \approx 460$ mm; với cánh 15 inch ($D = 381$ mm) khe hở còn khoảng 79 mm, tức 21\% đường kính cánh.
+
+\section{Pin LiPo và hệ thống nguồn}
+
+\subsection{Pin LiPo}
+
+Pin LiPo được đặc trưng bởi số cell nối tiếp (S), số nhánh song song (P), dung lượng $Q$ và hệ số xả C. Mỗi cell có điện áp danh định 3,7 V và đầy 4,2 V. Với pack 6S: điện áp danh định 22,2 V, đầy 25,2 V. Dòng xả định mức $I_{\max}=C\cdot Q$, năng lượng $E = V\cdot Q$.
+
+Thời gian treo được ước lượng:
+\begin{equation}
+    t = \frac{E\,(1-r)}{P}
+    \label{eq:S2_endurance}
+\end{equation}
+với $r$ là tỷ lệ dự phòng (thường 20\%) và $P$ là công suất treo. Công thức này là ước lượng lạc quan, vì chưa tính sụt áp theo tải, suy giảm dung lượng, nhiệt và các pha cất cánh, leo, hạ cánh \cite{bauersfeld2022range}. Kết hợp với \eqref{eq:S2_scale}, pin to hơn chưa chắc bay lâu hơn tương ứng, vì khối lượng pin tăng kéo theo công suất treo tăng theo mũ 1,5.
+
+Với cùng công suất $P = U\cdot I$, điện áp cao thì dòng thấp, nên tổn hao trên dây và đầu nối ($I^2R$) giảm. Đây là lý do drone mang tải thường dùng pin nhiều cell. Pin có nội trở $R_{\text{trong}}$ nên khi xả dòng lớn, điện áp đầu cực sụt một lượng $\Delta U = I\,R_{\text{trong}}$. Vì vậy ngưỡng báo pin yếu và failsafe phải đặt theo điện áp khi có tải, không theo điện áp nghỉ.
+
+\subsection{Module đo nguồn}
+
+Module nguồn (power module) nằm giữa pin và mạch chia nguồn, làm hai việc: đo điện áp, dòng điện để FC tính năng lượng đã dùng, và cấp nguồn 5 V ổn định riêng cho FC. Dòng được đo bằng một điện trở shunt rất nhỏ nối tiếp trên đường nguồn; điện áp rơi trên shunt được khuếch đại thành điện áp tương tự đưa vào bộ ADC của FC. Điện áp pin được đưa qua cầu chia áp. FC khôi phục giá trị thật bằng hai hệ số tỷ lệ:
+\begin{equation}
+    U_{\text{pin}} = k_U\,V_{\text{ADC},U}, \qquad I = k_I\,V_{\text{ADC},I}
+    \label{eq:S2_power_module}
+\end{equation}
+Ví dụ module Holybro PM02 V3 có $k_U = 18{,}182$ và $k_I = 36{,}364$ A/V \cite{holybro_pm02v3}; hai hệ số này được nhập vào tham số \texttt{BATT\_VOLT\_MULT} và \texttt{BATT\_AMP\_PERVLT} của ArduPilot.
+
+\subsection{Dây dẫn và đầu nối}
+
+Dây có điện trở $R$ nên khi dòng $I$ chạy qua sẽ sụt áp $U = IR$ và tỏa nhiệt $P = I^2R$. Dây quá nhỏ thì nóng, làm mềm vỏ, hỏng mối hàn và làm điện áp tới ESC thấp hơn điện áp pin. Cỡ dây được đo theo thang AWG: số AWG càng nhỏ thì dây càng to; giảm 3 số thì tiết diện tăng khoảng gấp đôi. Đường trục từ pin mang tổng dòng của bốn động cơ nên cần dây to nhất, các nhánh tới từng ESC chỉ mang khoảng một phần tư dòng nên dùng dây nhỏ hơn.
+
+\begin{table}[H]
+    \centering
+    \caption{Thông số các cỡ dây đồng thường dùng trên drone.}
+    \label{tab:S2_awg}
+    \begin{tabular}{|c|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.17\textwidth}|>{\centering\arraybackslash}p{0.15\textwidth}|>{\centering\arraybackslash}p{0.2\textwidth}|}
+        \hline
+        \textbf{Cỡ dây} & \textbf{Tiết diện (mm$^2$)} & \textbf{Đường kính lõi (mm)} & \textbf{Điện trở (m$\Omega$/m)} & \textbf{Dòng liên tục gợi ý (A)} \\
+        \hline
+        10 AWG & 5,26 & 2,59 & 3,3 & 50--60 \\
+        \hline
+        12 AWG & 3,31 & 2,05 & 5,2 & 35--40 \\
+        \hline
+        14 AWG & 2,08 & 1,63 & 8,3 & 25--30 \\
+        \hline
+        16 AWG & 1,31 & 1,29 & 13,2 & 15--20 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Dòng gợi ý trong Bảng~\ref{tab:S2_awg} là mức thận trọng cho dây silicon ngắn có gió cánh làm mát. Đầu nối cũng phải tương xứng với dây: XT60 thường dùng cho dây 12--14 AWG, XT90 cho dây 8--10 AWG, đầu bullet 3,5 mm cho ba dây pha giữa ESC và động cơ. Con số trong tên XT60, XT90 gần với dòng đỉnh ngắn hạn; khi thiết kế cần dựa vào dòng liên tục trong tài liệu của nhà sản xuất. Lúc cắm pin, tụ lọc đầu vào của các ESC nạp gần như tức thời và tạo tia lửa ở chốt; đầu nối loại chống tia lửa (ví dụ XT90-S) có điện trở nạp trước để hạn chế hiện tượng này.
+
+\subsection{Nhiễu từ của dây nguồn lên la bàn}
+
+La bàn đo từ trường Trái Đất, ở Việt Nam chỉ khoảng 40--45 $\mu$T, để xác định hướng mũi drone. Dòng điện $I$ trong một dây dẫn thẳng tạo từ trường vòng quanh dây, giảm theo khoảng cách $r$:
+\begin{equation}
+    B = \frac{\mu_0 I}{2\pi r} = 2\times10^{-7}\,\frac{I}{r}
+    \label{eq:S2_b_wire}
+\end{equation}
+Ở 30 A, một dây đơn cách 10 cm đã tạo khoảng 60 $\mu$T, lớn hơn cả từ trường Trái Đất. La bàn đo tổng hai từ trường nên chỉ sai hướng một góc xấp xỉ $\Delta\psi \approx \arctan(B_{\text{nhiễu}}/B_{\text{TĐ}})$.
+
+Dây dương và dây âm mang cùng dòng nhưng ngược chiều. Nếu đặt sát nhau với khoảng cách lõi $d$, từ trường của hai dây gần như triệt tiêu và phần còn lại giảm theo $1/r^2$:
+\begin{equation}
+    B_{\text{cặp}} \approx \frac{\mu_0 I\,d}{2\pi r^2}
+    \label{eq:S2_b_pair}
+\end{equation}
+Xoắn cặp dây làm phần còn sót đổi chiều liên tục và triệt tiêu thêm. Bảng~\ref{tab:S2_nhieu_tu} so sánh hai cách đi dây ở 30 A với $d = 5$ mm, lấy $B_{\text{TĐ}} \approx 40$ $\mu$T.
+
+\begin{table}[H]
+    \centering
+    \caption{Từ trường nhiễu và sai hướng la bàn ở dòng 30 A (tính theo \eqref{eq:S2_b_wire} và \eqref{eq:S2_b_pair}).}
+    \label{tab:S2_nhieu_tu}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Khoảng cách $r$} & \textbf{Dây đơn} & \textbf{Cặp dây sát nhau} & \textbf{Sai hướng với cặp dây} \\
+        \hline
+        3 cm & 200 $\mu$T & 33 $\mu$T & khoảng 39$^\circ$ \\
+        \hline
+        5 cm & 120 $\mu$T & 12 $\mu$T & khoảng 17$^\circ$ \\
+        \hline
+        8 cm & 75 $\mu$T & 4,7 $\mu$T & khoảng 7$^\circ$ \\
+        \hline
+        10 cm & 60 $\mu$T & 3 $\mu$T & khoảng 4$^\circ$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Hiệu chuẩn la bàn được thực hiện khi động cơ không quay nên chỉ loại được phần nhiễu cố định. Khi bay, dòng thay đổi theo tay ga nên nhiễu cũng thay đổi; hậu quả điển hình ở chế độ giữ vị trí là drone bay vòng xoắn ốc hoặc trôi khi tăng ga. Vì vậy cần xoắn cặp dây nguồn, đặt la bàn trên cột GPS xa bó dây, và dùng chức năng bù nhiễu theo dòng (CompassMot) của ArduPilot \cite{ardupilot_compassmot}.
+
+\section{Bộ điều khiển bay và cảm biến}
+
+\subsection{Kiến trúc phần cứng của FC}
+
+Bộ điều khiển bay (FC) là máy tính nhúng đọc cảm biến, nhận lệnh từ người lái, chạy thuật toán ước lượng và điều khiển rồi xuất lệnh cho ESC. Dòng FC Pixhawk tuân theo bộ tiêu chuẩn phần cứng mở (ví dụ chuẩn FMUv6C), quy định vi xử lý, cảm biến và sơ đồ chân. Nhờ phần cứng theo chuẩn mở, các firmware mã nguồn mở như ArduPilot và PX4 có sẵn driver và chạy được trên nhiều FC của các hãng khác nhau.
+
+FC Pixhawk 6C Mini mà nhóm sử dụng có kiến trúc hai vi xử lý \cite{holybro_6cmini}:
+\begin{itemize}
+    \item \textbf{Vi xử lý chính (FMU):} STM32H743, lõi ARM Cortex-M7 tần số 480 MHz, chạy firmware ArduPilot gồm ước lượng trạng thái, điều khiển và giao tiếp.
+    \item \textbf{Vi xử lý phụ (IO):} STM32F103, phụ trách đầu ra PWM và các chức năng an toàn.
+    \item \textbf{Cảm biến tích hợp:} hai bộ IMU (dự phòng, có sấy nhiệt và giảm rung), khí áp kế và la bàn.
+\end{itemize}
+
+Vi xử lý chính kết nối với cảm biến và ngoại vi qua các chuẩn giao tiếp khác nhau (Hình~\ref{fig:S2_fc_khoi}): IMU và khí áp kế qua SPI tốc độ cao; la bàn ngoài qua I2C; GPS, máy thu điều khiển và telemetry qua UART; module nguồn qua ADC; ESC qua đầu ra PWM; máy tính qua USB; thẻ nhớ ghi log qua SDIO. Cổng CAN để dành cho các thiết bị DroneCAN.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    khoi/.style={draw,rounded corners,minimum width=26mm,minimum height=9mm,align=center,font=\small},
+    mcu/.style={draw,thick,fill=gray!15,minimum width=34mm,minimum height=24mm,align=center,font=\small},
+    mui/.style={-{Latex[length=2.5mm]},thick}]
+    \node[mcu] (mcu) at (0,0) {Vi xử lý chính\\STM32H743\\(ArduPilot)};
+    \node[khoi] (imu) at (-5.2,1.9) {IMU kép};
+    \node[khoi] (baro) at (-5.2,0.6) {Khí áp kế};
+    \node[khoi] (la) at (-5.2,-0.7) {La bàn ngoài};
+    \node[khoi] (pm) at (-5.2,-2.0) {Module nguồn};
+    \node[khoi] (gps) at (5.2,1.9) {GPS};
+    \node[khoi] (rx) at (5.2,0.6) {Máy thu ELRS};
+    \node[khoi] (tele) at (5.2,-0.7) {Telemetry\\(tùy chọn)};
+    \node[khoi] (usb) at (5.2,-2.0) {Máy tính (USB)};
+    \node[khoi] (io) at (-1.6,-3.6) {Vi xử lý IO\\STM32F103};
+    \node[khoi] (esc) at (2.6,-3.6) {4 ESC};
+    \node[khoi] (sd) at (0,3.2) {Thẻ nhớ (log)};
+    \draw[mui] (imu) -- node[above,font=\scriptsize]{SPI} (mcu);
+    \draw[mui] (baro) -- node[above,font=\scriptsize]{SPI} (mcu);
+    \draw[mui] (la) -- node[above,font=\scriptsize]{I2C} (mcu);
+    \draw[mui] (pm) -- node[above,font=\scriptsize]{ADC} (mcu);
+    \draw[mui] (gps) -- node[above,font=\scriptsize]{UART} (mcu);
+    \draw[mui] (rx) -- node[above,font=\scriptsize]{UART} (mcu);
+    \draw[mui,{Latex[length=2.5mm]}-{Latex[length=2.5mm]}] (tele) -- node[above,font=\scriptsize]{UART} (mcu);
+    \draw[mui,{Latex[length=2.5mm]}-{Latex[length=2.5mm]}] (usb) -- node[above,font=\scriptsize]{USB} (mcu);
+    \draw[mui] (mcu) -- (sd);
+    \draw[mui] (mcu) -- (io);
+    \draw[mui] (io) -- node[above,font=\scriptsize]{PWM} (esc);
+\end{tikzpicture}
+\caption{Sơ đồ khối phần cứng của FC và các chuẩn giao tiếp với ngoại vi.}
+\label{fig:S2_fc_khoi}
+\end{figure}
+
+\subsection{Cảm biến quán tính}
+
+IMU gồm con quay hồi chuyển đo vận tốc góc và gia tốc kế đo lực riêng. Con quay đáp ứng nhanh nhưng tích phân bị trôi theo thời gian; gia tốc kế không trôi dài hạn nhưng nhạy rung và chỉ cho biết hướng trọng trường khi gia tốc nhỏ. Rung từ cánh là nguồn nhiễu chính, đặc biệt với cánh lớn. Tần số rung cơ bản bằng tần số quay của cánh: ví dụ cánh quay 4120 v/ph khi treo cho rung ở khoảng $4120/60 \approx 69$ Hz. FC dùng bộ lọc chắn dải (notch) bám theo tần số này để lọc rung trước khi đưa vào vòng điều khiển.
+
+\subsection{Khí áp kế, la bàn và định vị vệ tinh}
+
+Khí áp kế suy ra độ cao từ áp suất khí quyển, có nhiễu do gió và dòng khí cánh. La bàn đo từ trường để xác định hướng; như đã phân tích ở trên, nó được đặt trên cột GPS, xa dây nguồn. Máy thu GNSS giải vị trí từ khoảng cách giả tới ít nhất bốn vệ tinh, độ chính xác phụ thuộc số vệ tinh và hình học phân bố. Máy thu đơn tần thường có sai số vài mét, đủ cho giữ vị trí khi bay trong tầm nhìn nhưng không đủ cho hạ cánh chính xác.
+
+\subsection{Ước lượng trạng thái}
+
+FC hợp nhất các cảm biến trên bằng bộ lọc Kalman mở rộng (EKF) để ước lượng tư thế, vận tốc, vị trí và độ lệch cảm biến \cite{beard2012small}. EKF dùng IMU làm mô hình dự đoán ở tần số cao, rồi hiệu chỉnh bằng GNSS, khí áp kế và la bàn ở tần số thấp hơn. ArduPilot hiện dùng phiên bản EKF3.
+
+\section{Giao tiếp và truyền thông trong hệ thống}
+
+\subsection{Chuỗi tín hiệu điều khiển}
+
+Lệnh của người lái đi qua một chuỗi gồm nhiều khâu trước khi thành lực đẩy (Hình~\ref{fig:S2_chuoi_tin_hieu}). Mỗi khâu dùng một dạng tín hiệu và giao thức riêng. Song song với chuỗi này, FC trao đổi dữ liệu hai chiều với trạm mặt đất (máy tính chạy Mission Planner) qua giao thức MAVLink.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    khoi/.style={draw,rounded corners,minimum width=17mm,minimum height=10mm,align=center,font=\small},
+    mui/.style={-{Latex[length=2.5mm]},thick}]
+    \node[khoi] (tx) at (0,0) {Tay điều\\khiển};
+    \node[khoi] (rx) at (3.4,0) {Máy thu\\(RX)};
+    \node[khoi] (fc) at (6.8,0) {FC};
+    \node[khoi] (esc) at (10.2,0) {ESC\\($\times$4)};
+    \node[khoi] (mt) at (13.6,0) {Động cơ\\+ cánh};
+    \node[khoi] (gcs) at (6.8,-2.4) {Trạm mặt đất\\(Mission Planner)};
+    \draw[mui] (tx) -- node[above,font=\scriptsize]{2,4 GHz} node[below,font=\scriptsize]{ELRS} (rx);
+    \draw[mui] (rx) -- node[above,font=\scriptsize]{UART} node[below,font=\scriptsize]{CRSF} (fc);
+    \draw[mui] (fc) -- node[above,font=\scriptsize]{xung} node[below,font=\scriptsize]{PWM} (esc);
+    \draw[mui] (esc) -- node[above,font=\scriptsize]{3 pha} (mt);
+    \draw[mui,{Latex[length=2.5mm]}-{Latex[length=2.5mm]}] (fc) -- node[right,font=\scriptsize]{MAVLink (USB / telemetry)} (gcs);
+\end{tikzpicture}
+\caption{Chuỗi tín hiệu điều khiển từ tay điều khiển đến lực đẩy.}
+\label{fig:S2_chuoi_tin_hieu}
+\end{figure}
+
+\subsection{Các chuẩn giao tiếp}
+
+\begin{itemize}
+    \item \textbf{UART:} truyền nối tiếp không đồng bộ, hai dây TX/RX, dùng cho GPS, máy thu điều khiển và telemetry. Mỗi cổng UART của FC được gán giao thức bằng tham số \texttt{SERIALx\_PROTOCOL} trong ArduPilot.
+    \item \textbf{SPI:} truyền nối tiếp đồng bộ tốc độ cao có dây xung nhịp, dùng cho IMU và khí áp kế cần đọc với tần số kHz.
+    \item \textbf{I2C:} bus hai dây có địa chỉ, nhiều thiết bị dùng chung, tốc độ thấp hơn SPI; dùng cho la bàn ngoài.
+    \item \textbf{CAN:} bus vi sai chống nhiễu tốt, dùng cho thiết bị DroneCAN (GPS, ESC, cảm biến dòng). Cấu hình giai đoạn 1 chưa dùng CAN; đây là hướng mở rộng cho drone lớn ở giai đoạn 2.
+    \item \textbf{ADC:} chuyển điện áp tương tự từ module nguồn thành số để tính điện áp và dòng pin.
+    \item \textbf{PWM ra ESC:} chuỗi xung có độ rộng 1000--2000 $\mu$s lặp lại với tần số vài trăm Hz; độ rộng xung mã hóa mức ga.
+\end{itemize}
+
+\subsection{Các giao thức truyền thông}
+
+\textbf{ExpressLRS (ELRS)} là hệ thống liên kết điều khiển mã nguồn mở hoạt động ở băng tần 2,4 GHz, độ trễ thấp, tốc độ gói có thể chọn từ vài chục đến vài trăm Hz \cite{expresslrs_docs}. Máy thu ELRS chuyển dữ liệu sang FC qua UART bằng giao thức \textbf{CRSF}, mang tối đa 16 kênh điều khiển cùng các chỉ số chất lượng liên kết (RSSI, LQ) \cite{ardupilot_crsf}.
+
+\textbf{MAVLink} là giao thức bản tin nhẹ dùng giữa FC và trạm mặt đất \cite{mavlink_docs}. Mỗi bản tin có mã định danh, ví dụ \texttt{HEARTBEAT} báo trạng thái kết nối, \texttt{ATTITUDE} báo tư thế, \texttt{SYS\_STATUS} báo điện áp và dòng pin. Trạm mặt đất dùng MAVLink để đọc và ghi tham số, tải log, gửi nhiệm vụ bay và lệnh điều khiển. MAVLink chạy được trên USB hoặc trên đường truyền vô tuyến telemetry.
+
+Bảng~\ref{tab:S2_giao_thuc} tổng hợp các liên kết trong hệ thống.
+
+\begin{table}[H]
+    \centering
+    \caption{Các liên kết truyền thông trong hệ thống điều khiển drone.}
+    \label{tab:S2_giao_thuc}
+    \begin{tabular}{|p{0.17\textwidth}|p{0.17\textwidth}|p{0.155\textwidth}|p{0.14\textwidth}|p{0.225\textwidth}|}
+        \hline
+        \textbf{Liên kết} & \textbf{Lớp vật lý} & \textbf{Giao thức} & \textbf{Tần số} & \textbf{Dữ liệu} \\
+        \hline
+        Tay điều khiển $\leftrightarrow$ RX & Sóng 2,4 GHz & ExpressLRS & 50--500 Hz & Kênh điều khiển, telemetry \\
+        \hline
+        RX $\rightarrow$ FC & UART & CRSF & Theo gói ELRS & 16 kênh, RSSI, LQ \\
+        \hline
+        GPS $\rightarrow$ FC & UART & UBX & 5--10 Hz & Vị trí, vận tốc \\
+        \hline
+        La bàn $\rightarrow$ FC & I2C & Thanh ghi & Khoảng 100 Hz & Từ trường 3 trục \\
+        \hline
+        Module nguồn $\rightarrow$ FC & Tương tự $\rightarrow$ ADC & Không có & Liên tục & Điện áp, dòng \\
+        \hline
+        IMU $\rightarrow$ vi xử lý & SPI & Thanh ghi & 1--8 kHz & Gia tốc, vận tốc góc \\
+        \hline
+        FC $\rightarrow$ ESC & Xung & PWM & 400--490 Hz & Lệnh ga \\
+        \hline
+        ESC $\rightarrow$ động cơ & 3 pha & Đảo pha 6 bước & Vài chục kHz & Dòng pha \\
+        \hline
+        FC $\leftrightarrow$ trạm mặt đất & USB hoặc vô tuyến & MAVLink & Tùy bản tin & Tham số, log, trạng thái \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Điều khiển PID}
+
+\subsection{Luật điều khiển}
+
+Bộ điều khiển PID tính tín hiệu điều khiển từ sai số $e(t)$ giữa giá trị mong muốn và giá trị đo \cite{astrom2006advanced}:
+\begin{equation}
+    u(t) = K_p e(t) + K_i\int_0^t e(\tau)\,d\tau + K_d\frac{de(t)}{dt}
+    \label{eq:S2_pid}
+\end{equation}
+Thành phần P phản ứng theo sai số hiện tại, I loại bỏ sai số xác lập do tải lệch hoặc gió, D tạo tắt dần nhưng khuếch đại nhiễu. Dạng rời rạc với chu kỳ $T_s$:
+\begin{equation}
+    u_k = K_p e_k + K_i T_s\sum_{j=0}^{k} e_j + K_d\frac{e_k-e_{k-1}}{T_s}
+\end{equation}
+Khi triển khai thực tế, thành phần I cần giới hạn để chống bão hòa tích phân và thành phần D cần bộ lọc thông thấp.
+
+\subsection{Cấu trúc điều khiển phân tầng}
+
+Multirotor được điều khiển phân tầng: vòng ngoài (vị trí, vận tốc) chậm tạo lệnh cho vòng trong (góc, vận tốc góc) nhanh. Vì quadcopter thiếu dẫn động, muốn di chuyển ngang phải nghiêng thân: vòng ngoài tính gia tốc mong muốn, rồi đổi thành góc nghiêng và tổng lực đẩy. Trong ArduPilot, vòng góc dùng bộ điều khiển P tạo vận tốc góc mong muốn, vòng vận tốc góc dùng PID và chạy ở tần số vòng lặp chính (mặc định 400 Hz). Tải tăng làm giảm gia tốc góc trên cùng một lệnh, nên hệ số khuếch đại phù hợp với drone không tải có thể không phù hợp với drone đầy tải; ArduPilot có chức năng AutoTune để tự chỉnh lại các hệ số này khi bay.
+
+\section{Phần mềm ArduPilot và Mission Planner}
+
+\subsection{ArduPilot Copter}
+
+ArduPilot là bộ phần mềm tự lái mã nguồn mở hỗ trợ multirotor, cung cấp ước lượng trạng thái, các chế độ bay, failsafe, geofence và ghi log \cite{ardupilot_docs,ardupilot_source}. Người dùng cấu hình bằng tham số, có thể mở rộng bằng script Lua hoặc sửa trực tiếp mã nguồn C++. Các chế độ bay khác nhau ở số tầng điều khiển được kích hoạt (Bảng~\ref{tab:S2_che_do}).
+
+\begin{table}[H]
+    \centering
+    \caption{Các chế độ bay chính của ArduPilot Copter.}
+    \label{tab:S2_che_do}
+    \begin{tabular}{|p{0.16\textwidth}|p{0.36\textwidth}|p{0.36\textwidth}|}
+        \hline
+        \textbf{Chế độ} & \textbf{Người lái điều khiển} & \textbf{FC tự điều khiển} \\
+        \hline
+        \texttt{Stabilize} & Góc nghiêng, tốc độ xoay, mức ga & Giữ thân cân bằng (vòng góc, vòng vận tốc góc) \\
+        \hline
+        \texttt{AltHold} & Góc nghiêng, tốc độ xoay, tốc độ leo & Thêm vòng giữ độ cao theo khí áp kế \\
+        \hline
+        \texttt{Loiter} & Vận tốc ngang, tốc độ leo & Thêm vòng giữ vị trí theo GPS \\
+        \hline
+        \texttt{RTL} & Không & Leo lên độ cao an toàn, bay về điểm cất cánh và hạ cánh \\
+        \hline
+        \texttt{Auto} & Không & Bay theo danh sách điểm (waypoint) đã nạp \\
+        \hline
+        \texttt{Land} & Không (có thể chỉnh vị trí) & Hạ cánh tại chỗ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Cấu trúc mã nguồn}
+
+Mã nguồn ArduPilot được tổ chức thành mã riêng cho từng loại phương tiện (thư mục \texttt{ArduCopter}) và các thư viện dùng chung \cite{ardupilot_source}. Bảng~\ref{tab:S2_module} liệt kê các module liên quan trực tiếp tới đồ án.
+
+\begin{table}[H]
+    \centering
+    \caption{Các module chính trong mã nguồn ArduPilot.}
+    \label{tab:S2_module}
+    \begin{tabular}{|p{0.27\textwidth}|p{0.63\textwidth}|}
+        \hline
+        \textbf{Module} & \textbf{Chức năng} \\
+        \hline
+        \texttt{ArduCopter} & Vòng lặp chính, các chế độ bay, failsafe của multirotor \\
+        \hline
+        \texttt{AP\_HAL} & Lớp trừu tượng phần cứng: driver UART, SPI, I2C, PWM cho từng loại FC \\
+        \hline
+        \texttt{AP\_InertialSensor} & Đọc IMU, lọc rung (bộ lọc thông thấp, notch) \\
+        \hline
+        \texttt{AP\_NavEKF3} & Bộ lọc EKF3 ước lượng tư thế, vận tốc, vị trí \\
+        \hline
+        \texttt{AC\_PosControl} & Điều khiển vị trí và vận tốc (vòng ngoài) \\
+        \hline
+        \texttt{AC\_AttitudeControl} & Điều khiển góc và vận tốc góc (vòng trong) \\
+        \hline
+        \texttt{AC\_PID} & Cài đặt bộ PID dùng chung cho các vòng điều khiển \\
+        \hline
+        \texttt{AP\_Motors} & Bộ trộn động cơ, tuyến tính hóa lực đẩy, bù điện áp, giới hạn dòng, xuất PWM \\
+        \hline
+        \texttt{AP\_BattMonitor} & Đọc module nguồn, tính dung lượng đã dùng, failsafe pin \\
+        \hline
+        \texttt{GCS\_MAVLink} & Giao tiếp MAVLink với trạm mặt đất \\
+        \hline
+        \texttt{AP\_Logger} & Ghi log vào thẻ nhớ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Dữ liệu đi qua các module theo thứ tự: cảm biến $\rightarrow$ driver trong \texttt{AP\_HAL} $\rightarrow$ \texttt{AP\_NavEKF3} $\rightarrow$ \texttt{AC\_PosControl} $\rightarrow$ \texttt{AC\_AttitudeControl} (dùng \texttt{AC\_PID}) $\rightarrow$ \texttt{AP\_Motors} $\rightarrow$ PWM $\rightarrow$ ESC $\rightarrow$ động cơ.
+
+\subsection{Tuyến tính hóa lực đẩy trong AP\_Motors}
+
+Vòng điều khiển tính ra lực đẩy mong muốn đã chuẩn hóa $t \in [0,1]$ cho từng động cơ. Do lực đẩy không tỉ lệ tuyến tính với lệnh ga, \texttt{AP\_Motors} đổi lực đẩy sang lệnh ga $a$ theo đường cong có tham số $e$ = \texttt{MOT\_THST\_EXPO}, ở dạng rút gọn khi bỏ qua bù điện áp:
+\begin{equation}
+    a = \frac{(e-1) + \sqrt{(1-e)^2 + 4\,e\,t}}{2e}
+    \label{eq:S2_thst_expo}
+\end{equation}
+Với $e = 0$ quan hệ là tuyến tính; $e$ càng gần 1 thì càng gần quy luật $T\propto\omega^2$. Lệnh ga sau đó được ánh xạ vào khoảng giữa \texttt{MOT\_SPIN\_MIN} và \texttt{MOT\_SPIN\_MAX}, rồi đổi thành độ rộng xung giữa \texttt{MOT\_PWM\_MIN} và \texttt{MOT\_PWM\_MAX}. Ngoài ra \texttt{AP\_Motors} bù điện áp pin (theo \texttt{MOT\_BAT\_VOLT\_MAX}, \texttt{MOT\_BAT\_VOLT\_MIN}) để cùng một lệnh cho cùng lực đẩy khi pin xả, giới hạn tổng dòng theo \texttt{MOT\_BAT\_CURR\_MAX}, và học mức lực đẩy khi treo vào \texttt{MOT\_THST\_HOVER} \cite{ardupilot_tuning_setup}.
+
+\subsection{Mission Planner}
+
+Mission Planner là phần mềm trạm mặt đất chạy trên máy tính, kết nối với FC bằng MAVLink qua USB hoặc telemetry. Các chức năng chính gồm: nạp firmware, đọc và ghi tham số, hiệu chuẩn gia tốc kế, la bàn, tay điều khiển và ESC, hiển thị trạng thái bay theo thời gian thực, lập nhiệm vụ bay theo điểm, tải và phân tích log. Mission Planner cũng kết nối được với ArduPilot chạy mô phỏng trên máy tính (SITL), cho phép kiểm thử cấu hình và nhiệm vụ trước khi bay thật; nội dung mô phỏng được trình bày ở Chương~\ref{chap:mo_phong}.
+
+\section{Các nghiên cứu và dự án liên quan}
+\label{sec:S2_lien_quan}
+
+Bên cạnh các cơ sở lý thuyết ở trên, nhóm tham khảo các nghiên cứu đã công bố về ba vấn đề gắn trực tiếp với đề tài: phương pháp định cỡ hệ động lực multirotor, ước lượng thời gian bay, và nền tảng điều khiển bay mã nguồn mở. Ngoài ra nhóm tham khảo một đồ án trước đó tại trường và các dự án drone mang tải được công bố trực tuyến.
+
+\subsection{Phương pháp định cỡ hệ động lực multirotor}
+
+\textbf{Biczyski và cộng sự (2020)} \cite{biczyski2020} đề xuất một quy trình định cỡ multirotor kèm ước lượng thời gian bay. Từ yêu cầu nhiệm vụ, quy trình chọn tổ hợp động cơ, cánh quạt và pin dựa trên dữ liệu của các linh kiện thương mại, rồi ước lượng thời gian bay của tổ hợp đó. Điểm mạnh của cách tiếp cận là gắn trực tiếp với bài toán chọn mua linh kiện có thật thay vì chỉ dừng ở mô hình lý tưởng; hạn chế là kết quả phụ thuộc vào độ tin cậy của số liệu nhà sản xuất. Nhóm áp dụng tinh thần này ở Chương~\ref{chap:thiet_ke}: tính toán từ yêu cầu, chọn sản phẩm theo bảng thử của hãng, rồi kiểm chứng chéo số liệu hãng bằng lý thuyết động lượng.
+
+\textbf{Bershadsky, Haviland và Johnson (2016)} \cite{bershadsky2016} xây dựng mô hình cho từng thành phần của hệ động lực điện (cánh quạt, động cơ, bộ điều tốc, pin) để dự đoán hiệu năng và tối ưu thiết kế multirotor. Cách mô hình hóa theo thành phần cho phép thấy rõ ảnh hưởng của từng lựa chọn lên hiệu năng tổng, nhưng cần nhiều thông số mà nhà sản xuất linh kiện cỡ nhỏ thường không công bố. Nhóm dùng các kết quả này làm căn cứ cho ngưỡng TWR khoảng 2 và cho việc tách tổn hao của cánh, động cơ và ESC trong công thức \eqref{eq:S2_fom}.
+
+\subsection{Ước lượng tầm bay và thời gian bay}
+
+\textbf{Bauersfeld và Scaramuzza (2022)} \cite{bauersfeld2022range} kết hợp mô hình khí động học của cánh quạt với mô hình pin để ước lượng tầm bay, thời gian bay và tốc độ bay tối ưu của multicopter, và kiểm chứng mô hình bằng thực nghiệm. Nghiên cứu cho thấy các công thức đơn giản dựa trên năng lượng pin và công suất treo cho kết quả lạc quan so với thực tế. Đây là lý do nhóm xem thời gian bay tính theo \eqref{eq:S2_endurance} chỉ là giá trị lý thuyết, đặt mục tiêu thấp hơn giá trị tính và kiểm chứng bằng log bay ở Chương~\ref{chap:thuc_nghiem}.
+
+\subsection{Bộ điều khiển bay và phần mềm mã nguồn mở}
+
+\textbf{Lim và cộng sự (2012)} \cite{lim2012build} khảo sát và so sánh các dự án quadrotor mã nguồn mở, trong đó có ArduCopter và Pixhawk, về phần cứng, cảm biến, thuật toán ước lượng tư thế và điều khiển. Nghiên cứu hệ thống hóa được các lựa chọn khi tự xây dựng drone, nhưng phần cứng được khảo sát nay đã cũ.
+
+\textbf{Ebeid và cộng sự (2018)} \cite{ebeid2018survey} cập nhật bức tranh này với khảo sát các bộ điều khiển bay mã nguồn mở (cả phần cứng và phần mềm) cùng các trình mô phỏng bay. Kết quả khảo sát cho thấy hệ Pixhawk với các firmware như ArduPilot và PX4 có cộng đồng lớn, nhiều tài liệu và hỗ trợ mô phỏng.
+
+\textbf{Meier, Honegger và Pollefeys (2015)} \cite{meier2015px4} trình bày PX4, một khung phần mềm mã nguồn mở có kiến trúc dạng node, đa luồng, chạy trên các nền tảng nhúng như Pixhawk. PX4 và ArduPilot là hai firmware mở phổ biến nhất trên phần cứng Pixhawk.
+
+Ba nghiên cứu này là cơ sở để nhóm chọn FC theo chuẩn Pixhawk chạy ArduPilot thay vì tự viết FC hoặc dùng FC hệ đóng (Mục~\ref{sec:S3_chon_linh_kien}).
+
+\subsection{Đồ án và dự án thực tế}
+
+Đồ án tốt nghiệp HK253-DATN-059 tại Trường Đại học Bách khoa \cite{hk253datn059} thiết kế và phát triển một quadcopter trinh sát với bộ điều khiển bay tự xây dựng trên vi điều khiển ESP32. Firmware chạy trên FreeRTOS, tách vòng điều khiển bay (250 Hz) và luồng truyền thông ra hai lõi; dùng bộ lọc Kalman 1D cho góc roll, pitch từ MPU-6050, Kalman 2D kết hợp BMP280 để ước lượng độ cao và vận tốc đứng, PID phân tầng, ma trận trộn Quad X và đọc tay điều khiển qua SBUS. Drone dùng động cơ A2212 1000KV, cánh 8045 và pin LiPo 3S 2200 mAh, khối lượng cất cánh khoảng 1,0 kg. GPS chỉ dùng để giám sát quỹ đạo trên giao diện web qua Wi-Fi, ESP32-CAM truyền hình ảnh về trạm mặt đất để nhận diện mục tiêu bằng YOLOv8.
+
+Đồ án tự đánh giá các hạn chế: drone chưa tự giữ vị trí vì GPS chưa đưa vào vòng điều khiển kín, nên dễ trôi khi có gió; chưa đo điện áp pin nên không có bù sụt áp và cảnh báo pin yếu; thời gian bay thực nghiệm khoảng 8--10 phút ở khối lượng 1,0 kg; liên kết Wi-Fi chỉ ổn định trong bán kính 20--30 m; và hệ số PID vẫn chỉnh theo kiểu thử sai. Các hướng phát triển mà đồ án đề xuất (giữ vị trí bằng GPS, quay về điểm cất cánh khi mất sóng, đo pin và bù sụt áp, tự chỉnh PID, telemetry tầm xa) đều là các chức năng đã có sẵn trong ArduPilot. Đây là căn cứ để nhóm không đi theo hướng tự viết FC cho drone mang tải, mà dùng Pixhawk chạy ArduPilot và tập trung vào hệ động lực, nguồn và quy trình thử tải (Bảng~\ref{tab:S3_huong}).
+
+Các dự án drone mang tải được công bố trực tuyến, từ quadcopter F450 thử tải 1 kg \cite{video_f450_1kg}, RadioLink M435 mang tải 3 kg \cite{video_m435} đến quadcopter 2,6 m thử nâng tạ \cite{video_kst_26m_nangta}, cho nhóm tham khảo về cách lắp ráp, đi dây và thử tải tăng dần. Các cấu hình này được phân tích ở Bảng~\ref{tab:S3_thamkhao}.
+
+\begin{table}[H]
+    \centering
+    \caption{Tổng hợp các nghiên cứu liên quan và cách đề tài áp dụng.}
+    \label{tab:S2_lien_quan}
+    \renewcommand{\arraystretch}{1.25}
+    \small
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.2\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}p{0.26\textwidth}|}
+        \hline
+        \textbf{Nghiên cứu} & \textbf{Vấn đề} & \textbf{Nội dung chính} & \textbf{Đề tài áp dụng} \\
+        \hline
+        Biczyski và cộng sự (2020) \cite{biczyski2020} & Định cỡ hệ động lực & Chọn động cơ, cánh, pin từ dữ liệu linh kiện thương mại, ước lượng thời gian bay & Quy trình tính toán và chọn linh kiện ở Chương~\ref{chap:thiet_ke} \\
+        \hline
+        Bershadsky và cộng sự (2016) \cite{bershadsky2016} & Định cỡ hệ động lực & Mô hình từng thành phần để dự đoán hiệu năng & Ngưỡng TWR, phân tách tổn hao \\
+        \hline
+        Bauersfeld, Scaramuzza (2022) \cite{bauersfeld2022range} & Thời gian bay & Mô hình cánh quạt và pin, kiểm chứng thực nghiệm & Xem thời gian bay tính toán là lạc quan, kiểm chứng bằng log \\
+        \hline
+        Lim và cộng sự (2012) \cite{lim2012build} & FC mã nguồn mở & So sánh các dự án quadrotor mở & Chọn hệ mở thay vì hệ đóng \\
+        \hline
+        Ebeid và cộng sự (2018) \cite{ebeid2018survey} & FC và mô phỏng & Khảo sát FC mở và trình mô phỏng & Chọn Pixhawk và ArduPilot \\
+        \hline
+        Meier và cộng sự (2015) \cite{meier2015px4} & Phần mềm FC & Kiến trúc PX4 trên Pixhawk & Đối chiếu khi chọn firmware \\
+        \hline
+        HK253-DATN-059 \cite{hk253datn059} & Tự xây dựng FC & FC trên ESP32, Kalman và PID tự viết; chưa giữ vị trí, chưa đo pin & Dùng ArduPilot có sẵn giữ vị trí, failsafe và đo pin \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Tóm tắt chương}
+
+Chương này đã trình bày các cơ sở dùng cho thiết kế: nguyên lý chuyển động và mô hình động lực học Quad X, điều kiện TWR, lý thuyết động lượng cánh quạt, mô hình động cơ BLDC và ESC, pin và hệ thống nguồn, nhiễu từ lên la bàn, kiến trúc FC và các giao thức truyền thông, điều khiển PID phân tầng, cấu trúc phần mềm ArduPilot và các nghiên cứu liên quan. Chương~\ref{chap:thiet_ke} áp dụng các công thức này để tính toán và chọn linh kiện cho drone tải 1 kg.

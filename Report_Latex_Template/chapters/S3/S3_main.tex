@@ -1,162 +1,906 @@
-\chapter{Cơ sở lý thuyết và công nghệ}
+\chapter{Phân tích và thiết kế hệ thống}
+\label{chap:thiet_ke}
+\setlength{\emergencystretch}{3em}
 
-Chương này trình bày các nền tảng được dùng trong thiết kế: mô hình động lực học quadcopter, quan hệ lực đẩy -- công suất, nguyên lý động cơ và ESC, pin LiPo, cảm biến, điều khiển PID và kiến trúc phần mềm ArduPilot. Lý do chọn linh kiện cụ thể được trình bày ở Chương 4.
+Chương này chuyển các thông số nhiệm vụ ở Chương~\ref{chap:gioi_thieu} và cơ sở lý thuyết ở Chương~\ref{chap:co_so_ly_thuyet} thành một cấu hình drone cụ thể. Mọi quyết định đi theo cùng một chuỗi: yêu cầu, các phương án, tính toán, đối chiếu với số liệu của hãng, kiểm tra tương thích, quyết định và cách kiểm chứng. Quy ước số liệu trong báo cáo: giá trị ghi \textit{công bố} lấy từ nhà sản xuất hoặc nhà bán, giá trị ghi \textit{ước lượng} do nhóm tính, còn giá trị đo thật được trình bày ở Chương~\ref{chap:thuc_nghiem}.
 
-\section{Tổng quan về quadcopter}
+\section{Phân tích yêu cầu}
 
-Multirotor có thể được phân loại theo số rotor (quad, hexa, octo) và cách bố trí (dạng $+$, dạng X, đồng trục). Quadcopter có ít rotor nhất trong các loại phổ biến nên cơ khí đơn giản, nhưng không có dự phòng: mất một động cơ thường dẫn đến mất điều khiển. Trong cấu hình X, bốn rotor nằm trên hai đường chéo và các rotor đối diện quay cùng chiều, nhờ đó mô-men cản của hai cặp triệt tiêu nhau khi treo.
+\subsection{Phạm vi của sản phẩm}
+
+Sản phẩm của giai đoạn 1 là một quadcopter nghiên cứu cỡ nhỏ, dùng để kiểm định cách chọn hệ động lực, nguồn, bộ điều khiển bay, điều khiển bằng GPS và quy trình thử tải. Prototype này không được xem là phương tiện đã đạt tải lớn. Các ràng buộc đã chốt gồm:
+
+\begin{itemize}
+    \item Bay chậm, ổn định bằng GPS, trong tầm nhìn; không phải drone FPV đua tốc độ.
+    \item Tải tối đa 1,0 kg, tăng theo các bậc 0; 0,25; 0,5; 0,75 và 1,0 kg.
+    \item Bộ điều khiển bay (FC) mã nguồn mở, lập trình được; ESC rời, phù hợp 6S và cấu hình được, không dùng ESC 4-in-1.
+    \item BOM do nhóm tự thiết kế, mua lẻ từ nhiều nguồn ở Việt Nam và Trung Quốc, không mua trọn bộ.
+\end{itemize}
+
+Ngoài phạm vi giai đoạn 1: không gộp lại BOM cũ dùng khung F450, ESP32 và MPU6050; không tận dụng FC hay hệ động lực này cho drone lớn ở giai đoạn 2; MATLAB và Simulink chỉ là công cụ tùy chọn và không thay thế phép đo thật.
+
+\subsection{Yêu cầu chức năng}
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu chức năng.}
+\label{tab:S3_fr}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{1.2cm}|p{10.2cm}|p{3cm}|}
+\hline
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Kiểm chứng} \\ \hline
+FR1 & Cất cánh, treo và hạ cánh khi không tải và khi mang tải tối đa 1 kg & T4, T5 \\ \hline
+FR2 & Giữ độ cao và giữ vị trí bằng GPS, bay chậm 3--5 m/s & T4 \\ \hline
+FR3 & Điều khiển từ xa bằng tay điều khiển trong tầm nhìn, bán kính danh định đến 300 m, tối đa 500 m & T7 \\ \hline
+FR4 & Tự quay về điểm cất cánh khi có lệnh, mất sóng hoặc pin yếu & T6 \\ \hline
+FR5 & Giới hạn vùng bay theo độ cao và bán kính & T6 \\ \hline
+FR6 & Đo điện áp, dòng và ghi log chuyến bay để phân tích sau bay & T0--T7 \\ \hline
+FR7 & Giao tải bằng cách hạ cánh và dỡ tải; thả tải bằng servo là tùy chọn & T7, T8 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Yêu cầu phi chức năng}
+
+\begin{table}[H]
+\centering
+\caption{Yêu cầu phi chức năng.}
+\label{tab:S3_nfr}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{1.2cm}|p{3.3cm}|p{10cm}|}
+\hline
+\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\ \hline
+NFR1 & Dự trữ lực đẩy & TWR ở MTOW không dưới 2,0; mức lực treo đầy tải không quá 50\% lực đẩy tối đa \\ \hline
+NFR2 & Năng lượng & Đầy tải đạt mục tiêu từ 10 phút, tải nhẹ từ 15 phút; hạ cánh còn ít nhất 20\% pin \\ \hline
+NFR3 & An toàn & Failsafe mất sóng, pin yếu và hàng rào địa lý phải được kiểm tra khi tháo cánh trước khi bay có tải \\ \hline
+NFR4 & Mở rộng & FC lập trình được, firmware mã nguồn mở; ESC ít nhất cấu hình được \\ \hline
+NFR5 & Nguồn hàng & Mua lẻ từ nhiều nguồn, ưu tiên Việt Nam rồi Trung Quốc, không mua trọn bộ một shop \\ \hline
+NFR6 & Môi trường & Gió vận hành sơ bộ không quá 5 m/s, giật không quá 7 m/s \\ \hline
+NFR7 & Minh chứng & Mọi số liệu chưa đo phải ghi là ước lượng; có log, ảnh và video cho từng bài thử \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Tiêu chí hoàn thành}
+
+Giai đoạn 1 được xem là hoàn thành khi có đủ các sản phẩm sau:
+
+\begin{itemize}
+    \item BOM có số lượng, giá, đường dẫn, ngày báo giá, nguồn độc lập và phương án thay thế (Chương~\ref{chap:hien_thuc}).
+    \item Sơ đồ nguồn và sơ đồ tín hiệu (Mục~\ref{sec:S3_dien}).
+    \item Bảng MTOW, lực đẩy, TWR, dòng, công suất và thời gian bay đo thật (Chương~\ref{chap:thuc_nghiem}).
+    \item Checklist lắp ráp, hiệu chuẩn, bay không tải và thử tải.
+    \item Log, ảnh và video cho từng bài thử.
+    \item Ma trận so sánh các phương án động cơ, ESC và firmware (Mục~\ref{sec:S3_chon_linh_kien}).
+\end{itemize}
+
+\subsection{Bộ thông số nền}
+
+Bảng \ref{tab:S3_baseline} là nguồn số liệu duy nhất cho toàn bộ báo cáo. Khi một thông số thay đổi, phải kiểm tra lại các phân hệ bị ảnh hưởng.
+
+\begin{longtable}{|p{6.3cm}|p{8.2cm}|}
+\caption{Bộ thông số nền của drone giai đoạn 1.}
+\label{tab:S3_baseline} \\
+\hline
+\textbf{Hạng mục} & \textbf{Giá trị} \\ \hline
+\endfirsthead
+\hline
+\textbf{Hạng mục} & \textbf{Giá trị} \\ \hline
+\endhead
+Kiến trúc & Quad X, 4 rotor, khung Tarot Iron Man 650 \\ \hline
+MTOW thiết kế & 3,9 kg \\ \hline
+Khối lượng dự kiến ban đầu & Khoảng 3,75 kg khi mang 1 kg \\ \hline
+Payload khi cất cánh & Tối đa 1 kg \\ \hline
+Khối lượng không payload & Tối đa 2,9 kg \\ \hline
+Điện áp động lực & 6S, danh định 22,2 V, đầy 25,2 V \\ \hline
+Pin & 1 $\times$ Gens Ace LiPo 6S 6000 mAh 75C XT90 (6S1P) \\ \hline
+Năng lượng danh định / dùng được & 133,2 Wh / khoảng 106,6 Wh với dự phòng 20\% \\ \hline
+Công suất, dòng treo đầy tải & Khoảng 445 W, 20 A (ước lượng) \\ \hline
+Công suất treo không tải & Khoảng 285 W (ước lượng) \\ \hline
+TWR & Khoảng 2,7 ở 22,2 V; khoảng 2,2 khi giới hạn 60 A \\ \hline
+Bán kính & Danh định đến 300 m, tối đa 500 m, trong tầm nhìn \\ \hline
+Tốc độ hành trình & 3--5 m/s \\ \hline
+Tổng thời gian nhiệm vụ & Không quá 8 phút \\ \hline
+Thời gian bay đầy tải & Mục tiêu từ 10 phút (lý thuyết 14,4 phút) \\ \hline
+Thời gian bay tải nhẹ & Mục tiêu từ 15 phút (lý thuyết khoảng 22 phút) \\ \hline
+Dự phòng cuối chuyến & Từ 20\%, hạ cánh ở khoảng 3,6--3,7 V/cell khi nghỉ \\ \hline
+Độ cao nhiệm vụ & Không quá 30 m AGL \\ \hline
+Gió vận hành sơ bộ & Không quá 5 m/s, giật không quá 7 m/s \\ \hline
+Liên kết điều khiển & ELRS 2,4 GHz, giao thức CRSF \\ \hline
+Telemetry mặt đất & Không dùng; dữ liệu bay ghi vào thẻ nhớ FC và đọc qua USB sau chuyến \\ \hline
+Phương thức giao hàng & Chính: hạ cánh, dỡ hàng. Phụ: thả tải bằng servo \\ \hline
+\end{longtable}
+
+\section{Các hướng giải pháp ở mức hệ thống}
+\label{sec:S3_huong}
+
+Trước khi chọn từng linh kiện, nhóm so sánh các hướng làm ở mức toàn hệ thống. Bảng \ref{tab:S3_huong} tóm tắt bốn hướng đã xem xét.
+
+\begin{table}[H]
+\centering
+\caption{Các hướng giải pháp ở mức hệ thống.}
+\label{tab:S3_huong}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{2.9cm}|p{4.5cm}|p{4.4cm}|p{2.4cm}|}
+\hline
+\textbf{Hướng} & \textbf{Nội dung chính} & \textbf{Đánh giá} & \textbf{Kết luận} \\ \hline
+Drone tải 40--50 kg, X8 đồng trục & 8 rotor, 14S, MTOW thiết kế 120 kg, pin 4 $\times$ Tattu Pro 14S 22 Ah & Đúng mục tiêu dài hạn nhưng chi phí và rủi ro quá lớn khi nhóm chưa có kinh nghiệm lắp và thử & Để dành cho giai đoạn 2 \\ \hline
+Drone tải 2 kg & MTOW 4,8--5,2 kg; FC SpeedyBee F7 V3; động cơ T-Motor MN4014 400KV; cánh T-Motor 15$\times$5 CF; pin Tattu 6S 8000 mAh 25C & Động cơ MN4014 giá cao so với X4112S cùng KV; FC hướng FPV & Loại, giảm tải xuống 1 kg để giảm rủi ro \\ \hline
+Drone nhỏ ESP32 + MPU6050 & ESP32, MPU6050, động cơ và ESC mua theo bộ, cánh 9450, pin 3S & Không có GPS; cánh và pin quá nhỏ cho tải 1 kg; mua trọn bộ một nguồn & Loại, chỉ tham khảo cách tự lập trình FC \\ \hline
+\textbf{Drone tải 1 kg, Tarot 650} & Pixhawk 6C Mini + ArduPilot, X4112S 400KV, cánh 15 inch, pin 6S & Đủ dự trữ lực, FC mở, BOM đa nguồn, rủi ro và chi phí chấp nhận được & \textbf{Chọn} \\ \hline
+\end{tabular}
+\end{table}
+
+Nhóm cũng khảo sát các cấu hình đã được lắp và bay thử công khai để học cách lắp ráp, đi dây, hiệu chuẩn và thử tải (Bảng \ref{tab:S3_thamkhao}). Không cấu hình nào đáp ứng đồng thời bốn điều kiện: tải 1--2 kg, kích thước nhỏ, FC mã nguồn mở và BOM mua lẻ từ nhiều nguồn. Vì vậy các cấu hình này chỉ dùng để tham khảo phương pháp, không sao chép BOM.
+
+\begin{table}[H]
+\centering
+\caption{Các cấu hình tham khảo đã được lắp và bay thử.}
+\label{tab:S3_thamkhao}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.8cm}|p{5cm}|p{5.4cm}|}
+\hline
+\textbf{Cấu hình} & \textbf{Thành phần chính} & \textbf{Lý do chỉ tham khảo} \\ \hline
+KST500 Quadcopter (Kênh Sáng Tạo) & DJI Naza-M V2, động cơ 2212 920KV, cánh 10$\times$4,5, pin 3S 2200 mAh, khung in 3D & Naza-M V2 là hệ đóng; động cơ và cánh quá nhỏ cho tải 1--2 kg \\ \hline
+KST500 Hexacopter (Kênh Sáng Tạo) & Tarot ZYX-M GPS, 6 động cơ 2212 920KV, cánh 8$\times$4,5, pin 4S 2200 mAh & FC không mã nguồn mở; cánh 8 inch và pin 2200 mAh chưa phải hệ tải 1--2 kg \\ \hline
+Quadcopter 2,6 m nâng tạ (Kênh Sáng Tạo) & Động cơ XAG 3000 W, pin 12S & Quá lớn, đắt và nguy hiểm hơn nhiều; tham khảo cho giai đoạn 2 \\ \hline
+S550 Hexacopter (Linh Kiện RC) & DJI Naza GPS & Hệ đóng; gắn với linh kiện của một shop \\ \hline
+F450 + động cơ 2216 + Pixhawk thử tải 1 kg & Khung F450, động cơ 2216 & Chạy sát giới hạn, ít dự trữ điều khiển khi có gió hoặc pin yếu \\ \hline
+RadioLink M435 tải 3 kg & Nền tảng gần như trọn bộ của hãng & Hướng vận tải tốc độ cao (đến 20 m/s), mua trọn bộ \\ \hline
+Saolatek S650 Standard & X4112S KV400, cánh Tarot 1555 gập, Pixhawk 6C, GPS M10, ESC 50 A, pin Li-ion 6S4P & Mua trọn bộ; tải công bố không nhất quán (1,2 kg và 3 kg); dùng để đối chiếu cấu hình \\ \hline
+\end{tabular}
+\end{table}
+
+Saolatek S650 Standard là cấu hình gần nhất với lựa chọn của nhóm, nên được đối chiếu chi tiết ở Bảng \ref{tab:S3_s650}. Hai điểm S650 cao hơn là ESC 50 A cho thêm biên dòng và pin Li-ion dung lượng lớn cho thời gian bay dài hơn. Cả hai không bắt buộc cho tải 1 kg, vì các tính toán ở Mục~\ref{sec:S3_tinhtoan} cho TWR khoảng 2,7 và hệ số an toàn ESC 1,58.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu cấu hình của nhóm với Saolatek S650 Standard.}
+\label{tab:S3_s650}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{2.2cm}|p{3.2cm}|p{3.4cm}|p{5.4cm}|}
+\hline
+\textbf{Bộ phận} & \textbf{S650 Standard} & \textbf{Cấu hình nhóm} & \textbf{Nhận xét} \\ \hline
+Động cơ & SunnySky X4112S KV400 & SunnySky X4112S V2 KV400 & Giống \\ \hline
+Cánh & Tarot 1555 gập & EOLO 1555 (15$\times$5,5) & Cùng cỡ; cánh gập tiện mang đi, cánh liền cứng hơn \\ \hline
+FC & Pixhawk 6C & Pixhawk 6C Mini Model B & Cùng vi xử lý, cùng IMU, cùng ArduPilot; bản Mini nhỏ gọn hơn \\ \hline
+GPS & GPS M10 & Holybro M10 Standard & Giống \\ \hline
+Phân phối nguồn & PDB 60 A & PM02 V3 (60 A) + mạch chia nguồn & Cùng mức 60 A liên tục; PM02 đo áp, đo dòng và cấp 5,2 V cho FC \\ \hline
+ESC & EOLO 50A Light V2 (4--6S) & Hobbywing XRotor 40A (2--6S) & S650 dư dòng hơn; với nhóm, dòng full ga 20--25 A nên ESC 40 A dư 1,6 lần \\ \hline
+Pin & Saolatek Li-ion 6S4P & Gens Ace LiPo 6S 6000 mAh 75C & Li-ion 4P bay lâu hơn nhưng nặng và xả dòng thấp hơn; LiPo nhẹ, xả mạnh \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Kiến trúc tổng quan}
+
+Hệ thống gồm bốn phân hệ trên máy bay và phần mặt đất (Hình \ref{fig:S3_block}):
+
+\begin{itemize}
+    \item \textbf{Nguồn:} pin 6S đi qua PM02 V3 tới mạch chia nguồn rồi tới bốn ESC. PM02 V3 đồng thời đo áp, đo dòng và cấp 5,2 V cho FC.
+    \item \textbf{Động lực:} bốn ESC nhận tín hiệu PWM từ FC và điều khiển bốn động cơ không chổi than gắn cánh 15 inch.
+    \item \textbf{Điều khiển và cảm biến:} Pixhawk 6C Mini chạy ArduPilot Copter, đọc IMU, khí áp kế, GPS và la bàn, chạy vòng điều khiển và xuất lệnh động cơ.
+    \item \textbf{Liên kết:} tay RadioMaster Pocket gửi lệnh qua ELRS 2,4 GHz tới RX BetaFPV SuperD, nối FC bằng giao thức CRSF ở cổng TELEM2. Cấu hình giai đoạn 1 không dùng telemetry mặt đất.
+\end{itemize}
+
+Ở mặt đất, Mission Planner dùng cáp USB để nạp firmware, cấu hình, hiệu chuẩn và đọc log từ thẻ nhớ của FC sau mỗi chuyến bay.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[scale=0.85,
-    rotor/.style={circle,draw,thick,minimum size=17mm,align=center,font=\small}]
-  \draw[line width=2pt] (-2.2,-2.2)--(2.2,2.2);
-  \draw[line width=2pt] (-2.2,2.2)--(2.2,-2.2);
-  \node[draw,fill=white,minimum width=14mm,minimum height=10mm,font=\small] at (0,0) {FC};
-  \node[rotor,fill=white] at (2.5,2.5) {M1\\CCW};
-  \node[rotor,fill=white] at (-2.5,-2.5) {M2\\CCW};
-  \node[rotor,fill=white] at (-2.5,2.5) {M3\\CW};
-  \node[rotor,fill=white] at (2.5,-2.5) {M4\\CW};
-  \draw[-{Latex[length=3mm]},thick] (0,0.6)--(0,3.1) node[above,font=\small]{Mũi drone ($x_B$)};
-  \draw[-{Latex[length=3mm]},thick] (0.8,0)--(3.4,0) node[right,font=\small]{$y_B$};
-\end{tikzpicture}
-\caption{Quy ước đánh số và chiều quay động cơ của Quad X theo ArduPilot, nhìn từ trên xuống.}
-\label{fig:S3_quadx}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+    b/.style={draw,thick,rounded corners=2pt,align=center,minimum height=10mm,minimum width=26mm,fill=white},
+    a/.style={-{Latex[length=2.5mm]},thick}]
+  \node[b,fill=blue!8] (tx) at (0,0) {RadioMaster\\Pocket (TX)};
+  \node[b,fill=blue!8] (rx) at (4.2,0) {BetaFPV\\SuperD (RX)};
+  \node[b,fill=orange!15,minimum height=18mm,minimum width=34mm] (fc) at (8.6,0) {\textbf{Pixhawk 6C Mini}\\ArduPilot Copter};
+  \node[b,fill=green!10] (esc) at (13.0,0) {4 $\times$ ESC\\XRotor 40A};
+  \node[b,fill=green!10] (m) at (17.2,0) {4 $\times$ Động cơ\\+ cánh 15 inch};
+  \node[b,fill=gray!15] (gps) at (7.0,2.8) {GPS M10\\+ la bàn};
+  \node[b,fill=gray!15] (gcs) at (10.4,2.8) {Mission Planner\\(chỉ khi cấu hình)};
+  \node[b,fill=red!10] (bat) at (4.2,-2.8) {Pin LiPo 6S};
+  \node[b,fill=red!10] (pm) at (8.6,-2.8) {PM02 V3};
+  \node[b] (bus) at (13.0,-2.8) {Mạch chia nguồn\\PDB-HEX};
+  \draw[a,dashed] (tx)--node[above,font=\scriptsize]{2,4 GHz}(rx);
+  \draw[a] (rx)--node[above,font=\scriptsize]{CRSF}node[below,font=\scriptsize]{TELEM2}(fc);
+  \draw[a] (fc)--node[above,font=\scriptsize]{PWM}node[below,font=\scriptsize]{MAIN OUT}(esc);
+  \draw[a] (esc)--node[above,font=\scriptsize]{3 pha}(m);
+  \draw[a] (gps.south)--node[left,font=\scriptsize]{GPS1}(gps.south|-fc.north);
+  \draw[a,<->,dashed] ([xshift=-6mm]gcs.south)--node[right,font=\scriptsize]{USB-C}([xshift=-6mm]gcs.south|-fc.north);
+  \draw[a] (bat)--node[above,font=\scriptsize]{22,2 V}(pm);
+  \draw[a] (pm)--node[right,font=\scriptsize]{POWER1: 5,2 V, đo áp, đo dòng}(fc);
+  \draw[a] (pm)--(bus);
+  \draw[a] (bus)--(esc);
+\end{tikzpicture}}
+\caption{Sơ đồ khối hệ thống.}
+\label{fig:S3_block}
 \end{figure}
 
-\section{Mô hình động lực học}
+\section{Tính toán thiết kế}
+\label{sec:S3_tinhtoan}
 
-\subsection{Hệ quy chiếu}
+Quy trình định cỡ dưới đây theo các phương pháp thiết kế hệ động lực multirotor \cite{quan2017,biczyski2020,bershadsky2016} và gồm bốn bước: từ định luật Newton ra lực đẩy cần cho mỗi động cơ; từ lý thuyết động lượng ra công suất và cỡ cánh; đọc bảng của hãng để chọn sản phẩm; và kiểm chứng chéo giữa lý thuyết với số liệu hãng.
 
-Mô hình dùng hệ quán tính NED (Bắc -- Đông -- Xuống) và hệ thân gắn với drone, trục $x_B$ hướng về mũi, $y_B$ sang phải, $z_B$ xuống dưới. Hướng của thân được mô tả bằng các góc Euler roll $\phi$, pitch $\theta$, yaw $\psi$ thông qua ma trận quay $R$ từ hệ thân sang hệ quán tính \cite{beard2012small}.
+\subsection{Khối lượng}
 
-\subsection{Lực và mô-men của rotor}
+Bảng \ref{tab:S3_mass} là bảng phân bổ khối lượng của nhóm. Phần lớn lấy từ số công bố, còn cánh, dây, khay tải và một phần cụm điều khiển là ước tính nên phải thay bằng số cân thực tế.
 
-Với tốc độ quay $\omega_i$, rotor $i$ sinh ra lực đẩy và mô-men cản \cite{mahony2012multirotor}:
+\begin{table}[H]
+\centering
+\caption{Phân bổ khối lượng khi mang tải 1 kg.}
+\label{tab:S3_mass}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{6.2cm}|r|p{7.2cm}|}
+\hline
+\textbf{Hạng mục} & \textbf{g} & \textbf{Căn cứ} \\ \hline
+Khung Tarot 650, chân, ốc & 600 & Hãng ghi bộ khung 476 g, cộng chân và ốc \\ \hline
+4 động cơ X4112S KV400 & 752 & 188 g/cái, bản mới nhóm chọn mua \\ \hline
+4 ESC XRotor 40A & 80 & Hãng ghi 18,5 g/cái \cite{hobbywing_xrotor40a}, làm tròn 20 g gồm dây \\ \hline
+4 cánh EOLO 1555 & 120 & Ước tính 30 g/cái \\ \hline
+FC, PM02 V3, GPS, RX, cột GPS & 125 & FC 46,8 g \cite{holybro_6cmini}, PM02 20 g; còn lại ước tính \\ \hline
+Dây, jack, mạch chia nguồn, ốc & 160 & Ước tính; PDB-HEX công bố 12 g \\ \hline
+Pin Gens Ace 6S 6000 mAh & 817 & Hãng công bố 817 g ($\pm$15 g) \\ \hline
+Khay tải & 100 & Tự chế, ước tính \\ \hline
+Tải & 1000 & Yêu cầu \\ \hline
+\textbf{Tổng} & \textbf{3754} & Chọn MTOW thiết kế 3,9 kg \\ \hline
+\end{tabular}
+\end{table}
+
+Tải chiếm khoảng 26\% MTOW, nằm trong khoảng 25--35\% thường gặp ở multirotor chở hàng; pin chiếm khoảng 21\%. Khoảng dư so với MTOW là 146 g để bù sai số ước tính. Hãng động cơ khuyên khối lượng cất cánh không quá 1000 g mỗi trục, tức 4,0 kg cho quad. Nếu khối lượng cân thực tế vượt mức này thì giảm tải xuống 0,8--0,9 kg.
+
+\subsection{Lực đẩy cần thiết và tỷ số TWR}
+
+Ở MTOW, lực đẩy cần trên mỗi động cơ khi treo là $3{,}9/4 = 0{,}975$ kgf, và để đạt TWR bằng 2 thì cần 1,95 kgf. Ngưỡng TWR tối thiểu bằng 2 được chọn theo Bảng~\ref{tab:S2_twr}: ở mức này drone còn nghiêng được đến 60$^\circ$ mà vẫn giữ độ cao, leo được với gia tốc 1 g, và khi treo chỉ dùng một nửa lực đẩy tối đa, nửa còn lại để điều khiển tư thế và chống gió.
+
+Hai con số 0,975 kgf và 1,95 kgf chỉ là \textit{điều kiện}. Việc chọn sản phẩm được thực hiện bằng cách mang hai con số này vào hai loại bảng hãng cung cấp cho mỗi động cơ:
+
+\begin{itemize}
+    \item \textbf{Bảng thông số kỹ thuật} (specifications): các giới hạn và hằng số của động cơ như KV, điện trở, dòng và công suất tối đa, số cell, cánh khuyên dùng (Bảng \ref{tab:S3_motor_spec}).
+    \item \textbf{Bảng số liệu thử nghiệm} (test data): hãng gắn động cơ với một cánh cụ thể lên giá đo, tăng ga từng nấc và ghi lực đẩy, dòng, công suất, hiệu suất (Bảng \ref{tab:S3_cot}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Ý nghĩa bảng thông số kỹ thuật SunnySky X4112S KV400 và liên hệ với tính toán.}
+\label{tab:S3_motor_spec}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3cm}|p{2.4cm}|p{3.8cm}|p{5cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Ý nghĩa} & \textbf{Liên hệ với tính toán} \\ \hline
+Số rãnh / số cực & 24 / 22 & Nhiều cực cho mômen lớn ở vòng quay thấp & Quay được cánh 15 inch ở khoảng 4000 v/ph mà không cần hộp số \\ \hline
+KV & 400 v/ph/V & Vòng quay không tải trên mỗi vôn & Không tải khoảng 8880 v/ph ở 22,2 V, dư so với 4120 v/ph khi treo và khoảng 5800 v/ph ở 1950 g \\ \hline
+Điện trở cuộn dây & 164 m$\Omega$ & Gây tổn hao đồng $I^2R$ & Tính hiệu suất và nhiệt ở full ga theo \eqref{eq:S2_bldc} \\ \hline
+Dòng không tải & 0,4 A (ở 10 V) & Dòng thắng ma sát và tổn hao sắt & Trừ khi tính mômen thực \\ \hline
+Dòng tối đa & 20 A / 30 s & Vượt sẽ quá nhiệt & Treo 5,1 A (25\%); 1950 g khoảng 13 A (65\%); full ga 20,2 A chỉ dùng ngắn \\ \hline
+Công suất tối đa & 500 W & Công suất điện tối đa & Treo 113 W (23\%); 1950 g khoảng 290 W (58\%) \\ \hline
+Khối lượng & 152 g (bản mới 188 g) & Khối lượng một động cơ & Bảng \ref{tab:S3_mass} \\ \hline
+Số cell tối đa & 6S & Điện áp tối đa & Chọn pin 6S; bảng thử đo ở 22,2 V và 25 V \\ \hline
+Cánh khuyên dùng & APC 1238, APC 1447, DJI 1555 & Dải cánh hãng khuyên & Cánh 15$\times$5,5 nằm trong dải nên dùng được bảng thử \\ \hline
+Khối lượng khuyên dùng & $\le$ 1000 g $\times$ số trục & Khuyến nghị về dư lực & 975 g $\le$ 1000 g: đạt nhưng sát \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ý nghĩa các cột trong bảng số liệu thử nghiệm của động cơ.}
+\label{tab:S3_cot}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{2.4cm}|p{1.1cm}|p{2cm}|p{8.6cm}|}
+\hline
+\textbf{Cột} & \textbf{Đơn vị} & \textbf{Đo hay tính} & \textbf{Dùng để làm gì} \\ \hline
+Cánh & inch & Điều kiện thử & Phải đúng 15$\times$5,5 như cánh đã chọn thì số liệu mới dùng được \\ \hline
+Điện áp & V & Đặt & 22,2 V là 6S danh định, 25 V gần 6S đầy; lực đẩy tối đa phụ thuộc điện áp \\ \hline
+Dòng & A & Đo & Ở điểm treo: tính dòng pin và thời gian bay. Ở full ga: chọn ESC, so với 20 A/30 s \\ \hline
+Lực đẩy & g & Đo bằng cân & Cột chính: tìm dòng khoảng 975 g (treo) và từ 1950 g (TWR = 2); dòng full ga cho TWR thực \\ \hline
+Công suất & W & Tính $U\cdot I$ & So với công suất lý tưởng để kiểm chứng; tổng công suất treo cho thời gian bay; so với 500 W \\ \hline
+Hiệu suất & g/W & Tính $T/P$ & Giảm khi ga tăng, nên TWR cao (treo ở ga thấp) thì bay lâu hơn \\ \hline
+Vòng quay & v/ph & Đo & Kiểm chứng quy luật $T\propto n^2$; so với vòng không tải để biết còn dư điện áp \\ \hline
+Nhiệt độ & $^\circ$C & Đo sau full ga & Kiểm tra tổn hao; nhiệt cao thì không chạy lâu ở mức đó \\ \hline
+\end{tabular}
+\end{table}
+
+Bảng thử của hãng với cánh 15$\times$5,5 cho các điểm làm việc ở Bảng \ref{tab:S3_diemlv}. Hai cột tính được kiểm tra lại từ các cột đo, ví dụ dòng 1000 g ở 22,2 V có $22{,}2\times 5{,}1\approx 113$ W và $1000/113\approx 8{,}8$ g/W, đúng như bảng hãng.
+
+\begin{table}[H]
+\centering
+\caption{Các điểm làm việc từ bảng thử nghiệm, cánh 15$\times$5,5.}
+\label{tab:S3_diemlv}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{3.6cm}|c|c|c|c|c|c|}
+\hline
+\textbf{Điểm} & \textbf{Pin} & \textbf{Lực (g)} & \textbf{Dòng (A)} & \textbf{P (W)} & \textbf{g/W} & \textbf{Nhiệt ($^\circ$C)} \\ \hline
+Treo & 22,2 V & 1000 & 5,1 & 113 & 8,8 & -- \\ \hline
+Cơ động & 22,2 V & 2000 & 13,5 & 300 & 6,7 & -- \\ \hline
+Full ga & 22,2 V & 2650 & 20,2 & 448 & 5,9 & 46 \\ \hline
+Treo & 25 V & 1000 & 4,4 & 110 & 9,1 & -- \\ \hline
+Cơ động & 25 V & 2000 & 11,8 & 295 & 6,8 & -- \\ \hline
+Full ga & 25 V & 3290 & 25,3 & 633 & 5,2 & 63 \\ \hline
+\end{tabular}
+\end{table}
+
+Từ đây, việc đọc bảng đi theo sáu bước:
+
+\begin{enumerate}
+    \item \textbf{Cột Lực đẩy:} có dòng 2000 g, vượt yêu cầu 1950 g, và dòng full ga 2650 g, nên động cơ cùng cánh 15$\times$5,5 đạt điều kiện lực. Nếu cột lực đẩy dừng dưới 1950 g thì phải đổi động cơ, đổi cánh lớn hơn hoặc giảm MTOW.
+    \item \textbf{Dòng full ga:} thay lực đẩy tối đa 2650 g vào \eqref{eq:S2_twr}:
+    \begin{equation}
+        \mathrm{TWR} = \frac{4\times 2{,}65}{3{,}9} \approx 2{,}72
+    \end{equation}
+    Ở 25 V, TWR khoảng 3,37. Khi treo, mỗi động cơ dùng $975/2650 \approx 37\%$ lực đẩy tối đa.
+    \item \textbf{Cột Công suất:} so với công suất lý tưởng của lý thuyết động lượng để kiểm tra bảng hãng có hợp vật lý (Mục \ref{sec:S3_congsuat}).
+    \item \textbf{Cột Dòng:} dòng ở 1950 g khoảng 13 A; full ga 20,2--25,3 A, dùng để chọn ESC. Dòng treo $4\times 5{,}1\approx 20$ A là dòng pin khi treo.
+    \item \textbf{Cột Hiệu suất:} g/W giảm từ 8,8 khi treo xuống 6,7 ở 2000 g và 5,9 ở full ga. Cánh quạt hiệu quả nhất ở lực đẩy thấp, nên chọn động cơ có TWR 2,7 khiến điểm treo rơi vào vùng g/W cao và kéo dài thời gian bay. Nếu chọn động cơ vừa khít TWR = 2 thì điểm treo nằm ở 50\% lực, hiệu suất thấp hơn và động cơ nóng hơn.
+    \item \textbf{Đối chiếu bảng thông số:} ở 1950 g, dòng khoảng 13 A $<$ 20 A và công suất khoảng 289 W $<$ 500 W, nên động cơ chạy liên tục được ở mức này. Full ga 25 V vượt định mức (25,3 A, 633 W) nên chỉ dùng vài giây và được chặn bằng giới hạn dòng.
+\end{enumerate}
+
+Các điều kiện biên được kiểm tra thêm. Lực đẩy tỉ lệ với bình phương vòng quay, còn vòng quay tỉ lệ với điện áp, nên khi pin xuống 21 V (3,5 V/cell), lực đẩy tối đa giảm theo bình phương điện áp và TWR còn khoảng 2,43. Ở 30$^\circ$C, mật độ không khí giảm khoảng 5\% so với điều kiện chuẩn, nên TWR cuối chuyến còn khoảng 2,3, vẫn đạt.
+
+Lưu ý rằng 37\% là phần trăm lực đẩy. ArduPilot học giá trị ga treo vào \texttt{MOT\_THST\_HOVER}, trong khi phần trăm ga PWM thô thường khác do $T\propto\omega^2$ và đường cong \texttt{MOT\_THST\_EXPO}. Vì vậy tiêu chí dừng thử ở Chương~\ref{chap:thuc_nghiem} phải ghi rõ đại lượng được đọc. Theo phạm vi đã chốt, nhóm dừng tăng tải nếu \texttt{MOT\_THST\_HOVER} vượt 0,50 và hạ cánh ngay nếu vượt 0,60.
+
+\subsection{Công suất và dòng điện}
+\label{sec:S3_congsuat}
+
+Nội suy cột công suất ở 975 g được khoảng 109 W mỗi động cơ, cộng khoảng 5 W cho mạch điện tử:
 \begin{equation}
-    T_i = k_T\,\omega_i^2, \qquad Q_i = k_Q\,\omega_i^2
-    \label{eq:S3_rotor}
+    P_{\text{treo}} \approx 4\times 109 + 5 \approx 445\ \text{W}, \qquad I_{\text{treo}} \approx 20\ \text{A}
 \end{equation}
-trong đó $k_T$, $k_Q$ là các hệ số phụ thuộc hình học cánh và mật độ không khí. Đặt $l_x$, $l_y$ là khoảng cách từ trục động cơ đến các trục thân. Theo quy ước Hình \ref{fig:S3_quadx}, tổng lực đẩy và các mô-men điều khiển là:
+Để kiểm tra chéo, áp dụng \eqref{eq:S2_momentum} với $T=9{,}57$ N, $A=0{,}114$ m$^2$ và $\rho=1{,}225$ kg/m$^3$ cho công suất lý tưởng 56 W mỗi động cơ, tức 224 W toàn drone. Bảng \ref{tab:S3_kiemchung} cho thấy tỷ số giữa lý thuyết và số của hãng, theo \eqref{eq:S2_fom}, ổn định 0,51--0,56 trên toàn dải và luôn nhỏ hơn 1, nghĩa là bảng hãng không vi phạm giới hạn vật lý và dùng được để tính tiếp. Cột vòng quay của bảng bản XS cũng khớp quy luật $T\propto n^2$ với sai lệch khoảng 1\%: 1000 g ở 4173 v/ph và 2000 g ở 5835 v/ph.
+
+\begin{table}[H]
+\centering
+\caption{Kiểm chứng cột công suất bằng lý thuyết động lượng.}
+\label{tab:S3_kiemchung}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{4.2cm}|c|c|c|}
+\hline
+\textbf{Lực đẩy} & \textbf{Lý thuyết (W)} & \textbf{Hãng, 22,2 V (W)} & \textbf{Tỷ số} \\ \hline
+975 g (treo) & 56 & 109 (nội suy) & 0,51 \\ \hline
+1950 g (TWR = 2) & 158 & 289 (nội suy) & 0,55 \\ \hline
+2650 g (full ga) & 251 & 448 & 0,56 \\ \hline
+\end{tabular}
+\end{table}
+
+Theo \eqref{eq:S2_scale}, công suất treo khi không tải 2,9 kg là:
 \begin{equation}
-    \begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix}
-    =
-    \begin{bmatrix}
-    1 & 1 & 1 & 1 \\
-    -l_y & l_y & l_y & -l_y \\
-    l_x & -l_x & l_x & -l_x \\
-    -k_m & -k_m & k_m & k_m
-    \end{bmatrix}
-    \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix},
-    \qquad k_m = \frac{k_Q}{k_T}
-    \label{eq:S3_mixer}
-\end{equation}
-Dấu của hàng yaw phụ thuộc quy ước chiều dương; điều quan trọng là hai cặp CW và CCW có dấu ngược nhau. Nghịch đảo ma trận trong \eqref{eq:S3_mixer} chính là bộ trộn động cơ (mixer) của FC. Ví dụ, để tăng roll sang phải, FC tăng lực ở hai động cơ bên trái và giảm ở hai động cơ bên phải; để xoay yaw, FC tăng cặp quay ngược chiều với chiều muốn xoay.
-
-\subsection{Phương trình chuyển động}
-
-Áp dụng Newton -- Euler cho vật rắn khối lượng $m$, ma trận quán tính $J$ và vận tốc góc $\boldsymbol{\Omega}$:
-\begin{align}
-    m\,\dot{\mathbf{v}} &= m g\,\mathbf{e}_3 - T R\,\mathbf{e}_3 + \mathbf{F}_{\text{gió}} \\
-    J\,\dot{\boldsymbol{\Omega}} &= -\boldsymbol{\Omega}\times J\boldsymbol{\Omega} + \boldsymbol{\tau}
-\end{align}
-Khi treo, $T = mg$. Với tải gắn cứng, tải làm thay đổi $m$, $J$ và có thể làm lệch trọng tâm. Tải càng xa trọng tâm thì một phần lực đẩy càng bị dùng để bù mô-men, làm giảm dự trữ điều khiển. Đây là cơ sở của yêu cầu đặt tải gần trọng tâm.
-
-\section{Lực đẩy và công suất}
-
-\subsection{Tỷ số lực đẩy trên trọng lượng}
-
-Tỷ số lực đẩy trên trọng lượng được định nghĩa:
-\begin{equation}
-    \mathrm{TWR} = \frac{\sum T_{i,\max}}{mg}
-    \label{eq:S3_twr}
-\end{equation}
-TWR quyết định dự trữ để leo, chống gió và điều khiển tư thế. Ở cùng một tải, phần lực đẩy cần khi treo bằng $1/\mathrm{TWR}$. Cần phân biệt phần trăm lực đẩy và phần trăm ga: vì $T\propto\omega^2$, mức ga khi treo cao hơn đáng kể so với phần trăm lực đẩy.
-
-\subsection{Lý thuyết động lượng}
-Phần này dựa trên mô hình đĩa tác động \cite{nasa_propeller}.
-
-Theo lý thuyết động lượng \cite{leishman2006principles}, công suất lý tưởng để một đĩa rotor diện tích $A$ tạo lực đẩy $T$ khi treo trong không khí mật độ $\rho$ là:
-\begin{equation}
-    P_{\text{lt}} = \frac{T^{3/2}}{\sqrt{2\rho A}}
-    \label{eq:S3_momentum}
-\end{equation}
-Hệ quả thiết kế: công suất treo tỉ lệ với $m^{3/2}$, và giảm khi tăng diện tích đĩa. Vì vậy với bài toán mang tải, cánh đường kính lớn và động cơ KV thấp có lợi về hiệu suất. Công suất điện thực tế là $P = P_{\text{lt}}/(\mathrm{FoM}\cdot\eta_{\text{đc}}\,\eta_{\text{ESC}})$, với FoM là hệ số phẩm chất của rotor. Tỷ số giữa hai trạng thái tải:
-\begin{equation}
-    \frac{P_2}{P_1} = \left(\frac{m_2}{m_1}\right)^{3/2}
-    \label{eq:S3_scale}
+    P_{\text{về}} \approx 445\left(\frac{2{,}9}{3{,}9}\right)^{3/2} \approx 285\ \text{W}
 \end{equation}
 
-\section{Động cơ không chổi than, ESC và cánh quạt}
+\subsection{Thời gian bay và năng lượng nhiệm vụ}
 
-\subsection{Động cơ BLDC}
+Năng lượng dùng được là $133{,}2\times 0{,}8\approx 106{,}6$ Wh. Theo \eqref{eq:S2_endurance}, thời gian treo lý thuyết là $106{,}6/445\approx 14{,}4$ phút khi đầy tải và $106{,}6/285\approx 22$ phút khi không tải. Đây là cận trên vì chưa tính cơ động, gió, pin già và sụt áp. Nhóm dự kiến thực tế còn 10--12 phút khi đầy tải, nên mục tiêu đặt là từ 10 phút và từ 15 phút.
 
-BLDC là động cơ từ trường vĩnh cửu, được chuyển mạch điện tử theo ba pha. Hằng số KV cho biết tốc độ không tải trên mỗi volt. KV thấp cần ít dòng hơn để tạo cùng mô-men và phù hợp với cánh lớn. Thông số quan trọng gồm KV, điện áp tối đa, dòng tối đa, điện trở trong, khối lượng, kiểu gá.
+Với kịch bản 4 phút bay đi đầy tải và 4 phút quay về đã thả tải, năng lượng ước lượng là $445\times 4/60 + 285\times 4/60 \approx 48{,}7$ Wh, khoảng 46\% năng lượng dùng được. Ở tốc độ 3 m/s, chuyến khứ hồi bán kính 500 m mất khoảng 5,6 phút chưa kể cất hạ cánh, nên nằm trong giới hạn 8 phút.
 
-\subsection{Bộ điều tốc điện tử}
+\subsection{Giới hạn dòng}
+\label{sec:S3_gioihan_dong}
 
-ESC nhận lệnh ga từ FC và tạo dòng ba pha cho động cơ, gồm các tầng MOSFET và vi điều khiển. Thông số gồm dòng liên tục, dòng đỉnh, dải điện áp, giao thức tín hiệu, có hay không BEC. ESC loại OPTO không cấp 5 V ra đường tín hiệu nên FC phải được cấp nguồn riêng. Với tín hiệu PWM chuẩn, độ rộng xung khoảng 1000--2000 $\mu$s tương ứng từ không ga đến toàn ga, nên cần hiệu chuẩn dải ga để bốn ESC đáp ứng đồng nhất.
+Full ga cả bốn động cơ cần khoảng 102 A ở 25 V (4 $\times$ 25,3 A cộng mạch điện tử), vượt định mức 60 A liên tục của PM02 V3. Vì vậy nhóm giới hạn dòng bằng \texttt{MOT\_BAT\_CURR\_MAX} = 60 A. Khi đó mỗi động cơ có trung bình tối đa 15 A; nội suy giữa các điểm 13,5 A -- 2000 g và 16,6 A -- 2300 g ở 22,2 V cho khoảng 2145 g, tức TWR hiệu dụng khoảng 2,2 (khoảng 2,4 ở 25 V). Cuối chuyến (21 V, 30$^\circ$C) còn khoảng 2,0, đúng ngưỡng, nên khi pin yếu chỉ bay nhẹ và hạ cánh. Giới hạn này cũng giữ động cơ dưới 20 A theo định mức.
 
-\subsection{Cánh quạt}
+Hệ số an toàn ESC theo \eqref{eq:S2_esc_current} là 1,58 theo dòng 25,3 A, là 1,13 theo bảng bản XS xấu nhất 35,3 A, và là 2,67 khi đã giới hạn 60 A. Về pin, dòng treo 20 A tương đương 3,3C; full ga 102 A cần tối thiểu 17C, và giới hạn 60 A chỉ cần 10C, thấp hơn nhiều so với 75C công bố (450 A). Với nội trở giả định 15--20 m$\Omega$, sụt áp ở 60 A khoảng 0,9--1,2 V, nên ngưỡng pin yếu phải đặt theo áp có tải.
 
-Cánh được ký hiệu theo đường kính và bước, ví dụ 15$\times$5,5 là đường kính 15 inch, bước 5,5 inch. Đường kính ảnh hưởng chính đến lực đẩy và hiệu suất; bước cao cho tốc độ cao hơn nhưng tăng mô-men cản lên động cơ. Với drone mang tải bay chậm, thường ưu tiên đường kính lớn và bước vừa phải. Cánh lớn có quán tính lớn, làm đáp ứng chậm hơn và đòi hỏi khe hở đủ giữa các đĩa cánh.
+\subsection{Khe hở cánh}
 
-\section{Pin LiPo và hệ thống nguồn}
+Với khung vuông có đường chéo 650 mm, khoảng cách hai động cơ kề nhau là $650/\sqrt{2}\approx 460$ mm. Theo \eqref{eq:S2_clearance}, cánh 15 inch có đường kính 381 mm nên khe hở là 79 mm, bằng 21\% đường kính, vượt ngưỡng tối thiểu 10\%. Khung 450 mm chỉ có 318 mm giữa hai động cơ, nhỏ hơn đường kính cánh nên hai cánh chồng lấn.
 
-Pin LiPo được đặc trưng bởi số cell nối tiếp (S), số nhánh song song (P), dung lượng và hệ số xả C. Mỗi cell có điện áp danh định 3,7 V và đầy 4,2 V. Với pack 6S: điện áp danh định 22,2 V, đầy 25,2 V. Dòng xả định mức $I_{\max}=C\cdot Q$. Năng lượng $E = V\cdot Q$.
+\subsection{Độ tin cậy của số liệu động lực}
+\label{sec:S3_dotincay}
 
-Thời gian treo được ước lượng:
-\begin{equation}
-    t = \frac{E\,(1-r)}{P}
-    \label{eq:S3_endurance}
-\end{equation}
-với $r$ là tỷ lệ dự phòng. Công thức này là ước lượng lạc quan, vì chưa tính sụt áp theo tải, suy giảm dung lượng, nhiệt và các pha cất cánh, leo, hạ cánh. Các mô hình đầy đủ hơn được thảo luận trong \cite{bauersfeld2022range}. Điện áp pin dưới tải thấp hơn điện áp nghỉ, nên ngưỡng failsafe theo áp phải được đặt có tính đến sụt áp.
+Bảng \ref{tab:S3_diemlv} có ba điểm chưa chắc chắn. Thứ nhất, ảnh gốc của bảng bị mất tiêu đề nên không tự xác nhận được KV, trong khi một trang bán lẻ ghi cùng dãy số này cho bản KV450 \cite{buddyrc_x4112s}. Thứ hai, bản XS 400KV (169 g) cho 4000 g và 35,3 A ở 25 V, khác đáng kể so với 3290 g và 25,3 A. Thứ ba, bản nhóm chọn mua nặng 188 g, nhà bán ghi lực đẩy tối đa 3220 g và ESC khuyên 40--60 A, nên không trùng bản nào trong hai bảng trên.
 
-Dây dẫn và đầu nối gây sụt áp và tỏa nhiệt theo $I^2R$. Cỡ dây phải chọn theo dòng thực tế của từng đoạn. Công suất đo tại đầu vào cần module đo áp và dòng để FC ước lượng năng lượng đã dùng.
+Nhóm xử lý bằng cách lấy trường hợp xấu nhất của cả hai bảng: lực đẩy thấp nhất (2650 g) để tính TWR và dòng cao nhất (35,3 A) để chọn ESC. Giá trị TWR 2,72 vì vậy là ước lượng thận trọng theo lực đẩy, nhưng dòng thực tế có thể cao hơn 20,2 A. Bài T0 sẽ đo lại bằng giá thử lực đẩy, cân và đồng hồ công suất DC ở 25\%, 50\%, 75\% và 100\% ga, với sai lệch chấp nhận được không quá 10\% so với Bảng \ref{tab:S3_diemlv}.
 
-\section{Bộ điều khiển bay và cảm biến}
+\subsection{Tổng hợp kiểm chứng tính khả thi}
 
-\subsection{Con quay hồi chuyển và gia tốc kế}
+Bảng \ref{tab:S3_khathi} tổng hợp 15 tiêu chí kiểm chứng. Cấu hình đạt cả 15 tiêu chí theo tính toán. Ba điểm sát ngưỡng là MTOW (3,9/4,0 kg), dòng ESC theo bảng xấu nhất và dòng định mức của PM02 V3; cả ba đã có biện pháp ở các mục trên.
 
-IMU gồm con quay đo vận tốc góc và gia tốc kế đo lực riêng. Con quay đáp ứng nhanh nhưng tích phân bị trôi; gia tốc kế không trôi dài hạn nhưng nhạy rung và chỉ cho biết hướng trọng trường khi gia tốc nhỏ. Rung từ cánh là nguồn nhiễu chính, đặc biệt với cánh lớn, vì vậy thường dùng bộ lọc notch theo tần số quay.
+\begin{longtable}{|p{3.5cm}|p{2.4cm}|p{2.2cm}|p{3.4cm}|p{2.3cm}|}
+\caption{Tổng hợp 15 tiêu chí kiểm chứng tính khả thi.}
+\label{tab:S3_khathi} \\
+\hline
+\textbf{Tiêu chí} & \textbf{Cơ sở} & \textbf{Ngưỡng} & \textbf{Cấu hình chốt} & \textbf{Kết quả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tiêu chí} & \textbf{Cơ sở} & \textbf{Ngưỡng} & \textbf{Cấu hình chốt} & \textbf{Kết quả} \\ \hline
+\endhead
+Tỷ lệ tải/MTOW & Bảng \ref{tab:S3_mass} & 25--35\% & 26\% & Đạt \\ \hline
+MTOW so với khuyến nghị động cơ & Bảng \ref{tab:S3_motor_spec} & $\le$ 4,0 kg & 3,9 kg & Đạt, sát; cân thực tế \\ \hline
+TWR ở 22,2 V & \eqref{eq:S2_twr} & $\ge$ 2 & 2,72 & Đạt \\ \hline
+TWR cuối chuyến, 30$^\circ$C & Hiệu chỉnh áp và nhiệt & $\ge$ 2 & Khoảng 2,3 & Đạt \\ \hline
+Mức lực khi treo & 1/TWR & $\le$ 50\% & 37\% & Đạt \\ \hline
+Cánh vừa khung & \eqref{eq:S2_clearance} & Khe hở $\ge$ 10\% D & 79 mm (21\%) & Đạt \\ \hline
+Số liệu hãng so với vật lý & \eqref{eq:S2_fom} & Tỷ số $<$ 1 & 0,51--0,56 & Hợp lý \\ \hline
+Quy luật $T\propto n^2$ & Cột vòng quay & Lệch nhỏ & Lệch 1\% & Khớp \\ \hline
+Dòng treo / định mức động cơ & Bảng \ref{tab:S3_motor_spec} & $\le$ 50\% & 5/20 A = 25\% & Đạt \\ \hline
+Hệ số an toàn ESC & \eqref{eq:S2_esc_current} & $\ge$ 1,2--1,5 & 1,58; 2,67 khi giới hạn 60 A & Đạt \\ \hline
+TWR khi giới hạn 60 A & Mục \ref{sec:S3_gioihan_dong} & $\ge$ 2 & Khoảng 2,2 & Đạt \\ \hline
+Dòng qua PM02 V3 & Định mức PM02 V3 & $\le$ 60 A liên tục & 20 A treo, $\le$ 60 A giới hạn & Đạt \\ \hline
+Điện áp ESC & Thông số ESC & $\ge$ 25,2 V & 2--6S & Đạt \\ \hline
+Thời gian bay có tải & \eqref{eq:S2_endurance} & $\ge$ 10 phút & 14,4 phút lý thuyết & Đạt, đo lại \\ \hline
+Hệ số xả pin & Dòng full ga & $\ge$ 17C & 75C công bố & Đạt \\ \hline
+\end{longtable}
 
-\subsection{Khí áp kế và la bàn}
+\section{So sánh và lựa chọn linh kiện}
+\label{sec:S3_chon_linh_kien}
 
-Khí áp kế suy ra độ cao từ áp suất khí quyển, có nhiễu do gió và dòng khí cánh. La bàn đo từ trường để xác định hướng; dây dẫn dòng lớn gây nhiễu từ nên la bàn thường đặt xa dây nguồn trên cột GPS.
+Mỗi lựa chọn dưới đây áp dụng các tiêu chí: đáp ứng yêu cầu ở Mục 3.1, có bằng chứng số liệu, tương thích với các linh kiện khác, mua được từ nhiều nguồn và chi phí hợp lý. Bảng \ref{tab:S3_tradeoff} tóm tắt các phương án đã xem xét cho từng nhóm linh kiện; các mục con trình bày phân tích chi tiết.
 
-\subsection{Định vị vệ tinh}
+\begin{longtable}{|p{1.8cm}|p{3.4cm}|p{6cm}|p{3cm}|}
+\caption{Ma trận các phương án linh kiện đã xem xét và lý do loại.}
+\label{tab:S3_tradeoff} \\
+\hline
+\textbf{Nhóm} & \textbf{Phương án} & \textbf{Lý do không chọn} & \textbf{Đã chốt} \\ \hline
+\endfirsthead
+\hline
+\textbf{Nhóm} & \textbf{Phương án} & \textbf{Lý do không chọn} & \textbf{Đã chốt} \\ \hline
+\endhead
+FC, ESC & Flywoo GOKU F722 Pro V2 + ESC G55M 55A 4-in-1 & Hệ FPV (Betaflight, INAV) bay nhanh, khó điều khiển; yêu cầu mới cần GPS, bay chậm và FC mã nguồn mở & Pixhawk 6C Mini + 4 ESC rời \\ \hline
+FC & SpeedyBee F7 V3 & Thuộc phương án tải 2 kg; chuyển sang Pixhawk 6C Mini theo đề xuất của người hướng dẫn & Pixhawk 6C Mini Model B \\ \hline
+ESC & ESC 4-in-1 & ESC rời dễ tản nhiệt, dễ thay và dễ đo hơn; một lỗi không ảnh hưởng cả bốn kênh & 4 $\times$ XRotor 40A \\ \hline
+ESC & AM32 60--65A & Firmware mở hơn nhưng phải thử trên bàn lực trước & Giữ làm phương án nghiên cứu \\ \hline
+Động cơ & T-Motor MN4014 400KV & Giá cao hơn nhiều so với X4112S cùng KV, lực đẩy dư so với tải 1 kg & X4112S 400KV \\ \hline
+Động cơ & Tarot 4114 & Nhà bán trên AliExpress không giao về Việt Nam & X4112S 400KV \\ \hline
+Động cơ & X4112S KV340 & Lực đẩy tối đa 3160 g, dư lực ít hơn & KV400 \\ \hline
+Động cơ & X4112S KV450 & Dòng tối đa 51,7 A, quá tải ESC 40 A; hãng khuyên ESC 80 A & KV400 \\ \hline
+Cánh & T-Motor 15$\times$5 CF & Thuộc phương án tải 2 kg; không khớp bảng thử của động cơ & EOLO 1555 \\ \hline
+Cánh & Cánh 16 inch & Khe hở chỉ còn 54 mm (13\%), lợi công suất treo chỉ 6\% & Cánh 15 inch \\ \hline
+Khung & F450, S500 & Cánh tối đa 10--12 inch, tốn điện; tay F450 dẻo & Tarot Iron Man 650 \\ \hline
+Khung & Holybro X500 V2 & Cánh tối đa 13 inch; chở 1 kg phải chạy ga cao & Tarot Iron Man 650 \\ \hline
+Khung & Holybro X650 dev kit & Bộ trọn gói kèm FC và động cơ, đắt, trái yêu cầu đa nguồn & Tarot Iron Man 650 \\ \hline
+Khung & Tarot 680 Pro (6 cánh) & Thêm 2 động cơ và 2 ESC, tăng khối lượng và độ phức tạp, chưa cần cho tải 1 kg & Tarot Iron Man 650 \\ \hline
+Khung & Saolatek S650 nguyên bộ & Mua trọn bộ; tải công bố không nhất quán & Tarot Iron Man 650 \\ \hline
+Pin & LiPo 6S 10 Ah & Nặng hơn khoảng 0,45 kg; bài bay nghiệm thu chỉ cần 3--5 phút & Gens Ace 6S 6000 mAh \\ \hline
+Pin & LiPo 6S 12 Ah & MTOW lên 4,78 kg, TWR còn 2,22 & Gens Ace 6S 6000 mAh \\ \hline
+Pin & Tattu 6S 8000 mAh 25C & Thuộc phương án tải 2 kg & Gens Ace 6S 6000 mAh \\ \hline
+Pin & Li-ion 6S4P & Nặng hơn và xả dòng thấp hơn LiPo & Gens Ace 6S 6000 mAh \\ \hline
+Nguồn & PDB + module nguồn 160 A & PM02 V3 đi kèm Pixhawk đã đo áp, đo dòng và có tụ lọc & PM02 V3 + Matek PDB-HEX \\ \hline
+Nguồn & Dây chia 1$\rightarrow$4 tự hàn & Mối hàn chùm dây khó làm đều, khó kiểm tra, dễ tiếp xúc xấu; không có tụ lọc & PM02 V3 + Matek PDB-HEX \\ \hline
+Định vị & GPS và la bàn DroneCAN (M9N, RM3100), ESC DroneCAN & M10 Standard là loại rẻ nhất và phù hợp nhất với FC: cắm thẳng cổng GPS1 bằng cáp 10 chân đi kèm & Holybro M10 Standard \\ \hline
+Điều khiển & Tay Devo 7 cũ & Giao thức DEVO, rủi ro failsafe, không dùng lại được cho giai đoạn 2 & RadioMaster Pocket ELRS \\ \hline
+\end{longtable}
 
-Máy thu GNSS giải vị trí từ khoảng cách giả tới ít nhất bốn vệ tinh. Độ chính xác phụ thuộc số vệ tinh và hình học phân bố. Máy thu đơn tần thường có sai số vài mét nên giữ vị trí bằng GNSS đủ dùng cho bay trong tầm nhìn, nhưng không đủ cho hạ cánh chính xác.
+\subsection{Bộ điều khiển bay và firmware}
 
-\subsection{Ước lượng trạng thái}
+Yêu cầu là bay GPS ổn định và FC tự lập trình được, nên các FC cho FPV bị loại. Bộ GOKU F722 Pro V2 + G55M đã chọn trước đó bị loại vì thuộc hệ FPV bay nhanh, khó điều khiển.
 
-FC hợp nhất các cảm biến trên bằng bộ lọc Kalman mở rộng (EKF) để ước lượng tư thế, vận tốc, vị trí và độ lệch cảm biến \cite{beard2012small}. EKF dùng IMU làm mô hình dự đoán tốc độ cao, rồi hiệu chỉnh bằng GNSS, khí áp kế và la bàn ở tốc độ thấp hơn.
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án bộ điều khiển bay.}
+\label{tab:S3_fc}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.9cm}|p{3.2cm}|p{5cm}|p{2cm}|}
+\hline
+\textbf{Phương án} & \textbf{Firmware} & \textbf{Nhận xét} & \textbf{Kết luận} \\ \hline
+Pixhawk 6C Mini Model B & ArduPilot, PX4 & Hai IMU, mã nguồn mở, hỗ trợ GPS, failsafe, hàng rào địa lý và log & \textbf{Chọn} \\ \hline
+Flywoo GOKU F722 Pro V2 & Betaflight, INAV & Hướng FPV, không đúng mục tiêu bay chậm & Loại \\ \hline
+SpeedyBee F7 V3 & Betaflight, INAV & Hướng FPV, phương án ban đầu cho tải 2 kg & Loại \\ \hline
+DJI Naza-M V2, Tarot ZYX-M & Đóng & Không chỉnh sửa được mã nguồn & Loại \\ \hline
+ESP32 + MPU6050 & Tự viết & Tốt cho học thuật toán, chưa đủ tin cậy ở 3,9 kg & Loại \\ \hline
+\end{tabular}
+\end{table}
 
-\section{Điều khiển PID}
+\begin{table}[H]
+\centering
+\caption{Thông số Pixhawk 6C Mini Model B và liên hệ với đồ án \cite{holybro_6cmini}.}
+\label{tab:S3_fc_spec}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.4cm}|p{5cm}|p{6.2cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Liên hệ với đồ án} \\ \hline
+Vi xử lý chính / phụ & STM32H743 (Cortex-M7, 480 MHz) / STM32F103 & Chạy ArduPilot mã nguồn mở, tự nạp firmware \\ \hline
+IMU & ICM-42688-P và BMI088, có sấy nhiệt và giảm rung bên trong & Dự phòng IMU; chỉ cần băng xốp khi gắn \\ \hline
+La bàn / khí áp kế & IST8310 / MS5611 & La bàn chính dùng bản trên cột GPS, xa dây nguồn \\ \hline
+Nguồn vào & Tối đa 6 V, lấy 5,2 V từ PM02 V3 & Không cấp thẳng điện áp pin vào FC \\ \hline
+Giới hạn dòng cổng ra & 1,5 A mỗi nhóm cổng & GPS và RX dùng dưới 0,5 A \\ \hline
+Kích thước / khối lượng & 58,3 $\times$ 39 $\times$ 18,15 mm / 46,8 g & Vừa tấm giữa khung Tarot 650 \\ \hline
+\end{tabular}
+\end{table}
 
-\subsection{Luật điều khiển}
+Nhóm chọn ArduPilot Copter làm firmware chính vì tài liệu đầy đủ và có sẵn các chức năng cần cho bài toán: giữ vị trí bằng GPS, RTL, hàng rào địa lý, failsafe theo áp và theo dung lượng, giới hạn dòng và tự học ga treo. PX4 được giữ để so sánh.
 
-Bộ điều khiển PID tính tín hiệu điều khiển từ sai số $e(t)$ \cite{astrom2006advanced}:
-\begin{equation}
-    u(t) = K_p e(t) + K_i\int_0^t e(\tau)\,d\tau + K_d\frac{de(t)}{dt}
-    \label{eq:S3_pid}
-\end{equation}
-Thành phần P phản ứng theo sai số hiện tại, I loại bỏ sai số xác lập do tải lệch hoặc gió, D tạo tắt dần nhưng khuếch đại nhiễu. Dạng rời rạc với chu kỳ $T_s$:
-\begin{equation}
-    u_k = K_p e_k + K_i T_s\sum_{j=0}^{k} e_j + K_d\frac{e_k-e_{k-1}}{T_s}
-\end{equation}
-Khi triển khai thực tế, thành phần I cần giới hạn để chống bão hòa và thành phần D cần bộ lọc thông thấp.
+\subsection{Khung}
 
-\subsection{Cấu trúc điều khiển phân tầng}
+Tarot Iron Man 650 TL65B01 là khung carbon 3K, tay gập, càng đáp gập, có ray gimbal để bắt khay tải, đường chéo 650 mm, nặng 476 g. Lựa chọn được xác định chủ yếu bởi cánh 15 inch: theo Bảng \ref{tab:S3_canh}, cánh 15 inch tốn ít hơn cánh 13 inch 15\% và cánh 10 inch 50\% công suất treo, nhưng muốn dùng cánh 15 inch thì khung phải đủ lớn để hai cánh kề nhau không chồng lấn.
 
-Multirotor thường được điều khiển phân tầng: vòng ngoài (vị trí, vận tốc) chậm tạo lệnh cho vòng trong (góc, vận tốc góc) nhanh. Vì quadcopter thiếu dẫn động, muốn di chuyển ngang phải nghiêng thân. Vòng ngoài tính gia tốc mong muốn, rồi đổi thành góc nghiêng và tổng lực đẩy. Tải tăng làm giảm gia tốc góc trên cùng một lệnh, nên hệ số khuếch đại phù hợp với drone không tải có thể không phù hợp với drone đầy tải.
+\begin{table}[H]
+\centering
+\caption{So sánh các khung cùng phân khúc.}
+\label{tab:S3_khung}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4cm}|p{2cm}|p{8cm}|}
+\hline
+\textbf{Khung} & \textbf{Cánh max} & \textbf{Đánh giá} \\ \hline
+F450, S500 & 10--12 inch & Cánh nhỏ, tốn điện; tay F450 dẻo \\ \hline
+Holybro X500 V2 & 13 inch & Chở 1 kg phải chạy ga cao, kém hiệu suất \\ \hline
+\textbf{Tarot Iron Man 650} & 15--16 inch & Đúng cỡ cho cánh 15 inch và X4112S; ống carbon cứng; có ray gắn khay tải; tay gập; mua được ở Việt Nam \\ \hline
+Holybro X650 dev kit & 15 inch & Bộ trọn gói, trái yêu cầu mua đa nguồn \\ \hline
+Tarot 680 Pro (6 cánh) & 13--15 inch & Thêm 2 động cơ, 2 ESC, chưa cần cho tải 1 kg \\ \hline
+\end{tabular}
+\end{table}
 
-\section{Firmware và giao thức}
+\subsection{Động cơ và cánh}
 
-\subsection{ArduPilot Copter}
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án động cơ.}
+\label{tab:S3_motor}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4cm}|p{7cm}|p{2.9cm}|}
+\hline
+\textbf{Phương án} & \textbf{Nhận xét} & \textbf{Kết luận} \\ \hline
+SunnySky X4112S 400KV & Có bảng lực đẩy của hãng, phù hợp 6S và cánh 15 inch; Hobbywing đã thử tương thích với XRotor 40A & \textbf{Chọn} \\ \hline
+T-Motor MN4014 400KV & Khoảng 10,48 kgf cho bốn động cơ theo bảng thử & Loại, giá cao, dư lực so với tải 1 kg \\ \hline
+Tarot 4114 & Nhà bán trên AliExpress không vận chuyển về Việt Nam & Loại, nguồn hàng \\ \hline
+2212, 2216 & Thường dùng với cánh 8--10 inch; sát giới hạn khi mang 1 kg & Loại, thiếu dự trữ \\ \hline
+\end{tabular}
+\end{table}
 
-ArduPilot là bộ phần mềm tự lái mã nguồn mở hỗ trợ multirotor, cung cấp ước lượng trạng thái, các chế độ bay, failsafe, geofence và ghi log \cite{ardupilot_docs}. Các chế độ liên quan gồm \texttt{Stabilize} (tự cân bằng, người lái điều khiển ga), \texttt{AltHold} (giữ độ cao), \texttt{Loiter} (giữ vị trí bằng GPS), \texttt{RTL} (quay về điểm cất cánh) và \texttt{Land}. Người dùng cấu hình bằng tham số qua Mission Planner, và có thể mở rộng bằng script Lua hoặc sửa mã C++.
+Về KV, với cánh cố định, công suất trục tỉ lệ với lập phương vòng quay, mà vòng quay tỉ lệ với KV, nên dòng tối đa tăng rất nhanh theo KV. Bảng \ref{tab:S3_kv} đọc từ bảng thử bản XS ở 25 V, full ga, cánh 15$\times$5,5. Bản 340KV dư lực ít hơn, bản 450KV quá tải ESC 40 A, nên nhóm chọn 400KV. Kiểm chứng quy luật trên: $35{,}3\times(450/400)^3\approx 50$ A, khớp 51,7 A hãng đo với sai lệch khoảng 3\%.
 
-\subsection{Liên kết điều khiển và giao thức}
+\begin{table}[H]
+\centering
+\caption{So sánh ba phiên bản KV của X4112S.}
+\label{tab:S3_kv}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|p{4.4cm}|}
+\hline
+\textbf{KV} & \textbf{Lực đẩy tối đa} & \textbf{Dòng tối đa} & \textbf{ESC hãng khuyên} & \textbf{Đánh giá} \\ \hline
+340 & 3160 g & 23,1 A & 50 A & Dư lực ít hơn \\ \hline
+\textbf{400} & \textbf{4000 g} & \textbf{35,3 A} & 50 A & Cân bằng lực và dòng \\ \hline
+450 & 4950 g & 51,7 A & 80 A & Quá tải ESC 40 A \\ \hline
+\end{tabular}
+\end{table}
 
-ExpressLRS (ELRS) là hệ thống liên kết điều khiển mã nguồn mở \cite{expresslrs_docs}. Máy thu ELRS giao tiếp với FC qua UART bằng giao thức CRSF. MAVLink là giao thức để FC trao đổi với trạm mặt đất. Khi mất liên kết, FC cần được cấu hình để chuyển sang hành vi an toàn thay vì giữ lệnh cuối cùng.
+Theo \eqref{eq:S2_momentum}, công suất treo tỉ lệ nghịch với đường kính cánh (Bảng \ref{tab:S3_canh}). Cánh 16 inch chỉ lợi thêm 6\% nhưng khe hở chỉ còn 13\%, nên nhóm chọn 15 inch.
+
+\begin{table}[H]
+\centering
+\caption{Công suất treo lý tưởng và khe hở theo cỡ cánh, với $T$ = 9,57 N trên khung 650 mm.}
+\label{tab:S3_canh}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Đường kính} & \textbf{$P_{\text{lt}}$/động cơ (W)} & \textbf{So với 15 inch} & \textbf{Khe hở} \\ \hline
+10 inch & 84,0 & +50\% & -- \\ \hline
+12 inch & 70,0 & +25\% & -- \\ \hline
+13 inch & 64,6 & +15\% & 130 mm (39\%) \\ \hline
+\textbf{15 inch (chọn)} & \textbf{56,0} & -- & \textbf{79 mm (21\%)} \\ \hline
+16 inch & 52,5 & $-$6\% & 54 mm (13\%) \\ \hline
+\end{tabular}
+\end{table}
+
+Cánh được chọn là SunnySky EOLO CN 15$\times$5,5 inch, gồm 2 cặp bay và 1 cặp dự phòng, mỗi cặp một CW và một CCW. Cỡ 15$\times$5,5 được chọn thay cho T-Motor 15$\times$5 vì khớp đúng cánh trong bảng thử của hãng động cơ, nhờ đó dùng thẳng được Bảng \ref{tab:S3_diemlv}. Cánh Tarot 1555 gập là phương án thay thế. Cần kiểm tra kẹp cánh M6, tấm ép hai lỗ $\Phi$3,2 cách 12 mm và khe hở với khung.
+
+\subsection{ESC}
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án ESC.}
+\label{tab:S3_esc}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4cm}|p{7cm}|p{2.9cm}|}
+\hline
+\textbf{Phương án} & \textbf{Nhận xét} & \textbf{Kết luận} \\ \hline
+Hobbywing XRotor 40A OPTO & 40 A liên tục, đỉnh 60 A, 2--6S, không BEC, dễ mua trong nước \cite{hobbywing_xrotor40a} & \textbf{Chọn} \\ \hline
+AM32 60--65A & Firmware mở hơn, phải thử trên bàn lực trước & Dự phòng, nghiên cứu \\ \hline
+GOKU G55M 4-in-1 & Hệ FPV; một lỗi ESC ảnh hưởng cả bốn kênh & Loại \\ \hline
+ESC 30 A & Chỉ dư 1,19 lần so với dòng full ga 25,3 A & Loại \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Thông số Hobbywing XRotor 40A và liên hệ với tính toán.}
+\label{tab:S3_esc_spec}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.2cm}|p{3.8cm}|p{7.6cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Liên hệ với tính toán} \\ \hline
+Dòng liên tục / đỉnh & 40 A / 60 A & So với dòng full ga 20,2 / 25,3 / 35,3 A; dòng đỉnh phủ xung khi tăng ga đột ngột \\ \hline
+Số cell & 2--6S LiPo & Đủ cho 25,2 V của pin 6S đầy \\ \hline
+BEC & Không & FC lấy nguồn riêng, tránh 4 BEC chạy song song \\ \hline
+Tần số ga tối đa & 621 Hz & ArduPilot mặc định xuất PWM 490 Hz; không hỗ trợ OneShot, không nêu DShot \\ \hline
+Dây vào / ra & 16AWG 150 mm / 16AWG 75 mm, bullet cái 3,5 mm & Hàn thẳng vào pad của mạch chia nguồn; khớp bullet 3,5 mm của động cơ \\ \hline
+Khối lượng & 18,5 g & Bảng \ref{tab:S3_mass} \\ \hline
+Thử tương thích & X4112S KV400, cánh 1447/1550, 4--6S: Passed \cite{hobbywing_compat} & Bằng chứng trực tiếp ESC điều khiển được đúng động cơ này \\ \hline
+\end{tabular}
+\end{table}
+
+Do ESC chỉ nhận PWM chuẩn, thiết kế không có telemetry vòng quay từ ESC. Khi treo, ESC băm áp xuống khoảng 10 V để động cơ quay khoảng 4120 v/ph, nên dòng pha khoảng 9 A trong khi dòng lấy từ pin chỉ khoảng 5 A; MOSFET của ESC chịu dòng pha nhưng vẫn dưới 25\% định mức. Ở full ga, hai dòng bằng nhau, nên đây là điểm dùng để chọn ESC.
+
+\subsection{Pin}
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án pin.}
+\label{tab:S3_pin}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4.6cm}|p{6.4cm}|p{2.9cm}|}
+\hline
+\textbf{Phương án} & \textbf{Nhận xét} & \textbf{Kết luận} \\ \hline
+Gens Ace 6S 6000 mAh 75C XT90 & 133,2 Wh, 817 g, đặt từ Trung Quốc & \textbf{Chọn} \\ \hline
+6S 10 Ah & Nặng hơn khoảng 0,45 kg, đẩy MTOW vượt 4 kg & Loại \\ \hline
+6S 12 Ah & MTOW 4,78 kg, TWR còn 2,22 & Loại \\ \hline
+Tattu 6S 8000 mAh 25C & Phương án cho tải 2 kg trước đó & Loại \\ \hline
+Li-ion 6S4P & Bay lâu hơn nhưng nặng và xả dòng thấp & Loại \\ \hline
+\end{tabular}
+\end{table}
+
+Pin to hơn không đem lại lợi ích tương xứng vì công suất treo tăng theo khối lượng mũ 1,5 \eqref{eq:S2_scale}. Tăng gấp đôi lên 12 Ah chỉ thêm 47\% thời gian bay, trong khi MTOW lên 4,78 kg và TWR còn 2,22. Từ khoảng 6,7 Ah trở lên, MTOW đã vượt 4 kg mà hãng khuyên cho X4112S. Nhóm chọn 6S vì cùng công suất thì dòng thấp hơn, tổn hao $I^2R$ trên dây và jack thấp hơn, trùng hai mức điện áp 22,2 V và 25 V của bảng thử động cơ, và đây là mức tối đa động cơ cho phép.
+
+\subsection{Nguồn và phân phối điện}
+
+PM02 V3 (12S) đi kèm Pixhawk nằm giữa pin và mạch chia nguồn. Toàn bộ dòng của drone đi qua điện trở đo dòng của nó, và nó có ba vai trò: cấp 5,2 V cho FC, đo áp pin và đo dòng \cite{holybro_pm02v3}. FC dùng số đo áp cho failsafe pin yếu và để bù lực đẩy khi pin tụt áp; số mAh tích lũy dùng cho failsafe theo dung lượng.
+
+\begin{table}[H]
+\centering
+\caption{Thông số PM02 V3 và liên hệ với tính toán \cite{holybro_pm02v3}.}
+\label{tab:S3_pm02}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.4cm}|p{4.4cm}|p{6.8cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Liên hệ với tính toán} \\ \hline
+Điện áp vào & 2S--12S & Đủ cho 25,2 V của pin 6S đầy \\ \hline
+Dòng liên tục / xung & 60 A / 100 A dưới 60 s & Dòng treo 20 A (33\%); full ga 102 A nên phải giới hạn dòng \\ \hline
+Dải đo dòng & 120 A & Đo được cả dòng full ga \\ \hline
+Nguồn ra cho FC & 5,2 V, tối đa 3 A & Nuôi FC, GPS và RX (khoảng 0,5--1 A) \\ \hline
+Jack và dây có sẵn & XT60 + dây 12AWG, chịu 30 A liên tục, 60 A xung & Không đủ ở phía pin: thay đầu XT60 bằng XT90 \\ \hline
+Hệ số đo & Áp 18,182; dòng 36,364 A/V & \texttt{BATT\_MONITOR} = 4, \texttt{BATT\_VOLT\_MULT}, \texttt{BATT\_AMP\_PERVLT} \\ \hline
+Khối lượng & 20 g & Bảng \ref{tab:S3_mass} \\ \hline
+\end{tabular}
+\end{table}
+
+Để chia nguồn từ PM02 V3 ra bốn ESC, nhóm đã xem xét ba phương án (Bảng \ref{tab:S3_chia_nguon}).
+
+\begin{table}[H]
+\centering
+\caption{So sánh các phương án chia nguồn tới bốn ESC.}
+\label{tab:S3_chia_nguon}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{3.6cm}|p{8cm}|p{2.8cm}|}
+\hline
+\textbf{Phương án} & \textbf{Nhận xét} & \textbf{Kết luận} \\ \hline
+Dây chia 1$\rightarrow$4 tự hàn (10/14AWG) & Nhẹ; nhưng mối hàn chùm dây khó làm đều, khó kiểm tra, dễ có điểm tiếp xúc xấu và không có tụ lọc & Loại \\ \hline
+PDB + module nguồn 160 A & Dư dòng nhưng trùng chức năng đo áp, đo dòng với PM02 V3 đi kèm Pixhawk & Loại \\ \hline
+\textbf{Matek PDB-HEX 12S} & 6--60 V, 140 A liên tục toàn mạch, mỗi cặp pad ESC 60 A liên tục và 100 A đỉnh, 12 g; có tụ 63 V 390 $\mu$F lọc gai áp; chỉ dùng chức năng chia nguồn & \textbf{Chọn} \\ \hline
+\end{tabular}
+\end{table}
+
+Matek PDB-HEX có sẵn BEC 5 V, cảm biến dòng 264 A và bộ chia áp 1/21, nên về lý thuyết có thể thay cả PM02 V3. Nhóm vẫn giữ PM02 V3 cho các chức năng này vì nó được Holybro hỗ trợ sẵn cho Pixhawk; các chức năng của PDB chỉ dùng khi giới hạn 60 A của PM02 không đủ khi chở tải. Khi đó phải tự làm cáp nối PDB vào cổng POWER1 của FC và lấy tín hiệu áp từ pad chia 1/21, vì chân đo áp của FC chỉ chịu khoảng 3,3 V.
+
+Dây và jack được chọn theo dòng của từng đoạn (Bảng \ref{tab:S3_day}), đối chiếu với bảng cỡ dây ở Bảng \ref{tab:S2_awg}. Đoạn từ pin đến mạch chia mang tổng dòng nên cần dây và jack lớn nhất; sau mạch chia, mỗi nhánh chỉ mang khoảng một phần tư.
+
+\begin{table}[H]
+\centering
+\caption{Chọn dây và jack theo dòng.}
+\label{tab:S3_day}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4.2cm}|p{4.2cm}|p{6.2cm}|}
+\hline
+\textbf{Đoạn} & \textbf{Dòng} & \textbf{Chọn} \\ \hline
+Pin $\rightarrow$ PM02 V3 & 20 A treo, $\le$ 60 A giới hạn & Jack XT90 thay XT60; dây PM02 có sẵn \\ \hline
+PM02 V3 $\rightarrow$ PDB-HEX & Như trên & Hàn thẳng dây vào pad, không dùng đầu nối \\ \hline
+PDB-HEX $\rightarrow$ mỗi ESC & $\le$ 15 A trung bình, $\le$ 25 A tức thời & Dây 16AWG của ESC, nối dài bằng 14AWG nếu thiếu \\ \hline
+ESC $\rightarrow$ động cơ & $\le$ 25 A & Bullet 3,5 mm \\ \hline
+PM02 V3 $\rightarrow$ Pixhawk & $<$ 1 A & Cáp JST-GH 6 chân có sẵn \\ \hline
+\end{tabular}
+\end{table}
+
+Thiết kế ban đầu thay toàn bộ dây 12AWG trên PM02 V3 bằng 10AWG; với 0,3 m dây 10AWG (khoảng 3,3 m$\Omega$/m) ở 60 A, sụt áp chỉ khoảng 0,06 V. Khi lắp ráp, nhóm giữ đoạn dây 12AWG ngắn có sẵn vì FC đã giới hạn dòng 60 A, nhưng bắt buộc thay đầu XT60 phía pin bằng XT90, vì nhiệt ở đầu nối dồn vào một chân nhỏ, có thể làm lỏng chân và mất nguồn giữa không trung. Trong lúc còn dùng đầu XT60, chỉ thử trên bàn, không lắp cánh và đặt tạm \texttt{MOT\_BAT\_CURR\_MAX} = 30.
+
+\subsection{Định vị, liên kết điều khiển và giám sát}
+
+\textbf{GPS:} Holybro M10 Standard 10 chân với u-blox M10 và la bàn IST8310, cắm cổng GPS1 \cite{holybro_m10}. Nhóm có xem xét phương án GPS và la bàn DroneCAN (M9N, RM3100), nhưng M10 Standard là loại rẻ nhất trong các phương án và phù hợp nhất với FC: cắm thẳng vào cổng GPS1 bằng cáp 10 chân đi kèm, không cần cấu hình bus CAN. Module có còi nhưng không có nút an toàn, nên an toàn phần cứng được tắt bằng \texttt{BRD\_SAFETY\_DEFLT} = 0; lớp bảo vệ chính là công tắc arm trên tay điều khiển và các kiểm tra PreArm (Mục \ref{sec:S3_tuongthich}).
+
+\textbf{Liên kết điều khiển:} RadioMaster Pocket ELRS và RX BetaFPV SuperD ELRS 2,4 GHz true-diversity, nối FC qua CRSF \cite{ardupilot_crsf,expresslrs_docs}. Nhóm không dùng tay Devo 7 cũ vì giao thức DEVO có rủi ro failsafe và không dùng lại được cho giai đoạn 2. RX được để ở chế độ failsafe \textit{No Pulses}, tức ngừng xuất tín hiệu khi mất sóng, để FC nhận biết và kích hoạt failsafe.
+
+\textbf{Giám sát và telemetry:} cấu hình giai đoạn 1 không dùng telemetry mặt đất. Các bài bay đều trong tầm nhìn và trong bán kính nhỏ, nên người lái theo dõi drone bằng mắt; liên kết ELRS là kênh duy nhất để giành lại quyền điều khiển, và failsafe mất sóng ELRS kích hoạt RTL. Dữ liệu bay (áp, dòng, rung, tư thế, GPS) được FC ghi vào thẻ nhớ, sau mỗi chuyến đọc lại bằng Mission Planner qua USB \cite{mavlink_docs}. Vì không có trạm mặt đất kết nối trong lúc bay, failsafe mất kết nối trạm mặt đất được tắt (\texttt{FS\_GCS\_ENABLE} = 0). Telemetry vô tuyến là hướng bổ sung khi bay xa hơn ở giai đoạn sau.
+
+\section{Kiểm tra tương thích}
+\label{sec:S3_tuongthich}
+
+Bảng \ref{tab:S3_compat} là kết quả kiểm tra chéo theo ba trạng thái PASS, UNKNOWN và FAIL. Một linh kiện chỉ được xem là chốt khi không còn mục FAIL; các mục UNKNOWN có bài kiểm tra tương ứng ở Chương~\ref{chap:thuc_nghiem}.
+
+\begin{longtable}{|p{4.1cm}|p{7.4cm}|p{2.6cm}|}
+\caption{Ma trận tương thích.}
+\label{tab:S3_compat} \\
+\hline
+\textbf{Ghép nối} & \textbf{Căn cứ} & \textbf{Trạng thái} \\ \hline
+\endfirsthead
+\hline
+\textbf{Ghép nối} & \textbf{Căn cứ} & \textbf{Trạng thái} \\ \hline
+\endhead
+Pin 6S -- ESC & ESC hỗ trợ 2--6S & PASS \\ \hline
+Pin 6S -- Động cơ & Động cơ định mức tối đa 6S & PASS \\ \hline
+Động cơ -- ESC & Hobbywing thử tương thích X4112S KV400: Passed; dòng 25,3--35,3 A so với 40 A & PASS, đo ở T0 \\ \hline
+Động cơ -- Cánh & Hãng khuyên DJI 1555, cùng cỡ; cần xác nhận kẹp cánh EOLO & UNKNOWN \\ \hline
+Cánh -- Khung & Khe hở 79 mm, bằng 21\% đường kính & PASS \\ \hline
+Động cơ -- Khung & Gá 4 ốc M3 trên vòng $\Phi$25 mm; dùng keo khóa ren & PASS, kiểm tra khi lắp \\ \hline
+Pin -- PM02 V3 & 2--12S; thay XT60 bằng XT90 phía pin & PASS \\ \hline
+Tổng dòng -- PM02 V3 & Full ga khoảng 102 A vượt 60 A; giới hạn bằng phần mềm & PASS có điều kiện \\ \hline
+PM02 V3 -- PDB-HEX & PDB nhận 6--60 V, 140 A; hàn thẳng vào pad nguồn & PASS \\ \hline
+PDB-HEX -- Khung & Tấm carbon dẫn điện; phải có đệm cách điện hoặc ốc nylon & PASS, kiểm tra khi lắp \\ \hline
+PDB-HEX -- ESC & Mỗi cặp pad 60 A liên tục so với dòng ESC $\le$ 25 A & PASS \\ \hline
+PM02 V3 -- FC & FC có một cổng nguồn analog, đầu vào tối đa 6 V, PM cấp 5,2 V & PASS \\ \hline
+FC -- ESC & ESC dùng PWM, không BEC; chỉ nối tín hiệu và GND; không có RPM telemetry & PASS \\ \hline
+FC -- RX ELRS & TELEM2 với \texttt{SERIAL2\_PROTOCOL} = 23, nối full-duplex; ELRS cần bit 13 của \texttt{RC\_OPTIONS} \cite{ardupilot_crsf} & PASS, thử ở T1 \\ \hline
+FC -- GPS M10 & Đầu JST-GH 10 chân cắm GPS1; cần ArduPilot từ 4.3 & PASS \\ \hline
+GPS -- nút an toàn & Module thực tế có còi nhưng không có nút an toàn; đặt \texttt{BRD\_SAFETY\_DEFLT} = 0, bảo vệ bằng công tắc arm và PreArm & PASS có điều kiện \\ \hline
+Khối lượng -- Động cơ & Ước tính 3,75 kg, giới hạn khuyến nghị 4,0 kg & PASS, cân lại \\ \hline
+Sạc -- Pin & 100 W, 2--6S, ra XT60, cần adapter sang XT90; dòng sạc thực tế khoảng 3,9 A & PASS \\ \hline
+\end{longtable}
+
+\textbf{Lưu ý về GPS.} BOM và trang nhà bán ghi GPS M10 có còi và nút an toàn, nhưng kiểm tra khi lắp ráp cho thấy module nhận về không có nút an toàn. Vì vậy an toàn phần cứng của FC được tắt bằng \texttt{BRD\_SAFETY\_DEFLT} = 0; khi đó FC xuất tín hiệu ra ESC ngay khi cắm pin. Lớp bảo vệ thay thế là công tắc arm trên tay điều khiển cùng các kiểm tra PreArm, và quy trình bắt buộc để công tắc arm ở vị trí disarm trước khi cắm pin.
+
+\section{Thiết kế điện}
+\label{sec:S3_dien}
+
+Sơ đồ đấu dây ở Hình \ref{fig:S3_wiring} và bảng kết nối ở Bảng \ref{tab:S3_ketnoi}. Chuỗi nguồn là: pin XT90, PM02 V3, Matek PDB-HEX, bốn ESC và bốn động cơ. Dây tín hiệu ESC chỉ nối PWM và GND; dây đỏ +5 V trên jack tín hiệu để trống vì ESC không có BEC. GPS đặt trên cột và cách dây nguồn tối thiểu 15 cm. Cơ cấu thả tải, nếu có, lấy nguồn từ UBEC 5 V riêng để không tải lên đường 5 V của FC. Trước lần cấp nguồn đầu tiên, dùng đồng hồ vạn năng kiểm tra cực dương và cực âm không chập.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/tikz_sodo_dauday}}
+\caption{Sơ đồ đấu dây nguồn và tín hiệu.}
+\label{fig:S3_wiring}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Bảng kết nối.}
+\label{tab:S3_ketnoi}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{2.6cm}|p{3cm}|p{3.4cm}|p{5.2cm}|}
+\hline
+\textbf{Từ} & \textbf{Tới} & \textbf{Dây / jack} & \textbf{Ghi chú} \\ \hline
+Pin 6S & PM02 V3 (IN) & XT90 & Thay đầu XT60 có sẵn trên PM02 \\ \hline
+PM02 V3 (OUT) & PDB-HEX & Dây 12AWG hàn pad & Đúng chiều IN/OUT in trên mạch, nếu ngược thì đo dòng sai \\ \hline
+PDB-HEX & ESC 1--4 (nguồn) & Dây 16AWG của ESC & Đỏ vào +, đen vào $-$; kiểm tra cực trước khi hàn \\ \hline
+ESC 1--4 (3 pha) & Động cơ M1--M4 & Bullet 3,5 mm & Đổi 2 trong 3 dây nếu động cơ quay sai chiều \\ \hline
+ESC 1--4 (tín hiệu) & Pixhawk I/O PWM OUT (MAIN) 1--4 & Jack servo 3 chân & ESC1 vào 1, ESC2 vào 2...; chỉ tín hiệu và GND \\ \hline
+PM02 V3 & Pixhawk POWER1 & JST-GH 6 chân & 5,2 V cho FC, tín hiệu đo áp và dòng \\ \hline
+GPS M10 & Pixhawk GPS1 & JST-GH 10 chân & GPS, la bàn; mũi tên GPS hướng về mũi drone \\ \hline
+RX SuperD & Pixhawk TELEM2 & JST-GH 6 chân & TX của RX vào RX của FC và ngược lại; 5 V, GND \\ \hline
+Pixhawk USB-C & Máy tính & Cáp USB-C & Nạp firmware, hiệu chuẩn; không cấp nguồn cho ESC \\ \hline
+\end{tabular}
+\end{table}
+
+Điện áp đi theo hai nhánh (Bảng \ref{tab:S3_nhanh}). Nhánh công suất giữ gần như nguyên áp pin đến tận ESC, còn dòng gộp chung ở đoạn trước PDB rồi chia ra bốn nhánh. Nhánh điều khiển được hạ xuống 5,2 V rồi 3,3 V. Vì BEC của PM02 luôn hạ về 5,2 V, nhánh điều khiển vẫn ổn định khi pin xả từ 25 V xuống 20 V; còn ở nhánh công suất, FC tự tăng ga để bù sụt áp nhờ \texttt{MOT\_BAT\_VOLT\_MAX} = 25,2 V và \texttt{MOT\_BAT\_VOLT\_MIN} = 19,8 V.
+
+\begin{table}[H]
+\centering
+\caption{Điện áp và dòng điện trên hai nhánh nguồn (ước lượng).}
+\label{tab:S3_nhanh}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4cm}|p{4.6cm}|p{6cm}|}
+\hline
+\textbf{Đoạn} & \textbf{Điện áp} & \textbf{Dòng} \\ \hline
+\multicolumn{3}{|l|}{\textit{Nhánh công suất}} \\ \hline
+Pin $\rightarrow$ PM02 V3 $\rightarrow$ PDB & Gần bằng áp pin, 19,8--25,2 V; sụt thêm 0,5--1,5 V khi dòng lớn & Tổng dòng của drone: chờ 0,3--0,5 A, treo không tải 12--18 A, treo có tải 20--28 A, full ga có thể vượt 60 A \\ \hline
+PDB $\rightarrow$ mỗi ESC & Bằng áp pin & Khoảng một phần tư tổng dòng \\ \hline
+ESC $\rightarrow$ động cơ & Áp pin được băm thành 3 pha, trung bình tỉ lệ với mức ga & Dòng pha có thể lớn hơn dòng vào ESC ở ga thấp \\ \hline
+\multicolumn{3}{|l|}{\textit{Nhánh điều khiển}} \\ \hline
+PM02 V3 $\rightarrow$ FC & 5,2 V & FC, GPS, RX khoảng 0,5--1 A \\ \hline
+FC $\rightarrow$ GPS, RX & 5 V & Nhỏ \\ \hline
+Bên trong FC & 3,3 V & Nhỏ \\ \hline
+FC $\rightarrow$ ESC & Xung 3,3 V, rộng 1000--2000 $\mu$s & Vài mA, chỉ là tín hiệu ga \\ \hline
+\end{tabular}
+\end{table}
+
+Điện trở đo dòng của PM02 V3 nằm trên đoạn nối tiếp trước PDB, nên đo được tổng dòng của drone. Áp pin được chia khoảng 18 lần trước khi đưa về FC, còn dòng được gửi dưới dạng mức áp 0--3,3 V tỉ lệ với dòng. FC nhân ngược lại bằng các hệ số ở Bảng \ref{tab:S3_pm02} và cộng dồn dòng theo thời gian thành số mAh đã dùng. Các số ước lượng ở Bảng \ref{tab:S3_nhanh} sẽ được thay bằng số đo trong log BAT sau lần bay đầu.
+
+\section{Thiết kế cơ khí và bố trí tải}
+\label{sec:S3_co_khi}
+
+Nguyên tắc bố trí là đặt các khối nặng lên trục thẳng đứng đi qua tâm khung, để trọng tâm (CG -- \textit{Center of Gravity}) nằm sẵn ở tâm nhờ kết cấu chứ không phải nhờ căn chỉnh sau khi lắp.
+
+\begin{itemize}
+    \item \textbf{Pin:} pin 6S 817 g là khối nặng nhất trên drone (khoảng 21\% MTOW), nên quyết định vị trí trọng tâm. Pin được đặt trên gá treo pin có sẵn của khung Tarot 650, gồm hai thanh ngang đối xứng qua tâm, và được siết bằng hai dây buộc pin chống trượt. Khi gá đã cố định đúng tâm, pin chỉ lắp được ở một vị trí nên không bị lệch giữa các lần thay pin.
+    \item \textbf{Tải:} khay tải bắt vào ray gimbal dưới tấm đáy, cũng nằm trên trục tâm khung. Như vậy pin và tải nằm cùng một trục thẳng đứng, khi có tải hay đã dỡ tải thì trọng tâm chỉ dịch theo phương thẳng đứng.
+    \item \textbf{FC:} đặt ở tâm tấm trên, mũi tên hướng về phía trước, gắn bằng băng xốp \cite{ardupilot_mounting} để giảm rung.
+    \item \textbf{Mạch chia nguồn:} đặt giữa tấm trên và tấm dưới, bắt bằng ốc nylon hoặc đệm cách điện vì tấm carbon dẫn điện có thể chập pad.
+    \item \textbf{GPS:} đặt trên cột GPS ở tâm khung, xa dây nguồn để giảm nhiễu la bàn.
+    \item \textbf{Đi dây:} bó dây dọc tay hoặc luồn trong ống tay, không đi qua vùng cánh quay hoặc cạnh carbon sắc; ở khớp gập chừa dây chùng 1--2 cm.
+\end{itemize}
+
+Vì các khối nặng đều được định vị bằng kết cấu, nhóm không thực hiện bước đo trọng tâm riêng. Hai bằng chứng cho thấy cách làm này đủ:
+\begin{itemize}
+    \item \textbf{Từ bay thử:} ở lần bay đầu ngày 27/11/2026, gá pin bị lắp lệch làm drone chồm lên rồi rơi. Sau khi lắp lại gá pin đúng tâm, log bay ngày 2--3/12/2026 cho thấy lệnh roll gửi ra động cơ gần bằng 0 và thân giữ thăng bằng trong khoảng $\pm$1--2$^\circ$ khi thả cần, tức trọng tâm theo phương trái -- phải không còn lệch đáng kể (Mục~\ref{sec:S6_bay_thu}).
+    \item \textbf{Từ mô phỏng:} bài MP2.2 ở Chương~\ref{chap:mo_phong} cho thấy tải 1 kg lệch chéo 2 cm chỉ làm hai động cơ chênh khoảng $\pm$12 $\mu$s, thân vẫn nằm ngang. Sai lệch lắp ráp cỡ vài milimét của gá pin và khay tải vì vậy không ảnh hưởng tới dự trữ điều khiển.
+\end{itemize}
+
+\section{Thiết kế điều khiển và luồng xử lý}
+
+\subsection{Kiến trúc điều khiển}
+
+ArduPilot được dùng làm nền tảng, trong đó EKF3 cung cấp trạng thái, các vòng điều khiển phân tầng xuất lệnh qua mixer đến động cơ (Hình \ref{fig:S3_control}). Thiết kế của nhóm tập trung vào lựa chọn chế độ bay, tham số và kiểm thử.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,node distance=6mm and 6mm,
+    b/.style={draw,thick,rounded corners=2pt,align=center,minimum height=10mm,minimum width=18mm,fill=white},
+    a/.style={-{Latex[length=2.2mm]},thick}]
+  \node[b] (pos) {Vị trí\\(P)};
+  \node[b,right=of pos] (vel) {Vận tốc\\(PID)};
+  \node[b,right=of vel] (att) {Góc\\(P)};
+  \node[b,right=of att] (rate) {Vận tốc góc\\(PID)};
+  \node[b,right=of rate] (mix) {Mixer};
+  \node[b,right=of mix] (esc) {ESC\\+ động cơ};
+  \node[b,below=12mm of att,fill=orange!15,minimum width=50mm] (ekf) {EKF3: tư thế, vận tốc, vị trí};
+  \node[b,right=12mm of ekf,fill=gray!15,minimum width=42mm] (s) {IMU, GPS, khí áp, la bàn};
+  \draw[a] (pos)--(vel); \draw[a] (vel)--(att); \draw[a] (att)--(rate); \draw[a] (rate)--(mix); \draw[a] (mix)--(esc);
+  \draw[a] (s)--(ekf);
+  \draw[a] (ekf.west)-|(pos.south);
+  \draw[a] (ekf.north)--(att.south);
+  \draw[a] (ekf.north west)++(8mm,0)--++(0,6mm)-|(vel.south);
+  \draw[a] (ekf.north east)++(-8mm,0)--++(0,6mm)-|(rate.south);
+\end{tikzpicture}
+\caption{Cấu trúc điều khiển phân tầng trên FC.}
+\label{fig:S3_control}
+\end{figure}
+
+\subsection{Giới hạn bay}
+
+Các giới hạn dưới đây được chọn để giữ dự trữ lực đẩy khi chở tải (Bảng \ref{tab:S3_gioihan}).
+
+\begin{table}[H]
+\centering
+\caption{Tham số giới hạn bay và động lực.}
+\label{tab:S3_gioihan}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{5.2cm}|p{2.4cm}|p{7cm}|}
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Căn cứ} \\ \hline
+\texttt{MOT\_BAT\_VOLT\_MAX} / \texttt{MIN} & 25,2 / 19,8 V & 6 $\times$ 4,2 V và 6 $\times$ 3,3 V; bù lực đẩy khi pin tụt áp \\ \hline
+\texttt{MOT\_BAT\_CURR\_MAX} & 60 A & Định mức liên tục của PM02 V3 (Mục \ref{sec:S3_gioihan_dong}) \\ \hline
+\texttt{MOT\_HOVER\_LEARN} & 2 & Tự học ga treo khi bay và lưu lại \\ \hline
+\texttt{ATC\_ANGLE\_MAX} & 30$^\circ$ & Ở 30$^\circ$ cần $1/\cos 30^\circ\approx 1{,}15$ lần lực treo, còn xa TWR 2,2 \\ \hline
+\texttt{PILOT\_SPEED\_UP} / \texttt{DN} & 250 / 150 cm/s & Leo và hạ vừa phải khi chở tải \\ \hline
+\texttt{PILOT\_Y\_RATE} & 90$^\circ$/s & Yaw yếu hơn roll và pitch nhiều \\ \hline
+\texttt{LOIT\_SPEED} & 500 cm/s & Khớp tốc độ hành trình 3--5 m/s \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Luồng failsafe}
+
+Bảng \ref{tab:S3_failsafe} là thiết kế hành vi an toàn. Ngưỡng pin yếu đặt theo áp có tải khoảng 3,5 V/cell, tức 21 V, đồng thời theo dung lượng đã dùng để không phụ thuộc hoàn toàn vào phép đo áp.
+
+\begin{table}[H]
+\centering
+\caption{Thiết kế hành vi failsafe.}
+\label{tab:S3_failsafe}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{4.4cm}|p{5.6cm}|p{4.6cm}|}
+\hline
+\textbf{Sự kiện} & \textbf{Hành vi và tham số} & \textbf{Kiểm chứng} \\ \hline
+Mất sóng điều khiển & RTL, không có GPS thì hạ cánh (\texttt{FS\_THR\_ENABLE} = 1); RX ở chế độ No Pulses & T1 (tháo cánh), T6 \\ \hline
+Pin yếu & RTL khi dưới 21,0 V hoặc còn 1500 mAh (25\%) (\texttt{BATT\_FS\_LOW\_ACT} = 2) & T6 \\ \hline
+Pin rất yếu & Hạ cánh tại chỗ khi dưới 20,4 V hoặc còn 900 mAh (15\%) (\texttt{BATT\_FS\_CRT\_ACT} = 1) & T1 (mô phỏng ngưỡng) \\ \hline
+Chạm giới hạn vùng bay & RTL; hàng rào độ cao 30 m và bán kính 100 m cho giai đoạn bay thử (\texttt{FENCE\_TYPE} = 3) & T6 \\ \hline
+Quay về điểm cất cánh & Bay lên 25 m (\texttt{RTL\_ALT} = 2500 cm) trước khi quay về, cao hơn cây và vật cản, thấp hơn trần 30 m & T6 \\ \hline
+Mất kết nối trạm mặt đất & Không áp dụng, vì không dùng telemetry (\texttt{FS\_GCS\_ENABLE} = 0) & T1 \\ \hline
+Mất GPS & Không vào chế độ phụ thuộc GPS; người lái chuyển AltHold & T6 \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Kế hoạch kiểm thử}
+
+Thiết kế được kiểm chứng theo thứ tự rủi ro tăng dần: đo trên bàn, kiểm tra tháo cánh, đo chập rồi cấp nguồn lần đầu, treo có dây giữ, bay không tải, tăng tải theo các bậc 0,25 kg, thử failsafe rồi mới bay nhiệm vụ. Nhóm dừng tăng tải nếu \texttt{MOT\_THST\_HOVER} vượt 0,50, hạ cánh nếu vượt 0,60, và dừng ngay nếu sụt áp mạnh, động cơ nóng hoặc rung cao. Trước khi thử thật, cấu hình được kiểm tra trong môi trường mô phỏng ở Chương~\ref{chap:mo_phong}. Chi tiết các bài thử ở Chương~\ref{chap:thuc_nghiem}.
+
+\section{Tiểu kết}
+
+Chương này đã đi từ yêu cầu tới một cấu hình cụ thể. Ở mức hệ thống, nhóm chọn drone tải 1 kg trên khung Tarot 650 thay vì drone 2 kg hay drone nhỏ ESP32, vì cân bằng được dự trữ lực, rủi ro và khả năng lập trình. Ở mức linh kiện, mỗi lựa chọn đều có phương án so sánh và lý do loại. Theo tính toán, cấu hình đạt cả 15 tiêu chí khả thi: TWR khoảng 2,2--2,7, dòng treo khoảng 20 A, thời gian bay lý thuyết 14,4 phút khi đầy tải. Các vấn đề còn mở gồm xác nhận lực đẩy của đúng bản động cơ đã mua, kẹp cánh và khối lượng thực tế. Chương~\ref{chap:mo_phong} kiểm tra cấu hình này trong mô phỏng, còn Chương~\ref{chap:hien_thuc} trình bày cách hiện thực.

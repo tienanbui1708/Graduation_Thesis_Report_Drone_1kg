@@ -1,0 +1,78 @@
+\section{An toàn bay}
+\label{sec:S6_an_toan}
+
+Drone gần 4 kg với cánh 15 inch và pin LiPo 6S có thể gây thương tích nghiêm trọng. An toàn là điều kiện bắt buộc cho mọi bài thử, không phải phần bổ sung sau cùng.
+
+\subsection{Quy định pháp luật}
+\label{sec:phaply}
+
+Hoạt động của tàu bay không người lái tại Việt Nam chịu sự điều chỉnh của Luật Phòng không nhân dân 2024 \cite{luat_pknd2024}, Nghị định 288/2025/NĐ-CP \cite{nd288_2025} và Thông tư 78/2026/TT-BCA về đăng ký, quản lý \cite{tt78_2026}. Drone của đề tài nặng khoảng 2,9 kg khi không tải và khoảng 3,9 kg khi chở đủ 1 kg, vượt xa mức 250 g được miễn phép, nên phải xin phép bay kể cả khi điểm bay nằm ngoài vùng cấm. Theo tìm hiểu của nhóm, thủ tục gồm các bước sau, thực hiện theo thứ tự:
+
+\begin{enumerate}
+    \item \textbf{Đăng ký drone} để được cấp giấy chứng nhận đăng ký.
+    \item \textbf{Lấy giấy phép điều khiển.} Drone từ 2 kg trở lên thường thuộc giấy phép điều khiển bay bằng thiết bị hạng B, không phải hạng dành cho drone nhỏ.
+    \item \textbf{Kiểm tra tọa độ bay} trên bản đồ vùng cấm bay, hạn chế bay của Bộ Quốc phòng (\url{https://cambay.mod.gov.vn}). Hóc Môn khá gần sân bay Tân Sơn Nhất, nên không chỉ dựa vào bản đồ trong ứng dụng của hãng drone.
+    \item \textbf{Nộp hồ sơ xin phép bay}, gồm: đơn theo Mẫu số 06 ban hành kèm Nghị định 288/2025/NĐ-CP \cite{nd288_2025}; tài liệu chứng minh tính hợp pháp của hoạt động bay; sơ đồ khu vực bay kèm tọa độ.
+\end{enumerate}
+
+\textbf{Thời hạn nộp:} tối thiểu 07 ngày trước ngày bay, hoặc 12 ngày nếu chuyến bay ảnh hưởng đến đường hàng không. Các nguồn hướng dẫn hiện ghi không thống nhất (có nơi ghi 10 hoặc 14 ngày làm việc), nên nhóm chủ trương nộp sớm, khoảng 3 tuần trước ngày bay.
+
+\textbf{Nơi nộp:} trực tiếp, qua bưu điện hoặc qua Cổng Dịch vụ công. Về cơ quan tiếp nhận cho khu vực Hóc Môn, nhóm sẽ hỏi Ban Chỉ huy Quân sự xã hoặc Bộ Tư lệnh Thành phố Hồ Chí Minh để được hướng dẫn đúng nơi nộp.
+
+Các bài thử không cần cất cánh (T0--T2) và các lần treo thấp trong khuôn viên được phép có thể thực hiện độc lập với thủ tục bay ngoài trời. Nhóm cũng tuân thủ việc mua linh kiện có chứng từ hợp lệ, vì không có chứng từ thì không đăng ký được drone.
+
+\subsection{Địa điểm bay thử}
+\label{sec:S6_dia_diem}
+
+Các cơ sở của trường (cơ sở 1 ở phường Diên Hồng, văn phòng nhóm ở phường Phú Thọ, cơ sở 2 ở làng đại học phường Đông Hòa) đều nằm trong vùng cấm bay, nên không dùng làm bãi bay ngoài trời. Nhóm đã tìm được \textbf{địa điểm bay phù hợp ở rìa Hóc Môn}: bãi trống, ít người qua lại, đủ rộng cho bán kính hàng rào 100 m ở giai đoạn bay thử. Trước mỗi buổi bay, nhóm kiểm tra lại tọa độ bãi bay trên bản đồ vùng cấm bay, hoàn tất thủ tục xin phép ở Mục~\ref{sec:phaply}, và ghi lại ngày, nhiệt độ, tốc độ gió cùng các chuyến bay trong nhật ký.
+
+\subsection{An toàn pin LiPo}
+
+\begin{itemize}
+    \item Sạc ở chế độ Balance trong túi chống cháy hoặc trên nền không cháy, có người giám sát. Không dùng pin phồng, móp.
+    \item Sạc S100 100 W chỉ cấp được khoảng 3,9 A ở 6S, nên mỗi lần sạc pin 6000 mAh mất khoảng 1,7--2 giờ. Một buổi thử với một pin có số chuyến rất hạn chế, cần lên kế hoạch trước.
+    \item Không xả dưới ngưỡng; sau bay đo áp từng cell. Lưu trữ ở khoảng 3,80--3,85 V/cell.
+    \item Rút pin trước khi tháo, lắp hoặc hàn bất cứ thứ gì. Vì GPS M10 không có nút an toàn, FC xuất tín hiệu ra ESC ngay khi cắm pin; luôn để công tắc arm ở vị trí disarm trước khi cắm pin.
+\end{itemize}
+
+\subsection{Kiểm tra trước chuyến bay}
+
+\begin{enumerate}
+    \item \textbf{Khung:} tay gập khóa chặt, ốc động cơ và bộ giữ trục đủ, càng đáp chắc, không có vết nứt.
+    \item \textbf{Cánh:} đúng loại CW và CCW theo vị trí động cơ, siết chặt, không sứt mẻ.
+    \item \textbf{Pin và tải:} áp từng cell, dây buộc pin chắc, pin nằm đúng gá, tải cố định trên khay.
+    \item \textbf{Liên kết:} bật tay điều khiển trước khi cấp nguồn drone; kiểm tra các kênh, công tắc chế độ bay và công tắc dừng khẩn cấp.
+    \item \textbf{GPS:} 3D Fix, từ 10 vệ tinh trở lên trước khi bay Loiter hoặc RTL, không có cảnh báo EKF, la bàn đúng hướng.
+    \item \textbf{Thủ tục:} khu vực trống, gió không quá 5 m/s, có ít nhất 2 người, đứng cách drone từ 10 m, thông báo trước khi arm.
+    \item \textbf{Sau bay:} tháo pin, đo nhiệt, kiểm tra ốc, lưu log.
+\end{enumerate}
+
+\subsection{Sổ rủi ro}
+
+\begin{longtable}{|p{3.9cm}|c|c|p{6.7cm}|}
+\caption{Sổ rủi ro.}
+\label{tab:S6_rui_ro} \\
+\hline
+\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\endfirsthead
+\hline
+\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\endhead
+Vi phạm quy định bay & Vừa & Cao & Bay ở bãi đã chọn tại rìa Hóc Môn sau khi có giấy phép; kiểm tra tọa độ trước mỗi buổi \\ \hline
+Cánh gây thương tích & Vừa & Rất cao & Tháo cánh khi cấu hình; giữ khoảng cách từ 10 m; có người quan sát \\ \hline
+Lật khi hạ cánh & Vừa & Cao & Hạ cánh ở AltHold, hạ thẳng đứng; ga treo đã học đúng (Mục~\ref{sec:S6_bay_thu}) \\ \hline
+Mất sóng & Vừa & Cao & Failsafe RTL; ELRS 150 Hz, anten xa dây nguồn \\ \hline
+Cháy pin & Thấp & Rất cao & Túi chống cháy, đo chập trước khi cấp nguồn, kiểm tra cell \\ \hline
+Lực đẩy thấp hơn tính toán & Thấp & Cao & Ga treo không tải đo được khoảng 0,20; giảm tải 0,8--0,9 kg nếu ga treo đầy tải vượt 0,50 \\ \hline
+Vượt khối lượng & Vừa & Vừa & Cân thực tế; giới hạn 4,0 kg \\ \hline
+Quá dòng PM02 & Thấp & Cao & \texttt{MOT\_BAT\_CURR\_MAX} = 60 (30 khi còn đầu chuyển XT60) \\ \hline
+Mất đồng bộ động cơ -- ESC & Thấp & Rất cao & Hiệu chuẩn dải ga cả bốn ESC; kiểm tra Motor Test \\ \hline
+Nhiễu la bàn & Vừa & Vừa & Đặt GPS xa dây nguồn; hiệu chuẩn la bàn ngoài trời \\ \hline
+Động cơ bật khỏi trục & Thấp & Rất cao & Kiểm tra bộ giữ trục ở đáy động cơ trước khi lắp cánh \\ \hline
+Mất động cơ (không có dự phòng) & Thấp & Rất cao & Kiểm tra trước bay; bay trong vùng trống \\ \hline
+Không có pin dự phòng & Cao & Thấp & Lập lịch thử theo thời gian sạc \\ \hline
+\end{longtable}
+
+\subsection{Bảo trì}
+
+Sau mỗi buổi bay kiểm tra ốc động cơ, bộ giữ trục, ổ bi, cánh và đầu nối; thay cánh khi có vết nứt. Động cơ X4112S là loại đế hở nên phải giữ sạch, soi vụn kim loại trước mỗi lần bay, tránh bãi cát và mưa. Ghi nhật ký mỗi chuyến gồm số phút bay, điện áp pin trước và sau bay, và sự cố, để theo dõi độ suy giảm của pin và linh kiện.
