@@ -292,3 +292,18 @@
 \newcommand{\todoNhom}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\chuaDo}{\textcolor{red}{[chưa đo]}}
 \newcommand{\cd}{\textcolor{red}{[ ]}} % ô chưa đo trong bảng hẹp
+
+% --- Hình linh kiện: \hinhLinhKien{tên file có đuôi}{chú thích}{nhãn} ---
+% Tự chèn ảnh figures/linhkien/<tên file> nếu file tồn tại; nếu chưa có thì hiện khung trống.
+\newcommand{\hinhLinhKien}[3]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{figures/linhkien/#1}{%
+            \includegraphics[height=4.5cm]{figures/linhkien/#1}%
+        }{%
+            \fbox{\parbox[c][4.5cm][c]{0.55\textwidth}{\centering\textcolor{gray}{\small [Chưa có ảnh: \texttt{\detokenize{#1}}]}}}%
+        }
+        \caption{#2}
+        \label{#3}
+    \end{figure}%
+}

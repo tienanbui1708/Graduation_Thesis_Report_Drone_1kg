@@ -2,50 +2,7 @@
 
 Chương này trình bày danh mục vật tư, quy trình lắp ráp, cấu hình firmware, hiệu chuẩn và tinh chỉnh. Cấu hình được chốt ngày 18/10/2026. Các bước dưới đây là quy trình đã thiết kế; phần ghi nhận thực tế được đánh dấu TODO để cập nhật trong khi lắp ráp. \todoNhom{Ghi trạng thái mua hàng và lắp ráp hiện tại, ảnh từng bước.}
 
-\section{Danh mục vật tư và nguồn mua}
-
-Linh kiện được mua lẻ từ nhiều nguồn, trong đó động cơ, khung và cánh đặt từ Trung Quốc, phần còn lại mua trong nước. Bảng \ref{tab:S5_bom} tóm tắt BOM; link mua chi tiết nằm ở Phụ lục \ref{apd:A2}. Chi phí linh kiện chính là từ 21.955.200 đến 22.355.200 đồng tùy giá động cơ.
-
-\begin{table}[H]
-\centering
-\caption{Danh mục vật tư chính.}
-\label{tab:S5_bom}
-\renewcommand{\arraystretch}{1.2}
-\small
-\begin{tabular}{|c|p{7.6cm}|c|r|}
-\hline
-\textbf{STT} & \textbf{Linh kiện} & \textbf{Nguồn} & \textbf{Giá (đồng)} \\ \hline
-1 & Pixhawk 6C Mini Model B + PM02 V3 & VN & 6.500.000 \\ \hline
-2 & GPS Holybro M10 V2 Standard 10-pin & VN & 1.650.000 \\ \hline
-3 & 4 $\times$ SunnySky X4112S 400KV & TQ & 4.000.000--4.400.000 \\ \hline
-4 & 4 $\times$ Hobbywing XRotor 40A 2--6S, không BEC & VN & 1.435.200 \\ \hline
-5 & Pin Ovonic 6S 6000 mAh 75C XT90 & VN & 1.770.000 \\ \hline
-6 & RadioMaster Pocket ELRS & VN & 1.890.000 \\ \hline
-7 & BetaFPV SuperD 2,4 GHz True Diversity & VN & 550.000 \\ \hline
-8 & Khung Tarot Iron Man 650 TL65B01 & TQ & 2.330.000 \\ \hline
-9 & 2 cặp cánh EOLO 1555 & TQ & 850.000 \\ \hline
-10 & Sạc Gens Ace iMars S100 100 W & VN & 980.000 \\ \hline
-\multicolumn{3}{|r|}{\textbf{Tạm tính}} & \textbf{21.955.200--22.355.200} \\ \hline
-\end{tabular}
-\end{table}
-
-BOM trên chưa gồm ốc vít, dây điện, đầu XT90, UBEC, dụng cụ đo và giá treo tải; nhóm ước tính phần này khoảng 2 triệu đồng, nên tổng chi phí dự kiến khoảng 24 triệu đồng, vượt ngân sách 23 triệu. Thiết kế cần ba bộ cánh, trong khi BOM mới có hai cặp. Ngoài ra, hình trang bán của nhà cung cấp cho thấy mức giá 6.500.000 đồng ứng với bộ có kèm GPS M10, trong khi BOM ghi bản không GPS và mua GPS riêng 1.650.000 đồng. \todoNhom{Xác nhận bộ FC có kèm GPS hay không, sau đó chốt dự toán cuối; tài liệu tiến độ còn ghi 21.631.200 đồng.}
-
-\begin{table}[H]
-\centering
-\caption{Linh kiện thay thế.}
-\label{tab:S5_backup}
-\renewcommand{\arraystretch}{1.25}
-\small
-\begin{tabular}{|p{3.2cm}|p{4.5cm}|p{6.4cm}|}
-\hline
-\textbf{Linh kiện} & \textbf{Thay thế} & \textbf{Ghi chú} \\ \hline
-ESC & AM32 60--65A & Phải thử bàn lực trước khi bay \\ \hline
-Cánh & Tarot 1555 gập & Kiểm tra kẹp cánh và khe hở \\ \hline
-Khung & Khung carbon 650 mm tương đương & Phải giữ khoảng cách động cơ \\ \hline
-Động cơ & \todoNhom{chọn} & T-Motor MN4014 vượt ngân sách \\ \hline
-\end{tabular}
-\end{table}
+\input{chapters/S5/S5_01_Linh_Kien}
 
 \section{Quy trình lắp ráp}
 
