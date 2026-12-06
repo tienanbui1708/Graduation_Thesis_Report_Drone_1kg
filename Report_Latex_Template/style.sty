@@ -307,3 +307,18 @@
         \label{#3}
     \end{figure}%
 }
+
+% --- Hình kết quả mô phỏng: \hinhMoPhong{tên file có đuôi}{chú thích}{nhãn} ---
+% Tự chèn ảnh figures/chuong4/<tên file> nếu file tồn tại; nếu chưa có thì hiện khung trống.
+\newcommand{\hinhMoPhong}[3]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{figures/chuong4/#1}{%
+            \includegraphics[width=0.85\textwidth]{figures/chuong4/#1}%
+        }{%
+            \fbox{\parbox[c][5cm][c]{0.75\textwidth}{\centering\textcolor{gray}{\small [Chưa có ảnh: \texttt{\detokenize{figures/chuong4/#1}}]}}}%
+        }
+        \caption{#2}
+        \label{#3}
+    \end{figure}%
+}

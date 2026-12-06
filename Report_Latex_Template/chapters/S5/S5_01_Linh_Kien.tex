@@ -2,7 +2,7 @@
 \section{Các linh kiện của drone}
 \label{sec:S5_linhkien}
 
-Mục này giới thiệu từng linh kiện trong bảng BOM của nhóm (sheet \textit{DS linh kiện drone chính}), gồm chức năng, nguồn mua, giá và các lưu ý khi chọn mua. Lý do chọn và phép kiểm tra tương thích của từng linh kiện được trình bày ở Chương 4 (Mục \ref{sec:S4_tuongthich}). Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao.
+Mục này giới thiệu từng linh kiện trong bảng BOM của nhóm (sheet \textit{DS linh kiện drone chính}), gồm chức năng, nguồn mua, giá và các lưu ý khi chọn mua. Lý do chọn và phép kiểm tra tương thích của từng linh kiện được trình bày ở Chương~\ref{chap:thiet_ke} (Mục \ref{sec:S3_tuongthich}). Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao.
 
 \subsection{Bộ điều khiển bay Pixhawk 6C Mini và module nguồn PM02 V3}
 
@@ -25,7 +25,7 @@ Cụm GPS và la bàn dùng để định vị và điều hướng cho các ch�
 \begin{itemize}
     \item \textbf{Chức năng:} cung cấp vị trí và hướng cho FC; dùng chip u-blox M10 và la bàn IST8310, cắm vào cổng GPS1 \cite{holybro_m10}.
     \item \textbf{Cách lắp:} GPS rời phải đặt lộ thiên ngoài trời (trên cột GPS), không dùng GPS tích hợp sẵn trong mạch FC để tránh nhiễu từ dây nguồn và động cơ.
-    \item \textbf{Tính năng đi kèm:} có còi báo và nút an toàn.
+    \item \textbf{Tính năng đi kèm:} có còi báo nhưng không có nút an toàn, dù BOM và trang nhà bán ghi có; vì vậy đặt \texttt{BRD\_SAFETY\_DEFLT} = 0.
     \item \textbf{Nguồn mua và giá:} VN, 1.650.000 đồng.
 \end{itemize}
 
@@ -42,7 +42,12 @@ Drone dùng bốn động cơ không chổi than (BLDC -- \textit{Brushless DC M
     \item \textbf{Nguồn mua và giá:} TQ, đặt trên Taobao qua đơn vị trung gian về Việt Nam, 4.300.000 đồng cho bộ bốn chiếc.
 \end{itemize}
 
-\hinhLinhKien{dongco_sunnysky_x4112s.jpg}{Động cơ SunnySky X4112S 400KV.}{fig:S5_motor}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=4.5cm]{figures/chuong5/dongco_sunnysky_x4112s_400kv.jpg}
+    \caption{Động cơ SunnySky X4112S-11 KV400.}
+    \label{fig:S5_motor}
+\end{figure}
 
 \subsection{ESC Hobbywing XRotor 40A COB 2--6S (không BEC)}
 
@@ -56,17 +61,23 @@ ESC (\textit{Electronic Speed Controller}) là mạch điều tốc cho động 
 
 \hinhLinhKien{esc_hobbywing_xrotor_40a.jpg}{ESC Hobbywing XRotor 40A COB 2--6S.}{fig:S5_esc}
 
-\subsection{Pin LiPo Ovonic 6S 6000 mAh 75C XT90}
+\subsection{Pin LiPo Gens Ace 6S 6000 mAh 75C XT90}
 
-Pin LiPo cấp nguồn cho toàn bộ drone.
+Pin LiPo của hãng Gens Ace (logo ACE) cấp nguồn cho toàn bộ drone.
 
 \begin{itemize}
-    \item \textbf{Cấu hình:} sáu cell nối tiếp (6S), điện áp danh định 22,2 V (đầy 25,2 V), dung lượng 6000 mAh, hệ số xả 75C, đầu cắm XT90; năng lượng 133,2 Wh, nặng 823 g.
-    \item \textbf{Thời gian bay dự kiến:} theo ghi chú của nhóm trong BOM, dung lượng này cho khoảng 10--12 phút khi mang tải 1 kg; giá trị thực tế sẽ được đo ở Chương 6.
-    \item \textbf{Nguồn mua và giá:} TQ, 2.700.000 đồng.
+    \item \textbf{Cấu hình:} sáu cell nối tiếp (6S1P), điện áp danh định 22,2 V (đầy 25,2 V), dung lượng 6000 mAh, hệ số xả 75C, đầu cắm XT90; năng lượng 133,2 Wh.
+    \item \textbf{Kích thước và khối lượng:} 158 $\times$ 48 $\times$ 53 mm, 817 g ($\pm$15 g) theo công bố của hãng. Pin vừa với gá treo pin của khung Tarot 650.
+    \item \textbf{Thời gian bay dự kiến:} theo ghi chú của nhóm trong BOM, dung lượng này cho khoảng 10--12 phút khi mang tải 1 kg; thời gian bay thực tế được đánh giá ở Chương~\ref{chap:thuc_nghiem}.
+    \item \textbf{Nguồn mua và giá:} TQ, đặt trên Taobao, 2.700.000 đồng.
 \end{itemize}
 
-\hinhLinhKien{pin_lipo_ovonic_6s_6000.jpg}{Pin LiPo Ovonic 6S 6000 mAh 75C.}{fig:S5_battery}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=5.5cm]{figures/chuong5/pin_lipo_gens_ace_6s_6000.png}
+    \caption{Pin LiPo Gens Ace 6S 6000 mAh 75C XT90 và kích thước.}
+    \label{fig:S5_battery}
+\end{figure}
 
 \subsection{Tay điều khiển RadioMaster Pocket ELRS}
 
@@ -131,92 +142,75 @@ Khung là phần cơ khí chịu lực, gắn toàn bộ động cơ, ESC, pin v
 
 \begin{itemize}
     \item \textbf{Chức năng:} chia nguồn từ module PM02 V3 ra bốn cặp dây dương -- âm cấp cho bốn ESC.
-    \item \textbf{Ghi chú:} sheet linh kiện phụ ghi đây là mạch PDB 6S, dải dòng 6--60 A, đã đặt mua.
+    \item \textbf{Đặc điểm:} 6--60 V, 140 A liên tục toàn mạch, mỗi cặp pad ESC 60 A liên tục; có tụ 63 V 390 $\mu$F lọc gai áp. Nhóm chỉ dùng chức năng chia nguồn, không dùng BEC và cảm biến dòng trên mạch (lý do ở Mục~\ref{sec:S3_chon_linh_kien}).
     \item \textbf{Nguồn mua và giá:} VN, 470.000 đồng.
 \end{itemize}
-
-\todoNhom{Mục Quy trình lắp ráp (phần Hệ thống nguồn) và Chương 4 đang ghi dùng dây chia tự hàn, không dùng PDB; thống nhất lại phương án nguồn vì nhóm đã đặt mua PDB.}
 
 \hinhLinhKien{pdb_matek_hex_12s.jpg}{Mạch chia nguồn Matek PDB-HEX 12S.}{fig:S5_pdb}
 
 \subsection{Linh kiện phụ và phụ kiện}
 
-Ngoài các linh kiện chính, nhóm cần thêm vật tư đi dây, đầu nối, dụng cụ đo và đồ bảo hộ. Bảng \ref{tab:S5_phu} lấy từ sheet \textit{DS Linh kiện phụ}, cột trạng thái ghi lại tình hình mua tại thời điểm cập nhật.
-
-\begin{longtable}{|p{7.4cm}|p{6.4cm}|}
-\caption{Linh kiện phụ và phụ kiện.}
-\label{tab:S5_phu} \\
-\hline
-\textbf{Linh kiện} & \textbf{Trạng thái} \\ \hline
-\endfirsthead
-\hline
-\textbf{Linh kiện} & \textbf{Trạng thái} \\ \hline
-\endhead
-Dây buộc pin chống trượt 2$\times$30 cm: 4 cái (dùng 2, dự phòng 2) & Đã đặt mua trên Shopee, 78.000 đồng \\ \hline
-Đầu chuyển XT90 (phía pin) $\rightarrow$ XT60: 1 cái & Đã đặt mua trên Shopee, 50.000 đồng \\ \hline
-Cặp XT90 đực/cái: 2 cặp & Mua ở Thegioiic \\ \hline
-Dây silicon 10 AWG: 0,5 m đỏ và 0,5 m đen & Mua ở Thegioiic \\ \hline
-Dây silicon 14 AWG: 1 m đỏ và 1 m đen & Mua ở Thegioiic \\ \hline
-Đầu bullet đực 3,5 mm: 15 cặp & Đã đặt mua trên Shopee, 158.000 đồng \\ \hline
-Keo khóa ren Loctite 243 (10 ml) cho ốc M3 động cơ: 1 tuýp & Đã đặt mua trên Shopee, 22.000 đồng \\ \hline
-Mạch PDB 6S 6--60 A chia nguồn cho 4 ESC & Đã đặt mua trên Shopee, 470.000 đồng \\ \hline
-Ống co nhiệt 6 mm và 10 mm: 1 m mỗi loại & Để xem xét (khả năng có sẵn) \\ \hline
-Tụ low-ESR 50 V 470--1000 $\mu$F: 1--2 cái, hàn ở đầu nguồn ESC & Để xem xét \\ \hline
-Cặp XT60: 2 cặp & Cần xem xét lại \\ \hline
-Miếng lót silicon chống trượt: 1 miếng & Để xem xét \\ \hline
-Máy kiểm pin LiPo 1--8S có còi báo pin yếu: 1 cái & Mua ở HShop \\ \hline
-Đồng hồ công suất MDL307: 1 cái & Để xem xét \\ \hline
-Cầu chì tự phục hồi PTC 0,75 A 72 V (smoke stopper): 4 cái & Để xem xét \\ \hline
-Túi chống cháy LiPo 260$\times$130$\times$150 mm: 1 cái & Để xem xét \\ \hline
-Dây rút 2,5$\times$100 mm: 1 bịch & Có sẵn \\ \hline
-Băng keo hai mặt 3M VHB: 1 cuộn & Có sẵn \\ \hline
-Ốc M3 dự phòng các cỡ: 1 bộ nhỏ & Để xem xét \\ \hline
-\end{longtable}
-
-\subsection{Tổng hợp BOM và chi phí}
-
-Bảng \ref{tab:S5_bom} tóm tắt 11 hạng mục chính theo sheet BOM; link mua chi tiết nằm ở Phụ lục \ref{apd:A2}.
+Ngoài các linh kiện chính, nhóm dùng thêm vật tư đi dây, đầu nối và vật tư cố định. Bảng~\ref{tab:S5_phu} liệt kê các linh kiện phụ đã mua hoặc có sẵn và đã dùng khi lắp ráp, lấy từ sheet \textit{DS Linh kiện phụ} và hóa đơn mua hàng của nhóm.
 
 \begin{table}[H]
 \centering
-\caption{Danh mục vật tư chính.}
-\label{tab:S5_bom}
+\caption{Linh kiện phụ và phụ kiện.}
+\label{tab:S5_phu}
 \renewcommand{\arraystretch}{1.2}
 \small
-\begin{tabular}{|c|p{7.6cm}|c|r|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{5.6cm}|}
+\hline
+\textbf{Linh kiện} & \textbf{Số lượng} & \textbf{Công dụng} \\ \hline
+Dây buộc pin chống trượt 2$\times$30 cm & 2 cái & Siết pin vào gá treo pin \\ \hline
+Đầu chuyển XT90 đực sang XT60 cái & 1 cái & Nối pin với PM02 V3 khi phía IN còn đầu XT60 \\ \hline
+Jack XT90H đực và cái có chụp bảo vệ & 2 cặp & Thay đầu XT60 phía IN của PM02 V3; dự phòng \\ \hline
+Dây silicon 10 AWG đỏ và đen & 1 m mỗi màu & Dự phòng cho dây nguồn chính \\ \hline
+Dây silicon 14 AWG đỏ và đen & 1 m mỗi màu & Nối dài dây nguồn ESC tới PDB \\ \hline
+Đầu bullet 3,5 mm & 5 gói (15 cái) & Đầu nối dây ba pha của động cơ \\ \hline
+Keo khóa ren Loctite 243 & 1 tuýp & Chống lỏng ốc M3 của động cơ \\ \hline
+Mạch chia nguồn Matek PDB-HEX 12S & 1 cái & Chia nguồn cho bốn ESC (đã nêu ở mục linh kiện chính) \\ \hline
+Dây rút 2,5$\times$100 mm & 1 bịch & Bó dây; có sẵn \\ \hline
+Băng keo hai mặt 3M VHB & 1 cuộn & Cố định FC, RX và dây; có sẵn \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Tổng hợp chi phí BOM}
+
+Bảng~\ref{tab:S5_bom} tổng hợp chi phí gồm 11 hạng mục chính theo sheet BOM và các linh kiện phụ có hóa đơn hoặc đơn hàng; link mua chi tiết nằm ở Phụ lục~\ref{apd:A2}. Giá linh kiện phụ lấy theo số tiền thực trả trên hóa đơn của Thegioiic, đơn hàng Shopee và đơn mua hộ Taobao.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{7.8cm}|c|r|}
+\caption{Tổng hợp chi phí BOM.}
+\label{tab:S5_bom} \\
 \hline
 \textbf{STT} & \textbf{Linh kiện} & \textbf{Nguồn} & \textbf{Giá (đồng)} \\ \hline
+\endfirsthead
+\hline
+\textbf{STT} & \textbf{Linh kiện} & \textbf{Nguồn} & \textbf{Giá (đồng)} \\ \hline
+\endhead
+\multicolumn{4}{|l|}{\textbf{A. Linh kiện chính}} \\ \hline
 1 & Pixhawk 6C Mini Type B + PM02 V3 & VN & 7.100.000 \\ \hline
 2 & GPS Holybro M10 V2 Standard 10-pin & VN & 1.650.000 \\ \hline
 3 & 4 $\times$ SunnySky X4112S 400KV & TQ & 4.300.000 \\ \hline
 4 & 4 $\times$ Hobbywing XRotor 40A COB 2--6S, không BEC & VN & 1.435.200 \\ \hline
-5 & Pin LiPo Ovonic 6S 6000 mAh 75C XT90 & TQ & 2.700.000 \\ \hline
+5 & Pin LiPo Gens Ace 6S 6000 mAh 75C XT90 & TQ & 2.700.000 \\ \hline
 6 & RadioMaster Pocket ELRS & TQ & 2.000.000 \\ \hline
 7 & BetaFPV SuperD 2,4 GHz True Diversity & TQ & 500.000 \\ \hline
 8 & Khung Tarot Iron Man 650 TL65B01 & VN & 2.726.000 \\ \hline
 9 & 2 cặp cánh EOLO 1555 (15$\times$5,5 inch) & TQ & 820.000 \\ \hline
 10 & Sạc Gens Ace iMars S100 AC 100 W 2--6S & TQ & 940.000 \\ \hline
 11 & Mạch chia nguồn Matek PDB-HEX 12S & VN & 470.000 \\ \hline
-\multicolumn{3}{|r|}{\textbf{Tạm tính}} & \textbf{24.641.200} \\ \hline
-\end{tabular}
-\end{table}
+\multicolumn{3}{|r|}{\textbf{Cộng A}} & \textbf{24.641.200} \\ \hline
+\multicolumn{4}{|l|}{\textbf{B. Linh kiện phụ có hóa đơn}} \\ \hline
+12 & Dây silicon 10 AWG đỏ và đen, 1 m mỗi màu (Thegioiic) & VN & 146.040 \\ \hline
+13 & Dây silicon 14 AWG đỏ và đen, 1 m mỗi màu (Thegioiic) & VN & 60.420 \\ \hline
+14 & Jack XT90H đực và cái có chụp bảo vệ, 2 cặp (Thegioiic) & VN & 68.400 \\ \hline
+15 & Dây buộc pin chống trượt 2$\times$30 cm, 2 cái (Shopee) & VN & 77.700 \\ \hline
+16 & Đầu chuyển XT90 đực sang XT60 cái, 1 cái (Shopee) & VN & 50.000 \\ \hline
+17 & Đầu bullet 3,5 mm, 5 gói (Shopee) & VN & 158.000 \\ \hline
+18 & Keo khóa ren Loctite 243, 1 tuýp (Shopee) & VN & 22.081 \\ \hline
+19 & Cánh quạt 15 inch bổ sung, 1 gói (Taobao, gồm phí mua hộ 14.110 đồng) & TQ & 484.973 \\ \hline
+\multicolumn{3}{|r|}{\textbf{Cộng B}} & \textbf{1.067.614} \\ \hline
+\multicolumn{3}{|r|}{\textbf{Tổng chi phí (A + B)}} & \textbf{25.708.814} \\ \hline
+\end{longtable}
 
-Tổng tạm tính chưa gồm các linh kiện phụ ở Bảng \ref{tab:S5_phu} và vượt mục tiêu chi phí dưới 23 triệu đồng của đề tài. Thiết kế cần ba bộ cánh, trong khi BOM mới có hai cặp. \todoNhom{Chốt dự toán cuối cùng (kể cả linh kiện phụ) và đối chiếu với ngân sách 23 triệu đồng; xác nhận bộ FC mua về đúng bản không kèm GPS.}
-
-\subsection{Linh kiện thay thế}
-
-\begin{table}[H]
-\centering
-\caption{Linh kiện thay thế.}
-\label{tab:S5_backup}
-\renewcommand{\arraystretch}{1.25}
-\small
-\begin{tabular}{|p{3.2cm}|p{4.5cm}|p{6.4cm}|}
-\hline
-\textbf{Linh kiện} & \textbf{Thay thế} & \textbf{Ghi chú} \\ \hline
-ESC & AM32 60--65A & Phải thử bàn lực trước khi bay \\ \hline
-Cánh & Tarot 1555 gập & Kiểm tra kẹp cánh và khe hở \\ \hline
-Khung & Khung carbon 650 mm tương đương & Phải giữ khoảng cách động cơ \\ \hline
-Động cơ & \todoNhom{chọn} & T-Motor MN4014 vượt ngân sách \\ \hline
-\end{tabular}
-\end{table}
+Tổng chi phí chưa gồm dây rút và băng keo có sẵn. Mạch PDB-HEX được tính một lần ở mục A theo giá BOM (số tiền thực trả trên đơn Shopee là 469.560 đồng). Với gói cánh bổ sung ở mục B, nhóm có đủ ba cặp cánh, gồm hai cặp lắp trên drone và một cặp dự phòng.

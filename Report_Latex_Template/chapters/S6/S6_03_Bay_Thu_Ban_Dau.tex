@@ -1,0 +1,69 @@
+\section{Kết quả kiểm tra không cánh và bay thử ban đầu}
+\label{sec:S6_bay_thu}
+
+\subsection{Kiểm tra không cánh và cấp nguồn (T1, T2)}
+
+Các bài T1 và T2 đã đạt sau khi xử lý các lỗi ở Mục~\ref{sec:S5_loi}: cấp nguồn lần đầu không chập, PM02 V3 cấp 5 V ổn định cho FC và GPS; FC nhận tay điều khiển qua ELRS; Motor Test đúng thứ tự và chiều quay; arm từ tay điều khiển đạt (26/11/2026); sau khi hiệu chuẩn lại ESC, cả bốn động cơ khởi động đều ở 6\% ga (2/12/2026); GPS cho vị trí đúng trên bản đồ. Failsafe mất sóng cũng đã xảy ra thực tế trong nhà: khi liên kết ELRS gián đoạn khoảng 3 phút, FC chuyển sang RTL, rồi do không có GPS trong nhà nên chuyển sang hạ cánh, đúng logic ở Bảng~\ref{tab:S3_failsafe}.
+
+\subsection{Diễn biến các lần bay thử}
+
+Bảng~\ref{tab:S6_bay_thu} tóm tắt các lần bay thử không tải ở độ cao thấp trước khi phân tích log.
+
+\begin{table}[H]
+\centering
+\caption{Diễn biến các lần bay thử ban đầu (không tải).}
+\label{tab:S6_bay_thu}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|p{1.9cm}|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{6.6cm}|}
+\hline
+\textbf{Ngày} & \textbf{Hiện tượng} & \textbf{Nguyên nhân và xử lý} \\ \hline
+27/11/2026 & Drone chồm lên rồi rơi, không cất cánh được & Gá pin lắp lệch làm trọng tâm lệch; ba ESC mới chưa hiệu chuẩn dải ga nên một động cơ không quay ở ga cao. Lắp lại gá pin đúng tâm, hiệu chuẩn ESC \\ \hline
+1/12/2026 & Drone nghiêng về đuôi khi tăng ga; sửa xong vẫn lật trái & Lắp nhầm cánh CW và CCW khi tháo lắp lại. Lắp lại: M1, M2 dùng cánh CCW, M3, M4 dùng cánh CW \\ \hline
+2/12/2026 & Vừa cất cánh, drone lật trái; nhìn bằng mắt thấy hai động cơ bên phải quay nhanh hơn & Đã hiệu chuẩn lại bốn ESC, đưa trim về giữa, đổi ELRS Telemetry Ratio sang 1:16. Nguyên nhân được xác định bằng phân tích log ngày 3/12 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Phân tích log bay}
+
+Ngày 3/12/2026 nhóm tải bốn file log \texttt{.bin} của các lần bay ngày 2--3/12 và đọc các bản ghi \texttt{ATT}, \texttt{RCIN}, \texttt{RCOU}, \texttt{CTUN}, \texttt{VIBE}, \texttt{MSG} cùng toàn bộ tham số. Kết quả:
+
+\begin{itemize}
+    \item \textbf{Ổn định tư thế đạt:} khi thả cần, roll và pitch chỉ lệch $\pm$1--2$^\circ$; khi gạt cần, drone nghiêng đúng chiều rồi trở về. Lệnh roll gửi ra động cơ gần bằng 0, nên trọng tâm trái -- phải không lệch và FC không bị đảo chiều điều khiển.
+    \item \textbf{Rung thấp:} trung vị gia tốc rung khoảng 4--5 m/s$^2$, chỉ có đỉnh rung lúc va đất, thấp hơn nhiều so với ngưỡng 30 m/s$^2$ mà ArduPilot khuyến nghị.
+    \item \textbf{Nguyên nhân cú lật:} trong log lúc 13:37 ngày 3/12, ở giây thứ khoảng 312, drone đang ở độ cao khoảng 1,5 m thì người lái gạt roll phải mạnh (kênh 1 = 1761 $\mu$s) đồng thời kéo ga thấp (ga vào 0,12--0,18). Drone rơi khoảng 1 m/s, động cơ M3 bị ép xuống mức thấp nhất 1192 $\mu$s nên FC hết dư lực để chỉnh. Drone chạm đất khi còn trôi ngang, vấp chân và lật sang trái (roll $-46^\circ$, rồi $-85^\circ$). Ngay lúc đó FC vẫn ra lệnh đúng chiều để cứu. Như vậy cú lật do thao tác hạ cánh và cấu hình ga, không do lỗi phần cứng.
+    \item \textbf{Ga treo chưa được học:} ga treo thực tế khi không tải chỉ khoảng 0,20, trong khi \texttt{MOT\_THST\_HOVER} trên FC đang là 0,35. Cần ga ở giữa cho quá nhiều lực đẩy, ga rất nhạy, và khoảng ga để hạ (từ \texttt{MOT\_SPIN\_MIN} 0,11 đến 0,20) rất hẹp.
+    \item \textbf{Mất cân bằng yaw:} FC luôn giữ M1, M2 (quay CCW) cao hơn M3, M4 (quay CW) khoảng 80 $\mu$s, và drone tự xoay trái vài độ khi vừa rời đất. Đây là lý do nhìn bằng mắt thấy như ``động cơ bên phải quay nhanh hơn'', chứ không phải lỗi roll. Nguyên nhân thường gặp là động cơ bị nghiêng (tay gập xoay trong kẹp, đế động cơ lệch sau khi khoét lỗ) hoặc cánh CW và CCW không cùng loại.
+    \item \textbf{Tham số chưa khớp tài liệu:} log cho thấy một số tham số trên FC còn khác kịch bản cấu hình (công tắc dừng khẩn cấp, chế độ bay trên công tắc, \texttt{MOT\_THST\_HOVER}, hành động failsafe pin, \texttt{FENCE\_ENABLE}, \texttt{MOT\_BAT\_CURR\_MAX}, vị trí GPS). Nhóm đã đặt lại theo Bảng~\ref{tab:S5_params}.
+\end{itemize}
+
+\subsection{Đối chiếu với tính toán và mô phỏng}
+
+Ga treo không tải đo được trong log là khoảng 0,20. Bảng~\ref{tab:S6_ga_treo} đối chiếu số này với mô phỏng ở Chương~\ref{chap:mo_phong} và với ước lượng từ số liệu hãng. Theo Chương~\ref{chap:thiet_ke}, mỗi động cơ cho tối đa 2650 g ở 22,2 V, tương ứng TWR khoảng 3,37 ở 25 V với MTOW 3,9 kg. Khi không tải, khối lượng khoảng 2,9 kg nên phần lực đẩy cần để treo là $2{,}9/(3{,}9 \times 3{,}37) \approx 0{,}22$ ở pin đầy và $725/2650 \approx 0{,}27$ ở điện áp danh định.
+
+\begin{table}[H]
+\centering
+\caption{Ga treo không tải: đo thực tế, mô phỏng và tính toán.}
+\label{tab:S6_ga_treo}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{7cm}|c|}
+\hline
+\textbf{Nguồn} & \textbf{Ga treo không tải} \\ \hline
+Log bay thật ngày 2--3/12/2026 & khoảng 0,20 \\ \hline
+Mô phỏng SITL (MP1.4) & 0,224 \\ \hline
+Mô phỏng Gazebo (MP2.1) & 0,229 \\ \hline
+Tính từ số liệu hãng, pin đầy 25 V & khoảng 0,22 \\ \hline
+Tính từ số liệu hãng, điện áp danh định 22,2 V & khoảng 0,27 \\ \hline
+\end{tabular}
+\end{table}
+
+Số đo gần với mô phỏng và với ước lượng ở pin đầy, thấp hơn ước lượng ở điện áp danh định. Điều này cho thấy hệ động lực ít nhất đạt số liệu hãng, và tính toán TWR ở Chương~\ref{chap:thiet_ke} là thận trọng. Số đo mới lấy từ các lần bay ngắn sát mặt đất, chưa biết chính xác điện áp pin lúc bay và có thể chịu hiệu ứng mặt đất, nên chỉ dùng để định hướng; ga treo chính thức được đo ở bài T4 và T5 khi FC đã học \texttt{MOT\_HOVER\_LEARN}. Riêng hiện tượng mất cân bằng yaw phù hợp với nhận xét ở Chương~\ref{chap:mo_phong} rằng mô-men xoay phụ thuộc mô hình và phải đo trên drone thật.
+
+\subsection{Việc cần làm trước lần bay tiếp theo}
+
+\begin{enumerate}
+    \item Cất cánh và hạ cánh ở AltHold, hạ thẳng đứng, không để drone trôi ngang lúc chạm đất; nếu bay Stabilize thì hạ ga từ từ, không kéo ga sâu khi đang gạt roll.
+    \item Kiểm tra từng động cơ có thẳng đứng không, tay gập có bị xoay trong kẹp không, và bốn cánh cùng loại 15$\times$5,5 để xử lý mất cân bằng yaw.
+    \item Thay đầu XT60 phía IN của PM02 V3 bằng XT90, đặt \texttt{MOT\_BAT\_CURR\_MAX} = 60.
+    \item Hiệu chuẩn la bàn ngoài trời, nhập vị trí GPS (\texttt{GPS1\_POS\_X/Y/Z}), lưu file \texttt{.param}.
+\end{enumerate}

@@ -1,60 +1,95 @@
-\chapter{An toàn bay}
+\chapter{Kết luận}
+\label{chap:ket_luan}
 
-Drone gần 4 kg với cánh 15 inch và pin LiPo 6S có thể gây thương tích nghiêm trọng. An toàn là điều kiện bắt buộc cho mọi bài thử, không phải phần bổ sung sau cùng.
+\section{Tổng kết kết quả đạt được}
 
-\section{Quy định pháp luật}
-\label{sec:phaply}
-
-Hoạt động của tàu bay không người lái tại Việt Nam chịu sự điều chỉnh của Luật Phòng không nhân dân 2024 \cite{luat_pknd2024}, Nghị định 288/2025/NĐ-CP \cite{nd288_2025} và Thông tư 78/2026/TT-BCA về đăng ký, quản lý \cite{tt78_2026}. Theo các nguồn nhóm đã tham khảo, drone phải được đăng ký trước khi khai thác, chuyến bay phải được cấp phép trừ các trường hợp miễn, và người điều khiển thiết bị từ 0,25 kg trở lên cần giấy phép phù hợp. Drone của đề tài nặng khoảng 3,9 kg nên không thuộc diện miễn dành cho thiết bị dưới 0,25 kg.
-
-Nhóm chưa đối chiếu toàn văn các văn bản này. Trước khi bay ngoài trời, nhóm phải xác nhận thủ tục với GVHD và cơ quan có thẩm quyền, hoặc thực hiện trong khu vực được phép. Các bài T0--T2 không cần cất cánh nên có thể thực hiện độc lập với thủ tục bay. \todoNhom{Ghi rõ số giấy phép, địa điểm bay hoặc phương án thay thế đã thống nhất với GVHD.}
-
-\section{An toàn pin LiPo}
+Giai đoạn 1 của đề tài có mục tiêu thiết kế, lắp ráp, lập trình và kiểm thử một quadcopter cỡ 650 mm mang tải tối đa 1 kg trên nền ArduPilot, làm bước đệm cho drone tải trên 40 kg ở giai đoạn 2. Đến thời điểm hoàn thành báo cáo, nhóm đã đạt các kết quả sau:
 
 \begin{itemize}
-    \item Sạc cân bằng trong túi chống cháy, có người giám sát. Không sạc pin phồng, móp.
-    \item Sạc S100 100 W chỉ cấp được khoảng 4 A ở 6S, nên mỗi lần sạc pin 6000 mAh mất hơn 1,5 giờ. Một buổi thử với một pin có số chuyến rất hạn chế, cần lên kế hoạch trước.
-    \item Không xả dưới ngưỡng; sau bay đo áp từng cell. Lưu trữ dài ngày ở khoảng 3,8 V/cell.
+    \item \textbf{Yêu cầu và thông số nhiệm vụ} (Chương~\ref{chap:gioi_thieu}, Chương~\ref{chap:thiet_ke}): xác định thông số nhiệm vụ bay, yêu cầu chức năng, yêu cầu phi chức năng và tiêu chí hoàn thành cho drone tải 1 kg.
+    \item \textbf{Cơ sở lý thuyết} (Chương~\ref{chap:co_so_ly_thuyet}): hệ thống hóa động lực học quadcopter, lý thuyết động lượng cánh quạt, động cơ BLDC và ESC, pin LiPo, từ trường và cỡ dây, vòng điều khiển và ArduPilot, cùng bảy nghiên cứu và dự án liên quan.
+    \item \textbf{Thiết kế có biện luận} (Chương~\ref{chap:thiet_ke}): so sánh các hướng giải pháp ở mức hệ thống và các phương án cho từng linh kiện, chọn cấu hình Tarot 650, SunnySky X4112S 400KV, cánh 15$\times$5,5, XRotor 40A, pin Gens Ace 6S 6000 mAh, Pixhawk 6C Mini và PM02 V3, Matek PDB-HEX. Cấu hình đạt cả 15 tiêu chí khả thi theo tính toán: TWR khoảng 2,2--2,7, dòng treo khoảng 20 A, thời gian bay lý thuyết 14,4 phút khi đầy tải.
+    \item \textbf{Mô phỏng ba tầng} (Chương~\ref{chap:mo_phong}): kiểm chứng bộ tham số trên ArduPilot SITL, Gazebo và ROS 2. Ga treo tỉ lệ với khối lượng, PWM treo khớp dự đoán lý thuyết trong khoảng 5 $\mu$s, lực đẩy khi nghiêng bám $1/\cos\theta$, sáu tình huống failsafe phản ứng đúng, nhiệm vụ giao hàng 250 m hoàn thành trong 3,7 phút, thả tải 1 kg không gây mất ổn định.
+    \item \textbf{Chế tạo} (Chương~\ref{chap:hien_thuc}): mua đủ linh kiện, lắp ráp xong drone, nạp ArduCopter V4.7.2, cấu hình và hiệu chuẩn; xử lý được các lỗi gá động cơ, an toàn phần cứng, giao thức ESC, dải ga ESC, liên kết ELRS.
+    \item \textbf{Thực nghiệm} (Chương~\ref{chap:thuc_nghiem}): các bài kiểm tra không cánh và cấp nguồn đạt; phân tích log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$, rung thấp và ga treo không tải khoảng 0,20, gần với mô phỏng. Nhóm đã tìm được địa điểm bay phù hợp ở rìa Hóc Môn và lập quy trình xin phép bay, kiểm tra trước chuyến bay và sổ rủi ro.
 \end{itemize}
 
-\section{Kiểm tra trước chuyến bay}
+\section{Đánh giá mức độ hoàn thành}
 
-\begin{enumerate}
-    \item \textbf{Khung:} Tay gập khóa chặt, ốc động cơ, càng đáp, không có vết nứt.
-    \item \textbf{Cánh:} Đúng chiều, siết chặt, không sứt mẻ.
-    \item \textbf{Pin và tải:} Áp từng cell, dây giữ pin chắc, tải cố định, trọng tâm đúng.
-    \item \textbf{Liên kết:} Bật tay phát trước khi cấp nguồn drone; kiểm tra các kênh và công tắc.
-    \item \textbf{GPS:} Đủ vệ tinh, HDOP đạt, không có cảnh báo EKF, la bàn đúng hướng.
-    \item \textbf{Thủ tục:} Khu vực trống, gió đạt, có người quan sát, thông báo trước khi arm.
-    \item \textbf{Sau bay:} Tháo pin, đo nhiệt, kiểm tra ốc, lưu log.
-\end{enumerate}
+Bảng~\ref{tab:S7_muc_tieu} đối chiếu kết quả với các mục tiêu cụ thể của giai đoạn 1 ở Chương~\ref{chap:gioi_thieu}.
 
-\section{Sổ rủi ro}
-
-\begin{longtable}{|p{3.9cm}|c|c|p{6.7cm}|}
-\caption{Sổ rủi ro.}
-\label{tab:S7_rui_ro} \\
+\begin{table}[H]
+\centering
+\caption{Mức độ hoàn thành các mục tiêu của giai đoạn 1.}
+\label{tab:S7_muc_tieu}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{6.4cm}|}
 \hline
-\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\textbf{Mục tiêu} & \textbf{Mức độ} & \textbf{Minh chứng} \\ \hline
+Nắm chức năng linh kiện và phương pháp tính toán chọn cấu hình & Hoàn thành & Chương~\ref{chap:co_so_ly_thuyet}, Chương~\ref{chap:thiet_ke}; ga treo đo được khớp tính toán \\ \hline
+Làm quen quy trình lắp ráp, đi dây và kiểm tra trước bay & Hoàn thành & Drone đã lắp xong, kiểm tra không cánh đạt (Chương~\ref{chap:hien_thuc}) \\ \hline
+Nghiên cứu mã nguồn mở FC, vòng điều khiển và tham số & Hoàn thành phần cấu hình & Bộ tham số, hiệu chuẩn, phân tích log; AutoTune thuộc bài T4 \\ \hline
+Quy trình mô phỏng và kiểm thử tăng tải, tình huống sự cố & Hoàn thành mô phỏng; bay tăng tải đang thực hiện & Chương~\ref{chap:mo_phong}; kịch bản T0--T8 ở Chương~\ref{chap:thuc_nghiem} \\ \hline
+Bay ổn định bằng GPS, mang tải 1 kg & Đang thực hiện & Đã bay thử không tải ở độ cao thấp; bay GPS và tăng tải thực hiện tại bãi bay Hóc Môn \\ \hline
+Hạn chế thiệt hại cho giai đoạn 2 & Đạt một phần & Rút ra bài học về phân tích log, cấu hình ESC, kỹ thuật hạ cánh và thủ tục pháp lý \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Những mặt còn hạn chế}
+
+\begin{itemize}
+    \item Chưa bay mang tải; các chỉ số TWR, thời gian bay, dòng và công suất khi đầy tải vẫn là tính toán và mô phỏng, chưa được xác nhận bằng đo thực tế.
+    \item Bộ PID đang là mặc định, ga treo chưa được FC học xong và còn mất cân bằng yaw khoảng 80 $\mu$s giữa hai cặp động cơ.
+    \item Phía IN của PM02 V3 vẫn dùng đầu chuyển XT90 sang XT60 trong các lần thử, nên dòng đang được giới hạn ở 30 A.
+    \item Quadcopter không có dự phòng khi hỏng một động cơ.
+    \item ESC dùng PWM, không có telemetry RPM, hạn chế khả năng chẩn đoán và lọc rung theo vòng quay.
+    \item Không dùng telemetry mặt đất nên không giám sát được áp, dòng và vị trí trong lúc bay; dữ liệu chỉ được phân tích sau chuyến qua log.
+    \item Thủ tục xin phép bay mất nhiều thời gian và phụ thuộc cơ quan quản lý, làm chậm các bài thử ngoài trời.
+\end{itemize}
+
+\section{Bài học kinh nghiệm}
+
+\begin{itemize}
+    \item \textbf{Phân tích log trước khi kết luận:} hiện tượng ``động cơ bên phải quay nhanh hơn'' tưởng là lỗi roll, nhưng log cho thấy đó là mất cân bằng yaw và cú lật đến từ thao tác hạ cánh.
+    \item \textbf{Kiểm tra tương thích ở mức tín hiệu:} FC mặc định xuất DShot trong khi ESC chỉ nhận PWM, và ba ESC giữ dải ga mặc định khác ESC còn lại; các lỗi này chỉ lộ ra khi chạy thử.
+    \item \textbf{Định vị khối nặng bằng kết cấu:} gá pin lệch làm hỏng lần bay đầu; khi gá pin cố định đúng tâm, trọng tâm không còn là vấn đề.
+    \item \textbf{Pháp lý là đường găng:} các cơ sở của trường đều nằm trong vùng cấm bay, nên địa điểm và giấy phép bay phải được chuẩn bị song song với kỹ thuật ngay từ đầu.
+    \item \textbf{Mô phỏng trước, bay sau:} mô phỏng giúp phát hiện sớm lỗi logic failsafe và nhiệm vụ, nhưng các đại lượng phụ thuộc phần cứng như mô-men xoay và ga treo phải đo trên drone thật.
+\end{itemize}
+
+\section{Kế hoạch giai đoạn 2}
+
+\subsection{Mục tiêu và cấu hình sơ bộ}
+
+Giai đoạn 2 hướng tới mục tiêu dài hạn của đề tài: drone đa cánh quạt mang tải trên 40 kg. Theo phương án sơ bộ A v0.5 của nhóm, drone dùng kiến trúc X8 đồng trục (4 cụm, 8 rotor), MTOW thiết kế 100 kg, tải tối đa 40 kg khi cất cánh, hệ điện áp 14S (danh định 51,8 V) với ba pin 14S 22 Ah ghép song song, bán kính nhiệm vụ danh định 1--1,5 km, tốc độ hành trình 7--10 m/s, thời gian bay đầy tải mục tiêu từ 10 phút. Do chênh lệch quy mô, drone giai đoạn 1 không được tái sử dụng về FC hay hệ động lực; phần được chuyển giao là phương pháp và dụng cụ:
+
+\begin{itemize}
+    \item Quy trình tính toán động lực, đo lực đẩy và đối chiếu với số liệu hãng trước khi chốt linh kiện.
+    \item Môi trường mô phỏng ba tầng SITL, Gazebo, ROS 2, chỉ cần thay mô hình và bộ tham số.
+    \item Quy trình lắp ráp theo giai đoạn, kiểm tra không cánh, tăng tải theo bậc, tiêu chí dừng và phân tích log.
+    \item Khung quản lý gồm cấu hình chốt, ma trận tương thích, BOM, sổ rủi ro và thủ tục xin phép bay.
+\end{itemize}
+
+\subsection{Nội dung, thời gian, nhân sự và kết quả mong đợi}
+
+Bảng~\ref{tab:S7_ke_hoach} là kế hoạch dự kiến cho học kỳ tiếp theo, bắt đầu từ tháng 01/2027. Phân công theo phân hệ giữ nguyên như giai đoạn 1 (Phụ lục~\ref{apd:A1}): \SVTHb{} phụ trách động lực và cơ khí, \SVTHa{} phụ trách pin, nguồn và FC, \SVTHc{} phụ trách firmware, điều khiển và mô phỏng.
+
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{4.2cm}|}
+\caption{Kế hoạch giai đoạn 2 (dự kiến).}
+\label{tab:S7_ke_hoach} \\
+\hline
+\textbf{Bước} & \textbf{Nội dung} & \textbf{Thời gian} & \textbf{Nhân sự} & \textbf{Kết quả mong đợi} \\ \hline
 \endfirsthead
 \hline
-\textbf{Rủi ro} & \textbf{Khả năng} & \textbf{Mức độ} & \textbf{Biện pháp} \\ \hline
+\textbf{Bước} & \textbf{Nội dung} & \textbf{Thời gian} & \textbf{Nhân sự} & \textbf{Kết quả mong đợi} \\ \hline
 \endhead
-Vi phạm quy định bay & Vừa & Cao & Xác nhận thủ tục trước khi bay ngoài trời \\ \hline
-Cánh gây thương tích & Vừa & Rất cao & Tháo cánh khi cấu hình; giữ khoảng cách; có người quan sát \\ \hline
-Mất sóng & Vừa & Cao & Failsafe RTL, thử ở T1 và T6 \\ \hline
-Cháy pin & Thấp & Rất cao & Túi chống cháy, smoke stopper, kiểm tra cell \\ \hline
-Lực đẩy thấp hơn tính toán & Vừa & Cao & T0 trước khi bay; giảm tải 0,8--0,9 kg nếu cần \\ \hline
-Vượt khối lượng & Vừa & Vừa & Cân thực tế; giới hạn 4,0 kg \\ \hline
-Quá dòng PM02 & Thấp & Cao & \texttt{MOT\_BAT\_CURR\_MAX} = 60 \\ \hline
-Mất đồng bộ động cơ -- ESC & Vừa & Rất cao & Thử nhanh ga trên bàn ở T0; chỉnh timing nếu cần \\ \hline
-Nhiễu la bàn & Vừa & Vừa & Đặt GPS xa dây nguồn; bù dòng \\ \hline
-Rung cao & Vừa & Vừa & Cân bằng cánh, gá giảm rung, notch \\ \hline
-Mất động cơ (không có dự phòng) & Thấp & Rất cao & Kiểm tra trước bay; bay trong vùng trống \\ \hline
-Linh kiện TQ về chậm & Cao & Vừa & Đặt sớm, có phương án thay thế \\ \hline
-Không có pin dự phòng & Cao & Thấp & Lập lịch thử theo thời gian sạc \\ \hline
+1 & Hoàn tất bay thử giai đoạn 1: AutoTune, tăng tải đến 1 kg, failsafe, nhiệm vụ 300 m & Tuần 1--3 & Cả nhóm & Bảng số đo T4--T8 đầy đủ; xác nhận TWR và thời gian bay thật \\ \hline
+2 & Tổng quan nghiên cứu drone tải lớn; chốt yêu cầu và cấu hình X8 đồng trục & Tuần 2--5 & Cả nhóm; mỗi người phụ trách phân hệ của mình & Chương tổng quan nghiên cứu; cấu hình chốt, ma trận tương thích, BOM \\ \hline
+3 & Đo thử một cụm động lực đồng trục và hệ nguồn 14S ba pin song song & Tuần 5--9 & \SVTHb{}, \SVTHa{} & Bảng lực đẩy -- dòng -- công suất của một cụm; xác nhận mỗi cụm đạt 25 kgf khi treo \\ \hline
+4 & Mô phỏng drone 100 kg trên SITL và Gazebo, cấu hình failsafe ba pin & Tuần 5--9 & \SVTHc{} & Bộ tham số mô phỏng đạt các bài treo, nghiêng, gió, failsafe \\ \hline
+5 & Lắp ráp, cấu hình, kiểm tra không cánh; hoàn tất thủ tục đăng ký và xin phép bay & Tuần 9--12 & Cả nhóm & Drone hoàn chỉnh đạt kiểm tra không cánh; giấy phép bay \\ \hline
+6 & Bay thử tăng tải theo bậc, đánh giá và viết báo cáo đồ án tốt nghiệp & Tuần 12--16 & Cả nhóm & Số đo bay thực tế; báo cáo và buổi bảo vệ \\ \hline
 \end{longtable}
 
-\section{Bảo trì}
-
-Sau mỗi buổi bay kiểm tra ốc động cơ, ổ bi, cánh và đầu nối; thay cánh khi có vết nứt. Ghi nhật ký mỗi chuyến gồm mã pin, số phút bay và sự cố, để theo dõi độ suy giảm của pin và linh kiện.
+Các mốc trên là dự kiến và được điều chỉnh theo lịch học kỳ, thời gian giao hàng linh kiện nhập khẩu và thời gian cấp phép bay. Rủi ro lớn nhất của giai đoạn 2 là nguồn cung linh kiện động lực công suất lớn và thủ tục nhập khẩu, đăng ký drone; nhóm ưu tiên mua qua đại lý trong nước có hóa đơn hoặc nhờ đơn vị của trường đứng tên.
