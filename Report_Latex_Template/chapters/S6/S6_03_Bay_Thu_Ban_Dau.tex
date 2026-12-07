@@ -50,14 +50,14 @@ Ga treo không tải đo được trong log là khoảng 0,20. Bảng~\ref{tab:S
 \hline
 \textbf{Nguồn} & \textbf{Ga treo không tải} \\ \hline
 Log bay thật ngày 2--3/12/2026 & khoảng 0,20 \\ \hline
-Mô phỏng SITL (MP1.4) & 0,224 \\ \hline
-Mô phỏng Gazebo (MP2.1) & 0,229 \\ \hline
+Mô phỏng SITL (MP1.4) & 0,227 \\ \hline
+Mô phỏng Gazebo (MP2.1) & 0,237 \\ \hline
 Tính từ số liệu hãng, pin đầy 25 V & khoảng 0,22 \\ \hline
 Tính từ số liệu hãng, điện áp danh định 22,2 V & khoảng 0,27 \\ \hline
 \end{tabular}
 \end{table}
 
-Số đo gần với mô phỏng và với ước lượng ở pin đầy, thấp hơn ước lượng ở điện áp danh định. Điều này cho thấy hệ động lực ít nhất đạt số liệu hãng, và tính toán TWR ở Chương~\ref{chap:thiet_ke} là thận trọng. Số đo mới lấy từ các lần bay ngắn sát mặt đất, chưa biết chính xác điện áp pin lúc bay và có thể chịu hiệu ứng mặt đất, nên chỉ dùng để định hướng; ga treo chính thức được đo ở bài T4 và T5 khi FC đã học \texttt{MOT\_HOVER\_LEARN}. Riêng hiện tượng mất cân bằng yaw phù hợp với nhận xét ở Chương~\ref{chap:mo_phong} rằng mô-men xoay phụ thuộc mô hình và phải đo trên drone thật.
+Số đo thấp hơn mô phỏng khoảng 12--16\% và gần với ước lượng ở pin đầy, thấp hơn nhiều so với ước lượng ở điện áp danh định. Ga treo là đại lượng chuẩn hóa nên so được giữa mô phỏng và drone thật dù dải PWM và \texttt{MOT\_SPIN\_MIN} khác nhau (Mục~\ref{sec:S4_han_che}). Điều này cho thấy hệ động lực ít nhất đạt số liệu hãng, và tính toán TWR ở Chương~\ref{chap:thiet_ke} là thận trọng. Số đo mới lấy từ các lần bay ngắn sát mặt đất, chưa biết chính xác điện áp pin lúc bay và có thể chịu hiệu ứng mặt đất, nên chỉ dùng để định hướng; ga treo chính thức được đo ở bài T4 và T5 khi FC đã học \texttt{MOT\_HOVER\_LEARN}. Riêng hiện tượng mất cân bằng yaw phù hợp với nhận xét ở Chương~\ref{chap:mo_phong} rằng mô-men xoay phụ thuộc mô hình và phải đo trên drone thật.
 
 \subsection{Việc cần làm trước lần bay tiếp theo}
 
