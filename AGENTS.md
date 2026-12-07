@@ -46,7 +46,7 @@ Không có bộ kiểm thử tự động hoặc yêu cầu coverage. Biên dị
 
 Lịch sử dùng thông điệp ngắn như `Khoi phuc template va viet bao cao GD1`; chưa có chuẩn Conventional Commits. Viết commit nêu rõ phần sửa. PR cần mô tả thay đổi, lệnh kiểm tra và kết quả; liên kết issue nếu có, kèm ảnh PDF khi sửa bố cục. Tránh đưa file biên dịch tạm vào commit.
 
-Repo GitHub: https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg. Thư mục này push lên branch **`TienAn`** (tạo mới từ ngày 05/12/2026); branch `MH` là branch khác của nhóm, không push đè lên. Bắt buộc khi commit và push:
+Repo GitHub: https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg. Thư mục này commit và push thẳng lên branch **`main`** (từ ngày 08/12/2026), không tạo branch riêng; branch `TienAn` đã xóa. Branch `MH` là branch khác của nhóm, không push đè lên. Bắt buộc khi commit và push:
 
 - **Không được có dòng `Co-Authored-By` hoặc bất kỳ tên đồng tác giả Claude nào** trong commit message. Tác giả commit là người dùng.
 - **Trước khi push, kiểm tra trạng thái đăng nhập thực tế** (ví dụ `gh auth status`, `git config user.name`, `git config user.email`). Tài khoản phải là `tienanbui1708` hoặc đúng người đang làm việc; nếu khác thì dừng lại và hỏi người dùng, không push.
