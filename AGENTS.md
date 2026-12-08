@@ -46,7 +46,40 @@ Không có bộ kiểm thử tự động hoặc yêu cầu coverage. Biên dị
 
 Lịch sử dùng thông điệp ngắn như `Khoi phuc template va viet bao cao GD1`; chưa có chuẩn Conventional Commits. Viết commit nêu rõ phần sửa. PR cần mô tả thay đổi, lệnh kiểm tra và kết quả; liên kết issue nếu có, kèm ảnh PDF khi sửa bố cục. Tránh đưa file biên dịch tạm vào commit.
 
-Repo GitHub: https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg. Thư mục này commit và push thẳng lên branch **`main`** (từ ngày 08/12/2026), không tạo branch riêng; branch `TienAn` đã xóa. Branch `MH` là branch khác của nhóm, không push đè lên. Bắt buộc khi commit và push:
+Thư mục này được đẩy lên **hai repo** (từ ngày 09/12/2026):
+
+| Remote | Repo | Branch cục bộ → branch trên GitHub | Nội dung |
+|:---|:---|:---|:---|
+| `origin` (public) | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg | `main` → `main` | Báo cáo, poster, `tools/`; **không có** thư mục `claude_history/` (đã bỏ qua trong `.gitignore`). |
+| `private` | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg-MH_Private | `private` → `main` | Toàn bộ nội dung của `main` cộng thêm `claude_history/` (lịch sử trò chuyện Claude Code của project, thêm bằng `git add -f`). |
+
+Không tạo branch riêng khác; branch `TienAn` đã xóa. Branch `MH` trên repo public là branch khác của nhóm, không push đè lên.
+
+Quy trình mỗi lần commit và push (chạy từ thư mục gốc repo):
+
+```powershell
+# 1. Repo public
+git status
+git add <các file đã sửa>
+git commit -m "Mo ta ngan phan sua"
+git push origin main
+# 2. Repo private: gộp main vào branch private, cập nhật lịch sử Claude rồi push
+git switch private
+git merge main --no-edit
+powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1
+git add -f claude_history
+git commit -m "Cap nhat lich su Claude"   # bỏ qua nếu không có thay đổi
+git push private private:main
+git switch main
+```
+
+Khi quay về `main`, thư mục `claude_history/` biến mất khỏi ổ đĩa vì `main` không theo dõi nó; bản gốc vẫn nằm ở `%USERPROFILE%\.claude\projects\`.
+
+Mở lại cuộc trò chuyện trên máy khác: clone repo **private**, chạy `powershell -ExecutionPolicy Bypass -File tools\claude_history_restore.ps1` ở thư mục gốc repo, rồi chạy `claude --resume` trong thư mục đó và chọn phiên.
+
+**Hiện log git cho người dùng:** mỗi lần trợ lý commit hoặc push, câu trả lời trong khung chat phải có một mục "Log GitHub" liệt kê từng lệnh git đã chạy kèm kết quả rút gọn (ví dụ `5b14584..bd0bc4a  main -> main`) và giải thích ngắn mỗi lệnh làm gì, để người dùng theo dõi và tự học cách push.
+
+Bắt buộc khi commit và push:
 
 - **Không được có dòng `Co-Authored-By` hoặc bất kỳ tên đồng tác giả Claude nào** trong commit message. Tác giả commit là người dùng.
 - **Trước khi push, kiểm tra trạng thái đăng nhập thực tế** (ví dụ `gh auth status`, `git config user.name`, `git config user.email`). Tài khoản phải là `tienanbui1708` hoặc đúng người đang làm việc; nếu khác thì dừng lại và hỏi người dùng, không push.
@@ -155,7 +188,7 @@ Quyết định đã chốt của nhóm (05/12/2026):
 - Chương 6 và Chương 7 cũ được gộp thành Chương 6 "Thực nghiệm, đánh giá và an toàn bay"; Kết luận là Chương 7.
 - Không dùng telemetry mặt đất (không có SiK). Cổng trên Pixhawk 6C Mini: PM02 V3 ở POWER1, RX ELRS ở TELEM2 (`SERIAL2_PROTOCOL` = 23), GPS M10 ở GPS1, tín hiệu 4 ESC ở I/O PWM OUT (MAIN) 1--4. Tab cấu hình trong Google Docs vẫn ghi SiK ở TELEM1, kịch bản lắp ráp ghi RX ở TELEM1; báo cáo theo xác nhận này của nhóm.
 
-- Dung lượng các chương nên gần bằng nhau, không chênh lệch quá nhiều. Đợt giảm trang ngày 08/12/2026 đã chuyển bảng tra cứu chi tiết sang **Phụ lục C** (`appendices/A3/`, bảng bổ sung Chương 2 và Chương 3: thông số nền, cấu hình tham khảo, đọc bảng động cơ, thông số FC/ESC/PM02, dây, ma trận tương thích, kết nối, nhánh nguồn, giới hạn bay) và **Phụ lục D** (`appendices/A4/`, chi tiết Chương 4: mô hình, tham số, danh sách bài, bảng và hình kết quả chi tiết, lỗi đã sửa); nhãn giữ nguyên nên `ef` vẫn đúng. Số trang sau khi giảm: Ch1 8, Ch2 18, Ch3 20, Ch4 17, Ch5 11, Ch6 12, Ch7 5; phần chính (Chương 1 đến hết tài liệu tham khảo) khoảng 96 trang, giới hạn 150 trang không kể phụ lục. Khi viết thêm, ưu tiên đưa bảng chi tiết sang Phụ lục C/D thay vì kéo dài chương.
+- Dung lượng các chương nên gần bằng nhau, không chênh lệch quá nhiều. Đợt giảm trang ngày 08/12/2026 đã chuyển bảng tra cứu chi tiết sang **Phụ lục C** (`appendices/A3/`, bảng bổ sung Chương 2 và Chương 3: thông số nền, cấu hình tham khảo, đọc bảng động cơ, thông số FC/ESC/PM02, dây, ma trận tương thích, kết nối, nhánh nguồn, giới hạn bay) và **Phụ lục D** (`appendices/A4/`, chi tiết Chương 4: mô hình, tham số, danh sách bài, bảng và hình kết quả chi tiết, lỗi đã sửa); nhãn giữ nguyên nên `\ref` vẫn đúng. Số trang sau khi giảm: Ch1 8, Ch2 18, Ch3 20, Ch4 17, Ch5 11, Ch6 12, Ch7 5; phần chính (Chương 1 đến hết tài liệu tham khảo) khoảng 96 trang, giới hạn 150 trang không kể phụ lục. Khi viết thêm, ưu tiên đưa bảng chi tiết sang Phụ lục C/D thay vì kéo dài chương.
 
 Khi viết hoặc sửa các chương chưa chốt, lấy sheet BOM và các số liệu đã đo của nhóm làm nguồn chính; không tự tạo số liệu đo.
 
