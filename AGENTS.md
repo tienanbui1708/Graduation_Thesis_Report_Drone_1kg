@@ -75,6 +75,8 @@ git switch main
 
 Khi quay về `main`, thư mục `claude_history/` biến mất khỏi ổ đĩa vì `main` không theo dõi nó; bản gốc vẫn nằm ở `%USERPROFILE%\.claude\projects\`.
 
+Lịch sử Claude có đường dẫn file dài hơn 260 ký tự, nên trên Windows phải bật git config core.longpaths true (đã bật cho repo này; máy mới thì chạy git clone -c core.longpaths=true <url>).
+
 Mở lại cuộc trò chuyện trên máy khác: clone repo **private**, chạy `powershell -ExecutionPolicy Bypass -File tools\claude_history_restore.ps1` ở thư mục gốc repo, rồi chạy `claude --resume` trong thư mục đó và chọn phiên.
 
 **Hiện log git cho người dùng:** mỗi lần trợ lý commit hoặc push, câu trả lời trong khung chat phải có một mục "Log GitHub" liệt kê từng lệnh git đã chạy kèm kết quả rút gọn (ví dụ `5b14584..bd0bc4a  main -> main`) và giải thích ngắn mỗi lệnh làm gì, để người dùng theo dõi và tự học cách push.
