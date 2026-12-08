@@ -44,7 +44,7 @@ Không có bộ kiểm thử tự động hoặc yêu cầu coverage. Biên dị
 
 ## Commit và pull request
 
-Lịch sử dùng thông điệp ngắn như `Khoi phuc template va viet bao cao GD1`; chưa có chuẩn Conventional Commits. Viết commit nêu rõ phần sửa. PR cần mô tả thay đổi, lệnh kiểm tra và kết quả; liên kết issue nếu có, kèm ảnh PDF khi sửa bố cục. Tránh đưa file biên dịch tạm vào commit.
+**Commit message viết bằng tiếng Anh** (từ ngày 09/12/2026), ngắn gọn, ở thể mệnh lệnh và nêu rõ phần sửa, ví dụ `Shorten chapters 2-5 and move detail tables to appendices C, D`. Các commit cũ trước ngày này viết tiếng Việt không dấu và được giữ nguyên, không viết lại lịch sử. Chưa có chuẩn Conventional Commits. PR cần mô tả thay đổi, lệnh kiểm tra và kết quả; liên kết issue nếu có, kèm ảnh PDF khi sửa bố cục. Tránh đưa file biên dịch tạm vào commit.
 
 Thư mục này được đẩy lên **hai repo** (từ ngày 09/12/2026):
 
@@ -61,14 +61,14 @@ Quy trình mỗi lần commit và push (chạy từ thư mục gốc repo):
 # 1. Repo public
 git status
 git add <các file đã sửa>
-git commit -m "Mo ta ngan phan sua"
+git commit -m "Short English description of the change"
 git push origin main
 # 2. Repo private: gộp main vào branch private, cập nhật lịch sử Claude rồi push
 git switch private
 git merge main --no-edit
 powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1
 git add -f claude_history
-git commit -m "Cap nhat lich su Claude"   # bỏ qua nếu không có thay đổi
+git commit -m "Update Claude chat history"   # bỏ qua nếu không có thay đổi
 git push private private:main
 git switch main
 ```
