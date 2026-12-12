@@ -1,7 +1,7 @@
 \chapter{Cơ sở lý thuyết vật lý}
 \label{chap:co_so_ly_thuyet}
 
-Chương này trình bày nền tảng lý thuyết để chọn cấu hình, lắp ráp và cấu hình drone. Nội dung đi từ nguyên lý chuyển động của quadcopter, các định luật vật lý quyết định lực đẩy và công suất, đến nguyên lý của động cơ, ESC, pin và hệ thống nguồn. Phần sau của chương tập trung vào mảng Kỹ thuật Máy tính: kiến trúc mạch điều khiển bay, các giao thức truyền thông giữa các module, thuật toán điều khiển và cấu trúc phần mềm ArduPilot. Cuối chương tổng hợp các nghiên cứu và dự án liên quan mà nhóm dùng làm cơ sở cho thiết kế. Việc áp dụng các công thức để tính toán và chọn linh kiện cụ thể được trình bày ở Chương~\ref{chap:thiet_ke}.
+Chương này trình bày nền tảng lý thuyết để chọn cấu hình, lắp ráp và cấu hình drone: nguyên lý chuyển động, các định luật quyết định lực đẩy và công suất, động cơ, ESC, pin và nguồn; tiếp theo là phần Kỹ thuật Máy tính gồm kiến trúc FC, giao thức truyền thông, điều khiển và phần mềm ArduPilot; cuối chương là các nghiên cứu liên quan. Việc áp dụng các công thức để chọn linh kiện được trình bày ở Chương~\ref{chap:thiet_ke}.
 
 \section{Tổng quan về quadcopter}
 
@@ -295,26 +295,7 @@ Dây dương và dây âm mang cùng dòng nhưng ngược chiều. Nếu đặt
     B_{\text{cặp}} \approx \frac{\mu_0 I\,d}{2\pi r^2}
     \label{eq:S2_b_pair}
 \end{equation}
-Xoắn cặp dây làm phần còn sót đổi chiều liên tục và triệt tiêu thêm. Bảng~\ref{tab:S2_nhieu_tu} so sánh hai cách đi dây ở 30 A với $d = 5$ mm, lấy $B_{\text{TĐ}} \approx 40$ $\mu$T.
-
-\begin{table}[H]
-    \centering
-    \caption{Từ trường nhiễu và sai hướng la bàn ở dòng 30 A (tính theo \eqref{eq:S2_b_wire} và \eqref{eq:S2_b_pair}).}
-    \label{tab:S2_nhieu_tu}
-    \begin{tabular}{|c|c|c|c|}
-        \hline
-        \textbf{Khoảng cách $r$} & \textbf{Dây đơn} & \textbf{Cặp dây sát nhau} & \textbf{Sai hướng với cặp dây} \\
-        \hline
-        3 cm & 200 $\mu$T & 33 $\mu$T & khoảng 39$^\circ$ \\
-        \hline
-        5 cm & 120 $\mu$T & 12 $\mu$T & khoảng 17$^\circ$ \\
-        \hline
-        8 cm & 75 $\mu$T & 4,7 $\mu$T & khoảng 7$^\circ$ \\
-        \hline
-        10 cm & 60 $\mu$T & 3 $\mu$T & khoảng 4$^\circ$ \\
-        \hline
-    \end{tabular}
-\end{table}
+Xoắn cặp dây làm phần còn sót đổi chiều liên tục và triệt tiêu thêm. Ở 30 A với $d = 5$ mm, cặp dây cách la bàn 3 cm vẫn làm sai hướng khoảng 39$^\circ$, nhưng ở 10 cm chỉ còn khoảng 4$^\circ$ (Bảng~\ref{tab:S2_nhieu_tu}, Phụ lục~\ref{apd:A3}).
 
 Hiệu chuẩn la bàn được thực hiện khi động cơ không quay nên chỉ loại được phần nhiễu cố định. Khi bay, dòng thay đổi theo tay ga nên nhiễu cũng thay đổi; hậu quả điển hình ở chế độ giữ vị trí là drone bay vòng xoắn ốc hoặc trôi khi tăng ga. Vì vậy cần xoắn cặp dây nguồn, đặt la bàn trên cột GPS xa bó dây, và dùng chức năng bù nhiễu theo dòng (CompassMot) của ArduPilot \cite{ardupilot_compassmot}.
 
@@ -423,38 +404,10 @@ Lệnh của người lái đi qua một chuỗi gồm nhiều khâu trước kh
 
 \textbf{MAVLink} là giao thức bản tin nhẹ dùng giữa FC và trạm mặt đất \cite{mavlink_docs}. Mỗi bản tin có mã định danh, ví dụ \texttt{HEARTBEAT} báo trạng thái kết nối, \texttt{ATTITUDE} báo tư thế, \texttt{SYS\_STATUS} báo điện áp và dòng pin. Trạm mặt đất dùng MAVLink để đọc và ghi tham số, tải log, gửi nhiệm vụ bay và lệnh điều khiển. MAVLink chạy được trên USB hoặc trên đường truyền vô tuyến telemetry.
 
-Bảng~\ref{tab:S2_giao_thuc} tổng hợp các liên kết trong hệ thống.
-
-\begin{table}[H]
-    \centering
-    \caption{Các liên kết truyền thông trong hệ thống điều khiển drone.}
-    \label{tab:S2_giao_thuc}
-    \begin{tabular}{|p{0.17\textwidth}|p{0.17\textwidth}|p{0.155\textwidth}|p{0.14\textwidth}|p{0.225\textwidth}|}
-        \hline
-        \textbf{Liên kết} & \textbf{Lớp vật lý} & \textbf{Giao thức} & \textbf{Tần số} & \textbf{Dữ liệu} \\
-        \hline
-        Tay điều khiển $\leftrightarrow$ RX & Sóng 2,4 GHz & ExpressLRS & 50--500 Hz & Kênh điều khiển, telemetry \\
-        \hline
-        RX $\rightarrow$ FC & UART & CRSF & Theo gói ELRS & 16 kênh, RSSI, LQ \\
-        \hline
-        GPS $\rightarrow$ FC & UART & UBX & 5--10 Hz & Vị trí, vận tốc \\
-        \hline
-        La bàn $\rightarrow$ FC & I2C & Thanh ghi & Khoảng 100 Hz & Từ trường 3 trục \\
-        \hline
-        Module nguồn $\rightarrow$ FC & Tương tự $\rightarrow$ ADC & Không có & Liên tục & Điện áp, dòng \\
-        \hline
-        IMU $\rightarrow$ vi xử lý & SPI & Thanh ghi & 1--8 kHz & Gia tốc, vận tốc góc \\
-        \hline
-        FC $\rightarrow$ ESC & Xung & PWM & 400--490 Hz & Lệnh ga \\
-        \hline
-        ESC $\rightarrow$ động cơ & 3 pha & Đảo pha 6 bước & Vài chục kHz & Dòng pha \\
-        \hline
-        FC $\leftrightarrow$ trạm mặt đất & USB hoặc vô tuyến & MAVLink & Tùy bản tin & Tham số, log, trạng thái \\
-        \hline
-    \end{tabular}
-\end{table}
+Lớp vật lý, giao thức, tần số và dữ liệu của từng liên kết trong hệ thống được tổng hợp ở Bảng~\ref{tab:S2_giao_thuc}, Phụ lục~\ref{apd:A3}.
 
 \section{Điều khiển PID}
+\label{sec:S2_pid}
 
 \subsection{Luật điều khiển}
 
@@ -463,11 +416,7 @@ Bộ điều khiển PID tính tín hiệu điều khiển từ sai số $e(t)$ 
     u(t) = K_p e(t) + K_i\int_0^t e(\tau)\,d\tau + K_d\frac{de(t)}{dt}
     \label{eq:S2_pid}
 \end{equation}
-Thành phần P phản ứng theo sai số hiện tại, I loại bỏ sai số xác lập do tải lệch hoặc gió, D tạo tắt dần nhưng khuếch đại nhiễu. Dạng rời rạc với chu kỳ $T_s$:
-\begin{equation}
-    u_k = K_p e_k + K_i T_s\sum_{j=0}^{k} e_j + K_d\frac{e_k-e_{k-1}}{T_s}
-\end{equation}
-Khi triển khai thực tế, thành phần I cần giới hạn để chống bão hòa tích phân và thành phần D cần bộ lọc thông thấp.
+Thành phần P phản ứng theo sai số hiện tại, I loại bỏ sai số xác lập do tải lệch hoặc gió, D tạo tắt dần nhưng khuếch đại nhiễu. Khi triển khai rời rạc trên FC, thành phần I cần giới hạn để chống bão hòa tích phân và thành phần D cần bộ lọc thông thấp.
 
 \subsection{Cấu trúc điều khiển phân tầng}
 
@@ -504,40 +453,7 @@ ArduPilot là bộ phần mềm tự lái mã nguồn mở hỗ trợ multirotor
 
 \subsection{Cấu trúc mã nguồn}
 
-Mã nguồn ArduPilot được tổ chức thành mã riêng cho từng loại phương tiện (thư mục \texttt{ArduCopter}) và các thư viện dùng chung \cite{ardupilot_source}. Bảng~\ref{tab:S2_module} liệt kê các module liên quan trực tiếp tới đồ án.
-
-\begin{table}[H]
-    \centering
-    \caption{Các module chính trong mã nguồn ArduPilot.}
-    \label{tab:S2_module}
-    \begin{tabular}{|p{0.27\textwidth}|p{0.63\textwidth}|}
-        \hline
-        \textbf{Module} & \textbf{Chức năng} \\
-        \hline
-        \texttt{ArduCopter} & Vòng lặp chính, các chế độ bay, failsafe của multirotor \\
-        \hline
-        \texttt{AP\_HAL} & Lớp trừu tượng phần cứng: driver UART, SPI, I2C, PWM cho từng loại FC \\
-        \hline
-        \texttt{AP\_InertialSensor} & Đọc IMU, lọc rung (bộ lọc thông thấp, notch) \\
-        \hline
-        \texttt{AP\_NavEKF3} & Bộ lọc EKF3 ước lượng tư thế, vận tốc, vị trí \\
-        \hline
-        \texttt{AC\_PosControl} & Điều khiển vị trí và vận tốc (vòng ngoài) \\
-        \hline
-        \texttt{AC\_AttitudeControl} & Điều khiển góc và vận tốc góc (vòng trong) \\
-        \hline
-        \texttt{AC\_PID} & Cài đặt bộ PID dùng chung cho các vòng điều khiển \\
-        \hline
-        \texttt{AP\_Motors} & Bộ trộn động cơ, tuyến tính hóa lực đẩy, bù điện áp, giới hạn dòng, xuất PWM \\
-        \hline
-        \texttt{AP\_BattMonitor} & Đọc module nguồn, tính dung lượng đã dùng, failsafe pin \\
-        \hline
-        \texttt{GCS\_MAVLink} & Giao tiếp MAVLink với trạm mặt đất \\
-        \hline
-        \texttt{AP\_Logger} & Ghi log vào thẻ nhớ \\
-        \hline
-    \end{tabular}
-\end{table}
+Mã nguồn ArduPilot được tổ chức thành mã riêng cho từng loại phương tiện (thư mục \texttt{ArduCopter}) và các thư viện dùng chung \cite{ardupilot_source}. Chức năng các module liên quan trực tiếp tới đồ án được liệt kê ở Bảng~\ref{tab:S2_module}, Phụ lục~\ref{apd:A3}.
 
 Dữ liệu đi qua các module theo thứ tự: cảm biến $\rightarrow$ driver trong \texttt{AP\_HAL} $\rightarrow$ \texttt{AP\_NavEKF3} $\rightarrow$ \texttt{AC\_PosControl} $\rightarrow$ \texttt{AC\_AttitudeControl} (dùng \texttt{AC\_PID}) $\rightarrow$ \texttt{AP\_Motors} $\rightarrow$ PWM $\rightarrow$ ESC $\rightarrow$ động cơ.
 

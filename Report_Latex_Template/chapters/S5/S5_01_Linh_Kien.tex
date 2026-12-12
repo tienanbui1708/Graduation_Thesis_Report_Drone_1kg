@@ -2,157 +2,65 @@
 \section{Các linh kiện của drone}
 \label{sec:S5_linhkien}
 
-Mục này giới thiệu từng linh kiện trong bảng BOM của nhóm (sheet \textit{DS linh kiện drone chính}), gồm chức năng, nguồn mua, giá và các lưu ý khi chọn mua. Lý do chọn và phép kiểm tra tương thích của từng linh kiện được trình bày ở Chương~\ref{chap:thiet_ke} (Mục \ref{sec:S3_tuongthich}). Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao.
+Mục này giới thiệu các linh kiện trong bảng BOM của nhóm (sheet \textit{DS linh kiện drone chính}). Lý do chọn và phép kiểm tra tương thích của từng linh kiện được trình bày ở Chương~\ref{chap:thiet_ke} (Mục \ref{sec:S3_tuongthich}). Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao.
 
-\subsection{Bộ điều khiển bay Pixhawk 6C Mini và module nguồn PM02 V3}
+\subsection{Linh kiện chính}
 
-Pixhawk 6C Mini (Model B) là mạch điều khiển bay (FC -- \textit{Flight Controller}), đóng vai trò ``bộ não'' của drone, chạy firmware mã nguồn mở ArduPilot hoặc PX4. Mạch được mua kèm module nguồn PM02 V3.
-
+Bảng~\ref{tab:S5_chinh} tóm tắt 11 linh kiện chính theo sheet BOM, Hình~\ref{fig:S5_linhkien} là ảnh các linh kiện. Một số lưu ý khi mua và lắp:
 \begin{itemize}
-    \item \textbf{Chức năng:} đọc cảm biến, chạy vòng điều khiển tư thế và vị trí, xuất tín hiệu PWM tới bốn ESC.
-    \item \textbf{Phần cứng:} vi điều khiển STM32H743 480 MHz, hai khối đo quán tính IMU (ICM-42688-P và BMI088), khí áp kế MS5611, la bàn IST8310, 14 đầu ra PWM và hai bus CAN \cite{holybro_6cmini}.
-    \item \textbf{PM02 V3:} đo điện áp, dòng của pin và cấp nguồn cho FC; hỗ trợ 2--12S, dòng liên tục 60 A (100 A dưới 60 s), đầu ra 5,2 V/3 A, nặng khoảng 20 g.
-    \item \textbf{Nguồn mua và giá:} VN, 7.100.000 đồng (cả FC và module nguồn).
-    \item \textbf{Lưu ý khi mua:} chọn đúng module PM02 V3 và bản không kèm GPS, vì GPS được mua riêng.
+    \item FC được mua kèm module nguồn PM02 V3, bản không kèm GPS vì GPS mua riêng. GPS phải đặt lộ thiên trên cột, xa dây nguồn; module nhận về có còi nhưng không có nút an toàn dù trang nhà bán ghi có, nên đặt \texttt{BRD\_SAFETY\_DEFLT} = 0.
+    \item ESC không có BEC, nên nguồn 5,2 V cho FC lấy từ PM02 V3; ESC không hỗ trợ OneShot và không có telemetry \cite{hobbywing_xrotor40a}.
+    \item Tay điều khiển phải chọn đúng hệ sóng ELRS và nên mua cùng shop với máy thu.
+    \item Pin vừa gá treo pin của khung Tarot 650; theo ghi chú BOM, dung lượng này cho khoảng 10--12 phút khi mang tải 1 kg, thời gian thực tế đánh giá ở Chương~\ref{chap:thuc_nghiem}. Bộ sạc 100 W cần khoảng 1,5--2 giờ để sạc đầy.
+    \item Mạch PDB-HEX chỉ dùng chức năng chia nguồn, không dùng BEC và cảm biến dòng trên mạch (Mục~\ref{sec:S3_chon_linh_kien}).
 \end{itemize}
 
-\hinhLinhKien{pixhawk_6c_mini.jpg}{Mạch điều khiển bay Pixhawk 6C Mini và module nguồn PM02 V3.}{fig:S5_fc}
+\begin{table}[!htbp]
+\centering
+\caption{Các linh kiện chính của drone.}
+\label{tab:S5_chinh}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{7.4cm}|c|c|}
+\hline
+\textbf{Linh kiện} & \textbf{Chức năng và thông số chính} & \textbf{SL} & \textbf{Nguồn} \\ \hline
+Pixhawk 6C Mini Model B + PM02 V3 & FC: STM32H743 480 MHz, hai IMU, khí áp kế, la bàn \cite{holybro_6cmini}; PM02 V3: 2--12S, 60 A liên tục, ra 5,2 V/3 A & 1 & VN \\ \hline
+GPS Holybro M10 V2 Standard & u-blox M10 và la bàn IST8310, cổng GPS1 \cite{holybro_m10} & 1 & VN \\ \hline
+SunnySky X4112S 400KV & Động cơ BLDC vỏ hở cho 6S và cánh 15 inch; hai CW, hai CCW & 4 & TQ \\ \hline
+Hobbywing XRotor 40A COB & ESC 40 A liên tục, 60 A đỉnh, 2--6S, không BEC & 4 & VN \\ \hline
+Gens Ace 6S 6000 mAh 75C & LiPo 6S1P 22,2 V, 133,2 Wh, XT90, 158 $\times$ 48 $\times$ 53 mm, 817 g & 1 & TQ \\ \hline
+RadioMaster Pocket ELRS & Tay điều khiển ExpressLRS 2,4 GHz & 1 & TQ \\ \hline
+BetaFPV SuperD & Máy thu ELRS hai anten diversity, CRSF qua TELEM2 & 1 & TQ \\ \hline
+Tarot Iron Man 650 TL65B01 & Khung carbon 3K Quad X 650 mm, tay và càng gập, ray gimbal, gá pin; 476 g & 1 & VN \\ \hline
+Cánh EOLO 1555 & Cánh 15 $\times$ 5,5 inch, mỗi cặp một CW và một CCW & 2 cặp & TQ \\ \hline
+Gens Ace iMars S100 & Sạc AC 100 W, 2--6S & 1 & TQ \\ \hline
+Matek PDB-HEX 12S & Chia nguồn 6--60 V, 140 A, tụ 390 $\mu$F lọc gai áp & 1 & VN \\ \hline
+\end{tabular}
+\end{table}
 
-\subsection{GPS Holybro M10 V2 Standard 10-pin}
-
-Cụm GPS và la bàn dùng để định vị và điều hướng cho các chế độ bay có GPS.
-
-\begin{itemize}
-    \item \textbf{Chức năng:} cung cấp vị trí và hướng cho FC; dùng chip u-blox M10 và la bàn IST8310, cắm vào cổng GPS1 \cite{holybro_m10}.
-    \item \textbf{Cách lắp:} GPS rời phải đặt lộ thiên ngoài trời (trên cột GPS), không dùng GPS tích hợp sẵn trong mạch FC để tránh nhiễu từ dây nguồn và động cơ.
-    \item \textbf{Tính năng đi kèm:} có còi báo nhưng không có nút an toàn, dù BOM và trang nhà bán ghi có; vì vậy đặt \texttt{BRD\_SAFETY\_DEFLT} = 0.
-    \item \textbf{Nguồn mua và giá:} VN, 1.650.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{gps_holybro_m10.jpg}{GPS Holybro M10 V2 Standard 10-pin.}{fig:S5_gps}
-
-\subsection{Động cơ SunnySky X4112S 400KV}
-
-Drone dùng bốn động cơ không chổi than (BLDC -- \textit{Brushless DC Motor}) cho cấu hình quadcopter.
-
-\begin{itemize}
-    \item \textbf{Chức năng:} biến điện năng từ pin thành mô-men quay cánh quạt, tạo lực nâng.
-    \item \textbf{Đặc điểm:} loại vỏ hở để tản nhiệt tốt; hệ số 400KV, phù hợp pin 6S và cánh 15 inch.
-    \item \textbf{Số lượng:} 4 chiếc, trong đó hai động cơ quay CW và hai quay CCW theo quy ước của Quad X.
-    \item \textbf{Nguồn mua và giá:} TQ, đặt trên Taobao qua đơn vị trung gian về Việt Nam, 4.300.000 đồng cho bộ bốn chiếc.
-\end{itemize}
-
-\begin{figure}[H]
+\newcommand{\oLK}[3]{\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[height=2.6cm,width=\linewidth,keepaspectratio]{#1}\caption{#2}\label{#3}\end{subfigure}}
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[height=4.5cm]{figures/chuong5/dongco_sunnysky_x4112s_400kv.jpg}
-    \caption{Động cơ SunnySky X4112S-11 KV400.}
-    \label{fig:S5_motor}
+    \oLK{figures/linhkien/pixhawk_6c_mini.jpg}{FC và PM02 V3}{fig:S5_fc}\hfill
+    \oLK{figures/linhkien/gps_holybro_m10.jpg}{GPS M10}{fig:S5_gps}\hfill
+    \oLK{figures/chuong5/dongco_sunnysky_x4112s_400kv.jpg}{Động cơ X4112S}{fig:S5_motor}\hfill
+    \oLK{figures/linhkien/esc_hobbywing_xrotor_40a.jpg}{ESC XRotor 40A}{fig:S5_esc}\\[2mm]
+    \oLK{figures/chuong5/pin_lipo_gens_ace_6s_6000.png}{Pin Gens Ace 6S}{fig:S5_battery}\hfill
+    \oLK{figures/linhkien/tay_radiomaster_pocket.jpg}{Tay Pocket ELRS}{fig:S5_tx}\hfill
+    \oLK{figures/linhkien/rx_betafpv_superd.jpg}{RX SuperD}{fig:S5_rx}\hfill
+    \oLK{figures/linhkien/khung_tarot_iron_man_650.jpg}{Khung Tarot 650}{fig:S5_frame}\\[2mm]
+    \oLK{figures/linhkien/canh_eolo_1555.jpg}{Cánh EOLO 1555}{fig:S5_prop}\hspace{0.08\textwidth}
+    \oLK{figures/linhkien/sac_gens_ace_imars_s100.jpg}{Sạc iMars S100}{fig:S5_charger}\hspace{0.08\textwidth}
+    \oLK{figures/linhkien/pdb_matek_hex_12s.jpg}{PDB-HEX 12S}{fig:S5_pdb}
+    \caption{Các linh kiện chính của drone.}
+    \label{fig:S5_linhkien}
 \end{figure}
-
-\subsection{ESC Hobbywing XRotor 40A COB 2--6S (không BEC)}
-
-ESC (\textit{Electronic Speed Controller}) là mạch điều tốc cho động cơ, nhận lệnh từ FC và điều chỉnh tốc độ quay tương ứng. Drone dùng bốn ESC, mỗi động cơ một ESC.
-
-\begin{itemize}
-    \item \textbf{Thông số:} dòng liên tục 40 A, đỉnh 60 A, dùng pin 2--6S; tín hiệu ga đến 621 Hz, không hỗ trợ OneShot và không có telemetry từ ESC \cite{hobbywing_xrotor40a}.
-    \item \textbf{Không BEC:} BEC (\textit{Battery Eliminator Circuit}) là mạch hạ áp lấy nguồn trực tiếp từ pin. Loại ESC này không có BEC, nguồn cho FC được cấp từ module PM02 V3.
-    \item \textbf{Nguồn mua và giá:} VN, 1.435.200 đồng cho bốn chiếc.
-\end{itemize}
-
-\hinhLinhKien{esc_hobbywing_xrotor_40a.jpg}{ESC Hobbywing XRotor 40A COB 2--6S.}{fig:S5_esc}
-
-\subsection{Pin LiPo Gens Ace 6S 6000 mAh 75C XT90}
-
-Pin LiPo của hãng Gens Ace (logo ACE) cấp nguồn cho toàn bộ drone.
-
-\begin{itemize}
-    \item \textbf{Cấu hình:} sáu cell nối tiếp (6S1P), điện áp danh định 22,2 V (đầy 25,2 V), dung lượng 6000 mAh, hệ số xả 75C, đầu cắm XT90; năng lượng 133,2 Wh.
-    \item \textbf{Kích thước và khối lượng:} 158 $\times$ 48 $\times$ 53 mm, 817 g ($\pm$15 g) theo công bố của hãng. Pin vừa với gá treo pin của khung Tarot 650.
-    \item \textbf{Thời gian bay dự kiến:} theo ghi chú của nhóm trong BOM, dung lượng này cho khoảng 10--12 phút khi mang tải 1 kg; thời gian bay thực tế được đánh giá ở Chương~\ref{chap:thuc_nghiem}.
-    \item \textbf{Nguồn mua và giá:} TQ, đặt trên Taobao, 2.700.000 đồng.
-\end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=5.5cm]{figures/chuong5/pin_lipo_gens_ace_6s_6000.png}
-    \caption{Pin LiPo Gens Ace 6S 6000 mAh 75C XT90 và kích thước.}
-    \label{fig:S5_battery}
-\end{figure}
-
-\subsection{Tay điều khiển RadioMaster Pocket ELRS}
-
-Tay điều khiển (TX -- \textit{Transmitter}) dùng để người bay điều khiển drone từ xa.
-
-\begin{itemize}
-    \item \textbf{Chức năng:} đầy đủ các kênh điều khiển bay cơ bản, hỗ trợ failsafe an toàn khi mất liên kết.
-    \item \textbf{Giao thức:} bản ELRS (ExpressLRS), phải chọn đúng hệ sóng ELRS khi đặt mua để tương thích với máy thu.
-    \item \textbf{Lưu ý khi mua:} TX và RX nên mua chung một shop.
-    \item \textbf{Nguồn mua và giá:} TQ, 2.000.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{tay_radiomaster_pocket.jpg}{Tay điều khiển RadioMaster Pocket ELRS.}{fig:S5_tx}
-
-\subsection{Máy thu BetaFPV SuperD 2,4 GHz True Diversity}
-
-Máy thu (RX -- \textit{Receiver}) nhận tín hiệu từ tay điều khiển và chuyển cho FC.
-
-\begin{itemize}
-    \item \textbf{Đặc điểm:} hai anten diversity giúp tăng cường độ tín hiệu, bảo đảm đường truyền liên tục và thông suốt.
-    \item \textbf{Kết nối:} dùng giao thức CRSF, nối với cổng TELEM2 của FC.
-    \item \textbf{Nguồn mua và giá:} TQ, 500.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{rx_betafpv_superd.jpg}{Máy thu BetaFPV SuperD 2,4 GHz True Diversity.}{fig:S5_rx}
-
-\subsection{Khung Tarot Iron Man 650 TL65B01}
-
-Khung là phần cơ khí chịu lực, gắn toàn bộ động cơ, ESC, pin và FC.
-
-\begin{itemize}
-    \item \textbf{Kích thước:} cấu hình Quad X, đường chéo cơ sở 650 mm (hai động cơ kề nhau cách khoảng $650/\sqrt{2} \approx 460$ mm), chiều cao tổng 22 cm, nặng 476 g.
-    \item \textbf{Cấu tạo:} khung carbon 3K, tay gập, càng đáp gập, có ray gimbal để bắt khay tải và gá treo pin.
-    \item \textbf{Bộ gồm:} 4 tay, 2 tấm khung trên và dưới, 4 càng đáp, 4 bộ gá ESC -- động cơ và 2 thanh ngang để buộc pin.
-    \item \textbf{Nguồn mua và giá:} VN, 2.726.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{khung_tarot_iron_man_650.jpg}{Khung Tarot Iron Man 650 TL65B01.}{fig:S5_frame}
-
-\subsection{Cánh quạt EOLO 1555}
-
-\begin{itemize}
-    \item \textbf{Thông số:} đường kính 15 inch, bước cánh 5,5 inch (15$\times$5,5).
-    \item \textbf{Số lượng:} 2 cặp, mỗi cặp gồm một cánh CW (quay cùng chiều kim đồng hồ) và một cánh CCW (quay ngược chiều kim đồng hồ), đủ cho bốn động cơ.
-    \item \textbf{Lưu ý:} cần kiểm tra kẹp cánh và khe hở giữa cánh với khung trước khi bay.
-    \item \textbf{Nguồn mua và giá:} TQ, 820.000 đồng cho hai cặp.
-\end{itemize}
-
-\hinhLinhKien{canh_eolo_1555.jpg}{Cánh quạt EOLO 15$\times$5,5 inch.}{fig:S5_prop}
-
-\subsection{Bộ sạc Gens Ace iMars S100 AC 100 W 2--6S}
-
-\begin{itemize}
-    \item \textbf{Chức năng:} sạc pin LiPo 6S 6000 mAh của drone (25,2 V khi đầy, hệ số xả 75C).
-    \item \textbf{Thời gian sạc:} khoảng 1,5--2 giờ để đầy pin.
-    \item \textbf{Nguồn mua và giá:} TQ, 940.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{sac_gens_ace_imars_s100.jpg}{Bộ sạc Gens Ace iMars S100 AC 100 W.}{fig:S5_charger}
-
-\subsection{Mạch chia nguồn Matek PDB-HEX 12S}
-
-\begin{itemize}
-    \item \textbf{Chức năng:} chia nguồn từ module PM02 V3 ra bốn cặp dây dương -- âm cấp cho bốn ESC.
-    \item \textbf{Đặc điểm:} 6--60 V, 140 A liên tục toàn mạch, mỗi cặp pad ESC 60 A liên tục; có tụ 63 V 390 $\mu$F lọc gai áp. Nhóm chỉ dùng chức năng chia nguồn, không dùng BEC và cảm biến dòng trên mạch (lý do ở Mục~\ref{sec:S3_chon_linh_kien}).
-    \item \textbf{Nguồn mua và giá:} VN, 470.000 đồng.
-\end{itemize}
-
-\hinhLinhKien{pdb_matek_hex_12s.jpg}{Mạch chia nguồn Matek PDB-HEX 12S.}{fig:S5_pdb}
 
 \subsection{Linh kiện phụ và phụ kiện}
 
 Ngoài các linh kiện chính, nhóm dùng thêm vật tư đi dây, đầu nối và vật tư cố định. Bảng~\ref{tab:S5_phu} liệt kê các linh kiện phụ đã mua hoặc có sẵn và đã dùng khi lắp ráp, lấy từ sheet \textit{DS Linh kiện phụ} và hóa đơn mua hàng của nhóm.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \caption{Linh kiện phụ và phụ kiện.}
 \label{tab:S5_phu}

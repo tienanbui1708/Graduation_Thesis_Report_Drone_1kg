@@ -1,0 +1,249 @@
+\appendixtitleon
+\appendixtitletocon
+
+\begin{appendices}
+\setcounter{chapter}{3}
+\chapter{Chi tiết mô phỏng}
+\vspace{-0.8cm}
+\label{apd:A4}
+
+Phụ lục này tập hợp các bảng và hình chi tiết của Chương~\ref{chap:mo_phong}. Số liệu lấy từ các lần chạy ngày 06--07/12/2026.
+
+\section{Mô hình và bộ tham số}
+
+\begin{table}[H]
+\centering
+\caption{Thông số của mô hình SITL và căn cứ.}
+\label{tab:S4_mo_hinh}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\hline
+\textbf{Thông số} & \textbf{Giá trị} & \textbf{Căn cứ} \\ \hline
+Lực đẩy tối đa mỗi động cơ & 3,29 kgf ở 25 V & Bảng thử X4112S KV400 với cánh 15$\times$5,5 (Mục~\ref{sec:S3_tinhtoan}) \\ \hline
+Ga treo của mô hình (\texttt{hoverThrOut}) & $m/(4\times3{,}29)$: 0,220 (2,9 kg) đến 0,296 (3,9 kg) & Khi treo, tổng lực đẩy bằng trọng lượng \\ \hline
+Dòng treo tham chiếu & 20 A ở 3,9 kg, tỉ lệ $m^{1{,}5}$ & Công suất treo 445 W ở 22,2 V (Mục~\ref{sec:S3_congsuat}); theo lý thuyết động lượng, công suất treo tỉ lệ $T^{3/2}$ \\ \hline
+Pin & 6S, 25,2 V đầy, 6,0 Ah; nội trở 0,01 $\Omega$ & Pin Gens Ace 6S 6000 mAh; nội trở là giả định, chưa đo \\ \hline
+Lực cản (\texttt{refAngle}) & 36,2$^\circ$ ở 10 m/s & Hiệu chỉnh để khi lặng gió bay 4 m/s drone nghiêng 8,5$^\circ$, gồm lực cản thân ($\propto v^2$) và lực cản động lượng cánh quạt \\ \hline
+Mô-men quán tính & $[0{,}103;\ 0{,}103;\ 0{,}206]$ kg$\cdot$m$^2$, chung cho mọi mức tải & Giá trị SITL tự tính cho 3,9 kg; giả định, chưa đo \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{4.5cm}|}
+\caption{Bộ tham số cơ sở dùng trong mô phỏng.}
+\label{tab:S4_param} \\
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ý nghĩa} & \textbf{Căn cứ} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tham số} & \textbf{Giá trị} & \textbf{Ý nghĩa} & \textbf{Căn cứ} \\ \hline
+\endhead
+\texttt{FRAME\_CLASS} & 1 & Loại khung: quad & 4 rotor \\ \hline
+\texttt{FRAME\_TYPE} & 1 & Bố trí: X & Quy ước Hình~\ref{fig:S2_quadx} \\ \hline
+\texttt{MOT\_THST\_EXPO} & 0,7 & Độ cong của đường lực đẩy theo ga, tham số $e$ trong \eqref{eq:S2_thst_expo} & ArduPilot gợi ý 0,65 cho cánh 10 inch và 0,75 cho cánh 20 inch \cite{ardupilot_thrust_scaling}; nội suy cho cánh 15 inch \\ \hline
+\texttt{MOT\_BAT\_VOLT\_MAX} & 25,2 V & Điện áp pin đầy để bù lực đẩy theo áp & $6\times4{,}2$ V \\ \hline
+\texttt{MOT\_BAT\_VOLT\_MIN} & 19,8 V & Điện áp pin thấp nhất để bù & $6\times3{,}3$ V \\ \hline
+\texttt{MOT\_BAT\_CURR\_MAX} & 60 A & Giới hạn tổng dòng & Dòng liên tục định mức của PM02 V3 (Mục~\ref{sec:S3_gioihan_dong}) \\ \hline
+\texttt{BATT\_CAPACITY} & 6000 mAh & Dung lượng pin & Gens Ace 6S 6000 mAh \\ \hline
+\texttt{BATT\_LOW\_VOLT} & 21,0 V & Ngưỡng pin yếu & $6\times3{,}5$ V/cell khi có tải \\ \hline
+\texttt{BATT\_FS\_LOW\_ACT} & 2 & Hành động khi pin yếu: RTL & Bảng~\ref{tab:S3_failsafe} \\ \hline
+\texttt{BATT\_CRT\_VOLT} & 20,4 V & Ngưỡng pin cạn & $6\times3{,}4$ V/cell \\ \hline
+\texttt{BATT\_FS\_CRT\_ACT} & 1 & Hành động khi pin cạn: LAND & Bảng~\ref{tab:S3_failsafe} \\ \hline
+\texttt{FS\_THR\_ENABLE} & 1 & Mất sóng điều khiển thì RTL & Bảng~\ref{tab:S3_failsafe} \\ \hline
+\texttt{FENCE\_ENABLE} & 1 & Bật hàng rào địa lý & Yêu cầu FR5 \\ \hline
+\texttt{FENCE\_TYPE} & 3 & Rào theo độ cao tối đa và theo vòng tròn quanh H & Giới hạn độ cao và bán kính nhiệm vụ \\ \hline
+\texttt{FENCE\_RADIUS} & 300 m & Bán kính rào & Bán kính danh định của nhiệm vụ \\ \hline
+\texttt{FENCE\_ALT\_MAX} & 30 m & Trần độ cao & Độ cao nhiệm vụ không quá 30 m AGL \\ \hline
+\texttt{FENCE\_ACTION} & 1 & Chạm rào thì RTL, hoặc LAND nếu không RTL được & Bảng~\ref{tab:S3_failsafe} \\ \hline
+\texttt{WPNAV\_SPEED} & 400 cm/s & Tốc độ ngang khi bay theo điểm & Tốc độ hành trình 3--5 m/s \\ \hline
+\texttt{RTL\_ALT} & 2500 cm & Độ cao bay về khi RTL & 25 m, thấp hơn trần 30 m \\ \hline
+\texttt{SCR\_ENABLE} & 1 & Bật script Lua & Dùng cho script thả tải và cảnh báo (Mục~\ref{sec:S4_lua}) \\ \hline
+\end{longtable}
+
+\section{Danh sách bài mô phỏng}
+
+\begin{longtable}{|p{1.3cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{4.6cm}|}
+\caption{Các bài mô phỏng và tiêu chí đạt.}
+\label{tab:S4_kich_ban} \\
+\hline
+\textbf{Bài} & \textbf{Tên} & \textbf{Drone làm gì} & \textbf{Tiêu chí đạt} \\ \hline
+\endfirsthead
+\hline
+\textbf{Bài} & \textbf{Tên} & \textbf{Drone làm gì} & \textbf{Tiêu chí đạt} \\ \hline
+\endhead
+MP1.1 & Treo 10 m & GUIDED, Arm, cất cánh 10 m, treo, hạ cánh & Ga treo khớp lý thuyết; độ cao dao động vài cm \\ \hline
+MP1.2 & PWM theo động tác & Lên 20 m, bay 8 động tác: lên, xuống, tiến, lùi, ngang phải, ngang trái, xoay phải, xoay trái & Dấu hiệu số PWM chính đúng như Bảng~\ref{tab:S2_chuyen_dong} \\ \hline
+MP1.3 & Nghiêng giữ độ cao & Lên 20 m, giữ nghiêng 10$^\circ$, 20$^\circ$, 30$^\circ$ & Lực đẩy lệch $1/\cos\theta$ dưới 5\% \\ \hline
+MP1.4 & Ga treo theo tải & Treo với tải 0; 0,25; 0,5; 0,75; 1 kg & Ga treo tăng đều, khoảng 0,075 mỗi kg \\ \hline
+MP1.5 & Nhiệm vụ chuẩn & AUTO: cất cánh 25 m, bay tới D cách 250 m, hạ xuống 4 m, thả tải, chờ 3 s, lên 25 m, RTL & Đạt 7/7 tiêu chí ở Bảng~\ref{tab:S4_mission} \\ \hline
+MP1.6 & Failsafe & 6 chuyến, mỗi chuyến một sự cố: mất RC, pin yếu, pin cạn, ra ngoài bán kính rào, vượt trần rào, bay thẳng vào rào & Phản ứng đúng Bảng~\ref{tab:S3_failsafe} \\ \hline
+MP1.7 & Gió & Lặng gió, gió 5 m/s có giật, gió 7 m/s đều; treo rồi bay 100 m ngược gió & Không vượt góc nghiêng giới hạn 30$^\circ$ khi treo \\ \hline
+MP1.8 & Băng thông MAVLink & Treo, đo tần số và kích thước từng loại bản tin & Tham khảo cho phương án telemetry sau này \\ \hline
+MP1.9 & Script Lua & Nạp \texttt{tha\_tai.lua} và \texttt{canh\_bao.lua}, bay nhiệm vụ không có lệnh thả tải & Script tự thả ở D, tự RTL, cảnh báo đúng; 7/7 tiêu chí MP1.5 \\ \hline
+MP2.1 & Treo và kiểm chéo trên Gazebo & Như MP1.4 trên vật lý Gazebo; chạy lại MP1.2, MP1.3, MP1.7 & PWM treo khớp dự đoán lý thuyết; dấu và xu hướng khớp Tầng 1 \\ \hline
+MP2.2 & Tải lệch tâm & Treo với tải 1 kg lệch 0--2 cm theo phương dọc, ngang và chéo & Tỉ số lực đẩy hai cặp động cơ khớp cân bằng mô-men; thân vẫn nằm ngang \\ \hline
+MP2.3 & Thả tải thật & Nhiệm vụ MP1.5, khối tải 1 kg rời khỏi drone ở D & Drone giữ độ cao khi mất tải; 6/6 tiêu chí (trừ pin) \\ \hline
+MP3.1 & Bay bằng ROS 2 & Cất cánh 10 m, treo, hạ cánh; mọi lệnh bay qua ROS 2 & Hoàn thành chuỗi lệnh \\ \hline
+MP3.2 & Nhiệm vụ bằng 3 node & Kịch bản MP1.5 do node ROS 2 điều khiển, trên SITL và Gazebo & Đạt các tiêu chí MP1.5; trạng thái cuối \texttt{XONG} \\ \hline
+MP3.3 & ROS 2 và failsafe & MP3.2, gây mất RC hoặc pin yếu giữa đường & Node nhường quyền, ArduPilot tự RTL \\ \hline
+\end{longtable}
+
+\section{Kết quả chi tiết Tầng 1}
+
+\begin{table}[H]
+\centering
+\caption{Ga treo, dòng và công suất treo theo khối lượng (MP1.4, SITL).}
+\label{tab:S4_tai}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Tải} & \textbf{$m$} & \textbf{Ga} & \textbf{Lý} & \textbf{PWM} & \textbf{Dòng} & \textbf{Công} & \textbf{Thời gian} \\
+\textbf{(kg)} & \textbf{(kg)} & \textbf{treo} & \textbf{thuyết} & \textbf{($\mu$s)} & \textbf{(A)} & \textbf{suất (W)} & \textbf{bay (phút)} \\ \hline
+0 & 2,90 & 0,227 & 0,220 & 1465 & 11,4 & 285 & 25,2 \\ \hline
+0,25 & 3,15 & 0,246 & 0,239 & 1483 & 13,0 & 322 & 22,2 \\ \hline
+0,5 & 3,40 & 0,266 & 0,258 & 1502 & 14,6 & 361 & 19,8 \\ \hline
+0,75 & 3,65 & 0,286 & 0,277 & 1520 & 16,2 & 402 & 17,7 \\ \hline
+1,0 & 3,90 & 0,306 & 0,296 & 1537 & 18,0 & 444 & 16,0 \\ \hline
+\end{tabular}
+\end{table}
+
+\hinhMoPhong{mp14_treo_theo_tai.png}{Ga treo và PWM treo theo khối lượng (MP1.4).}{fig:S4_tai}
+
+\begin{table}[H]
+\centering
+\caption{Các hiệu số PWM dùng để kiểm tra bộ trộn động cơ.}
+\label{tab:S4_hieu_so}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{3cm}|p{5.2cm}|p{5.4cm}|}
+\hline
+\textbf{Hiệu số} & \textbf{Công thức} & \textbf{Động tác làm hiệu số dương} \\ \hline
+Tổng ga & $(M_1+M_2+M_3+M_4)/4$ & Bay lên \\ \hline
+Sau $-$ trước & $(M_2+M_4)/2 - (M_1+M_3)/2$ & Tiến (chúi mũi) \\ \hline
+Trái $-$ phải & $(M_2+M_3)/2 - (M_1+M_4)/2$ & Sang phải \\ \hline
+CCW $-$ CW & $(M_1+M_2)/2 - (M_3+M_4)/2$ & Xoay mũi sang phải \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Hiệu số PWM chính theo động tác (MP1.2), lúc tăng tốc / lúc bay đều, đơn vị $\mu$s.}
+\label{tab:S4_pwm_dong_tac}
+\renewcommand{\arraystretch}{1.2}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Động tác} & \textbf{Hiệu số chính} & \textbf{SITL} & \textbf{Gazebo} \\ \hline
+Lên / xuống & Tổng ga & $+34/+4$ ; $-34/-7$ & $+50/+20$ ; $-54/-27$ \\ \hline
+Tiến / lùi & Sau $-$ trước & $+2/0$ ; $-3/0$ & $+11/+16$ ; $-10/-16$ \\ \hline
+Ngang phải / trái & Trái $-$ phải & $+2/0$ ; $-3/0$ & $+12/+16$ ; $-10/-16$ \\ \hline
+Xoay phải / trái & CCW $-$ CW & $+185/+55$ ; $-183/-54$ & $+100/+59$ ; $-83/-28$ \\ \hline
+\end{tabular}}
+\end{table}
+
+\hinhMoPhong{mp12_pwm_dong_tac.png}{PWM bốn động cơ trong tám động tác (MP1.2, SITL). Vùng tô xám là thời gian thực hiện động tác.}{fig:S4_dong_tac}
+
+\begin{table}[H]
+\centering
+\caption{Lực đẩy khi nghiêng giữ độ cao so với $1/\cos\theta$ (MP1.3).}
+\label{tab:S4_nghieng}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Góc lệnh} & \textbf{$1/\cos\theta$} & \multicolumn{2}{c|}{\textbf{SITL}} & \multicolumn{3}{c|}{\textbf{Gazebo}} \\ \cline{3-7}
+ & & \textbf{Lực đẩy} & \textbf{Lệch} & \textbf{Góc đo} & \textbf{Lực đẩy} & \textbf{Lệch} \\ \hline
+10$^\circ$ & 1,015 & 1,013 & $-0{,}2\%$ & 9,6$^\circ$ & 1,027 & $+1{,}3\%$ \\ \hline
+20$^\circ$ & 1,064 & 1,036 & $-2{,}7\%$ & 19,0$^\circ$ & 1,105 & $+4{,}4\%$ \\ \hline
+30$^\circ$ & 1,155 & 1,116 & $-3{,}3\%$ & 28,5$^\circ$ & 1,249 & $+9{,}8\%$ \\ \hline
+\end{tabular}
+\end{table}
+
+\hinhMoPhong{mp13_luc_day_theo_goc.png}{Lực đẩy đo được so với đường $1/\cos\theta$ khi giữ nghiêng (MP1.3, SITL).}{fig:S4_nghieng}
+
+\hinhMoPhong{mp17_gio.png}{Góc nghiêng khi treo và khi bay ngược gió theo điều kiện gió (MP1.7, SITL).}{fig:S4_gio}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm thử script Lua trên SITL (MP1.9).}
+\label{tab:S4_lua}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|c|>{\raggedright\arraybackslash}p{3.4cm}|c|}
+\hline
+\textbf{Kiểm tra} & \textbf{Đo được} & \textbf{Yêu cầu} & \textbf{Đánh giá} \\ \hline
+Hai script nạp trên FC & Có / có & Cả hai báo sẵn sàng & Đạt \\ \hline
+Cảnh báo ga treo khi đặt tạm \texttt{MOT\_THST\_HOVER} = 0,65 & 0,5 s & $\le$ 5 s & Đạt \\ \hline
+Cảnh báo pin khi điện áp có tải dưới ngưỡng & 0,5 s & $\le$ 3 s & Đạt \\ \hline
+Tự thả tải tại D & Có & Có & Đạt \\ \hline
+Tự RTL sau khi thả & 3,0 s & 3 $\pm$ 1 s & Đạt \\ \hline
+Thả tay bằng công tắc RC 7 & Tức thì & Có thông báo, servo 1900 $\mu$s & Đạt \\ \hline
+\end{tabular}
+\end{table}
+
+\hinhMoPhong{mp_lua_mission.png}{Quỹ đạo và độ cao của nhiệm vụ thả tải do script Lua điều khiển (MP1.9).}{fig:S4_lua}
+
+\section{Kết quả chi tiết Tầng 2 và Tầng 3}
+
+\hinhMoPhong{mp21_luc_day_theo_goc_gazebo.png}{Lực đẩy khi giữ nghiêng trên Gazebo so với đường $1/\cos\theta$ (MP2.1).}{fig:S4_nghieng_gz}
+
+\begin{table}[H]
+\centering
+\caption{PWM khi tải 1 kg lệch tâm (MP2.2, Gazebo).}
+\label{tab:S4_lech_tam}
+\renewcommand{\arraystretch}{1.2}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Lệch (trước, phải)} & \textbf{PWM M1/M2/M3/M4 ($\mu$s)} & \textbf{Chênh so với giữa} & \textbf{Tỉ số trước/sau} & \textbf{Tỉ số phải/trái} \\
+ & & \textbf{($\mu$s)} & \textbf{đo / lý thuyết} & \textbf{đo / lý thuyết} \\ \hline
+(0, 0) cm & 1549 / 1549 / 1549 / 1549 & 0 / 0 / 0 / 0 & 1,0000 / 1,0000 & 1,0000 / 1,0000 \\ \hline
+(1, 0) cm & 1552 / 1546 / 1552 / 1546 & $+3$ / $-3$ / $+3$ / $-3$ & 1,0228 / 1,0226 & 1,0000 / 1,0000 \\ \hline
+(2, 0) cm & 1555 / 1543 / 1555 / 1543 & $+6$ / $-6$ / $+6$ / $-6$ & 1,0454 / 1,0456 & 1,0000 / 1,0000 \\ \hline
+(0, 2) cm & 1555 / 1543 / 1543 / 1555 & $+6$ / $-6$ / $-6$ / $+6$ & 1,0000 / 1,0000 & 1,0457 / 1,0456 \\ \hline
+(2, 2) cm & 1561 / 1537 / 1549 / 1549 & $+12$ / $-12$ / 0 / 0 & 1,0456 / 1,0456 & 1,0456 / 1,0456 \\ \hline
+\end{tabular}}
+\end{table}
+
+\hinhMoPhong{mp22_lech_tam.png}{Chênh lệch PWM bốn động cơ theo vị trí tải lệch tâm (MP2.2).}{fig:S4_lech_tam}
+
+\begin{table}[H]
+\centering
+\caption{Trình tự trạng thái của mission\_node (MP3.2, SITL).}
+\label{tab:S4_trang_thai}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|p{4.4cm}|p{1.6cm}|p{7.6cm}|}
+\hline
+\textbf{Trạng thái} & \textbf{Thời điểm (s)} & \textbf{Hoạt động} \\ \hline
+\texttt{CHO\_DU\_LIEU}, \texttt{KIEM\_TRA} & 0,1--1,1 & Chờ dữ liệu vị trí và pin, kiểm tra trước khi bay \\ \hline
+\texttt{GUIDED}, \texttt{ARM} & 1,3--1,7 & Vào chế độ GUIDED, chờ Arm, ghi lại điểm H \\ \hline
+\texttt{CAT\_CANH} & 30,1 & Lên 20 m \\ \hline
+\texttt{BAY\_TOI\_D} & 43,3 & Bay 250 m, lên dần tới 25 m \\ \hline
+\texttt{HA\_XUONG} & 109,1 & Tới D, hạ xuống 4 m \\ \hline
+\texttt{THA\_TAI}, \texttt{CHO} & 125,3--125,6 & payload\_node thả tải, chờ 3 s \\ \hline
+\texttt{LEN\_LAI} & 128,7 & Lên lại 25 m \\ \hline
+\texttt{RTL}, \texttt{CHO\_HA\_CANH} & 140,1--140,5 & ArduPilot tự bay về H và hạ cánh \\ \hline
+\texttt{XONG} & 248,1 & Đã hạ cánh \\ \hline
+\texttt{NHUONG\_QUYEN} & -- & Khi có failsafe hoặc người lái đổi chế độ: node ngừng ra lệnh \\ \hline
+\texttt{HUY} & -- & Nhiệm vụ kết thúc không hoàn thành \\ \hline
+\end{tabular}
+\end{table}
+
+\hinhMoPhong{mp32_mission_ros2.png}{Quỹ đạo và độ cao của nhiệm vụ do ba node ROS 2 điều khiển (MP3.2, SITL).}{fig:S4_ros2}
+
+\section{Các lỗi phát hiện và đã sửa trong quá trình xây dựng}
+
+\begin{itemize}
+    \item \textbf{Tham số mất tác dụng trên bản phát triển của ArduPilot:} bản phát triển đổi tên tham số và bỏ qua tên cũ mà không báo lỗi; đã ghim SITL ở \texttt{Copter-4.6.3}.
+    \item \textbf{Drone nhẹ dao động:} do SITL tự giảm mô-men quán tính theo khối lượng; đã cố định quán tính cho mọi mức tải.
+    \item \textbf{GUIDED vượt tốc độ hành trình:} từ bản 4.6, GUIDED không giới hạn theo \texttt{WPNAV\_SPEED}; đã đặt \texttt{GUID\_OPTIONS} = 64.
+    \item \textbf{Chấm nhầm bài MP1.2:} cách chấm cũ lấy đỉnh trong 1,5 s đầu nên đôi khi bắt nhầm xung hãm ngược dấu; đã đổi sang trung bình trong pha tăng tốc góc và chạy lại đạt trên cả SITL và Gazebo.
+    \item \textbf{Node ROS 2 bị bỏ sót:} khi một lần chạy bị ngắt giữa chừng, node cũ vẫn trả lời dịch vụ thả tải và ghi đè số liệu của lần sau; script Tầng 3 nay dọn node, Agent, SITL và Gazebo cũ trước mỗi lần chạy.
+    \item \textbf{Xung đột cổng:} chạy bài tự động khi phiên bay tay còn mở làm SITL mới nối nhầm sang phiên cũ; các bài Tầng 1 nay dùng cổng riêng (5770--5773), Mission Planner xem bài tự động qua trạm chuyển tiếp cổng 5780.
+\end{itemize}
+
+
+\end{appendices}
