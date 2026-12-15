@@ -179,6 +179,18 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
+Ở trên máy chưa có TexLive, soạn bằng VSCode:
+Cách build:
+
+'''
+cd Report_Latex_Template
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+bibtex main
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+pdflatex -interaction=nonstopmode -file-line-error main.tex
+'''
+
+
 Báo cáo đã bật tài liệu tham khảo nên cần chạy `bibtex main` giữa hai lần chạy `pdflatex`. Sau khi biên dịch, kiểm tra mục lục, danh mục hình/bảng, số trang, các bảng dài, hình ảnh và các trang scan.
 
 Các dòng `\includepdf` trong `main.tex` vẫn đang được comment. Chỉ bỏ dấu `%` sau khi nhóm đã đặt đúng file scan của mình vào `Report_Latex_Template/PhieuScan/`.
