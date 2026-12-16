@@ -1,60 +1,8 @@
 % !TEX root = ../../main.tex
-\section{Các linh kiện của drone}
+\section{Vật tư và chi phí}
 \label{sec:S5_linhkien}
 
-Mục này giới thiệu các linh kiện trong bảng BOM của nhóm (sheet \textit{DS linh kiện drone chính}). Lý do chọn và phép kiểm tra tương thích của từng linh kiện được trình bày ở Chương~\ref{chap:thiet_ke} (Mục \ref{sec:S3_tuongthich}). Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao.
-
-\subsection{Linh kiện chính}
-
-Bảng~\ref{tab:S5_chinh} tóm tắt 11 linh kiện chính theo sheet BOM, Hình~\ref{fig:S5_linhkien} là ảnh các linh kiện. Một số lưu ý khi mua và lắp:
-\begin{itemize}
-    \item FC được mua kèm module nguồn PM02 V3, bản không kèm GPS vì GPS mua riêng. GPS phải đặt lộ thiên trên cột, xa dây nguồn; module nhận về có còi nhưng không có nút an toàn dù trang nhà bán ghi có, nên đặt \texttt{BRD\_SAFETY\_DEFLT} = 0.
-    \item ESC không có BEC, nên nguồn 5,2 V cho FC lấy từ PM02 V3; ESC không hỗ trợ OneShot và không có telemetry \cite{hobbywing_xrotor40a}.
-    \item Tay điều khiển phải chọn đúng hệ sóng ELRS và nên mua cùng shop với máy thu.
-    \item Pin vừa gá treo pin của khung Tarot 650; theo ghi chú BOM, dung lượng này cho khoảng 10--12 phút khi mang tải 1 kg, thời gian thực tế đánh giá ở Chương~\ref{chap:thuc_nghiem}. Bộ sạc 100 W cần khoảng 1,5--2 giờ để sạc đầy.
-    \item Mạch PDB-HEX chỉ dùng chức năng chia nguồn, không dùng BEC và cảm biến dòng trên mạch (Mục~\ref{sec:S3_chon_linh_kien}).
-\end{itemize}
-
-\begin{table}[!htbp]
-\centering
-\caption{Các linh kiện chính của drone.}
-\label{tab:S5_chinh}
-\renewcommand{\arraystretch}{1.2}
-\small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{7.4cm}|c|c|}
-\hline
-\textbf{Linh kiện} & \textbf{Chức năng và thông số chính} & \textbf{SL} & \textbf{Nguồn} \\ \hline
-Pixhawk 6C Mini Model B + PM02 V3 & FC: STM32H743 480 MHz, hai IMU, khí áp kế, la bàn \cite{holybro_6cmini}; PM02 V3: 2--12S, 60 A liên tục, ra 5,2 V/3 A & 1 & VN \\ \hline
-GPS Holybro M10 V2 Standard & u-blox M10 và la bàn IST8310, cổng GPS1 \cite{holybro_m10} & 1 & VN \\ \hline
-SunnySky X4112S 400KV & Động cơ BLDC vỏ hở cho 6S và cánh 15 inch; hai CW, hai CCW & 4 & TQ \\ \hline
-Hobbywing XRotor 40A COB & ESC 40 A liên tục, 60 A đỉnh, 2--6S, không BEC & 4 & VN \\ \hline
-Gens Ace 6S 6000 mAh 75C & LiPo 6S1P 22,2 V, 133,2 Wh, XT90, 158 $\times$ 48 $\times$ 53 mm, 817 g & 1 & TQ \\ \hline
-RadioMaster Pocket ELRS & Tay điều khiển ExpressLRS 2,4 GHz & 1 & TQ \\ \hline
-BetaFPV SuperD & Máy thu ELRS hai anten diversity, CRSF qua TELEM2 & 1 & TQ \\ \hline
-Tarot Iron Man 650 TL65B01 & Khung carbon 3K Quad X 650 mm, tay và càng gập, ray gimbal, gá pin; 476 g & 1 & VN \\ \hline
-Cánh EOLO 1555 & Cánh 15 $\times$ 5,5 inch, mỗi cặp một CW và một CCW & 2 cặp & TQ \\ \hline
-Gens Ace iMars S100 & Sạc AC 100 W, 2--6S & 1 & TQ \\ \hline
-Matek PDB-HEX 12S & Chia nguồn 6--60 V, 140 A, tụ 390 $\mu$F lọc gai áp & 1 & VN \\ \hline
-\end{tabular}
-\end{table}
-
-\newcommand{\oLK}[3]{\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[height=2.6cm,width=\linewidth,keepaspectratio]{#1}\caption{#2}\label{#3}\end{subfigure}}
-\begin{figure}[!htbp]
-    \centering
-    \oLK{figures/linhkien/pixhawk_6c_mini.jpg}{FC và PM02 V3}{fig:S5_fc}\hfill
-    \oLK{figures/linhkien/gps_holybro_m10.jpg}{GPS M10}{fig:S5_gps}\hfill
-    \oLK{figures/chuong5/dongco_sunnysky_x4112s_400kv.jpg}{Động cơ X4112S}{fig:S5_motor}\hfill
-    \oLK{figures/linhkien/esc_hobbywing_xrotor_40a.jpg}{ESC XRotor 40A}{fig:S5_esc}\\[2mm]
-    \oLK{figures/chuong5/pin_lipo_gens_ace_6s_6000.png}{Pin Gens Ace 6S}{fig:S5_battery}\hfill
-    \oLK{figures/linhkien/tay_radiomaster_pocket.jpg}{Tay Pocket ELRS}{fig:S5_tx}\hfill
-    \oLK{figures/linhkien/rx_betafpv_superd.jpg}{RX SuperD}{fig:S5_rx}\hfill
-    \oLK{figures/linhkien/khung_tarot_iron_man_650.jpg}{Khung Tarot 650}{fig:S5_frame}\\[2mm]
-    \oLK{figures/linhkien/canh_eolo_1555.jpg}{Cánh EOLO 1555}{fig:S5_prop}\hspace{0.08\textwidth}
-    \oLK{figures/linhkien/sac_gens_ace_imars_s100.jpg}{Sạc iMars S100}{fig:S5_charger}\hspace{0.08\textwidth}
-    \oLK{figures/linhkien/pdb_matek_hex_12s.jpg}{PDB-HEX 12S}{fig:S5_pdb}
-    \caption{Các linh kiện chính của drone.}
-    \label{fig:S5_linhkien}
-\end{figure}
+Mười một linh kiện chính của drone và nguyên lý của từng thành phần đã được giới thiệu ở Mục~\ref{sec:S2_thanh_phan} (Bảng~\ref{tab:S2_linhkien}); lý do chọn và kiểm tra tương thích ở Mục~\ref{sec:S3_tuongthich}. Mục này bổ sung linh kiện phụ và tổng hợp chi phí theo bảng BOM của nhóm. Linh kiện được mua lẻ từ nhiều nguồn: trong nước (VN) và đặt từ Trung Quốc (TQ) qua sàn Taobao. Một số lưu ý khi mua: FC được mua kèm PM02 V3, bản không kèm GPS; tay điều khiển phải chọn đúng hệ sóng ELRS và nên mua cùng shop với máy thu; bộ sạc 100 W cần khoảng 1,5--2 giờ để sạc đầy pin.
 
 \subsection{Linh kiện phụ và phụ kiện}
 

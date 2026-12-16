@@ -311,7 +311,7 @@
 % --- Hình kết quả mô phỏng: \hinhMoPhong{tên file có đuôi}{chú thích}{nhãn} ---
 % Tự chèn ảnh figures/chuong4/<tên file> nếu file tồn tại; nếu chưa có thì hiện khung trống.
 \newcommand{\hinhMoPhong}[3]{%
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \IfFileExists{figures/chuong4/#1}{%
             \includegraphics[width=0.85\textwidth]{figures/chuong4/#1}%

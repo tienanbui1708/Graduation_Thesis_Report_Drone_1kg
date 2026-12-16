@@ -1,4 +1,4 @@
-\chapter{Chế tạo và hiện thực hệ thống}
+\chapter{Hiện thực Drone giai đoạn 1}
 \label{chap:hien_thuc}
 
 Chương này trình bày danh mục vật tư, quá trình lắp ráp, cấu hình firmware, hiệu chuẩn và các lỗi đã gặp cùng cách xử lý. Cấu hình được chốt ngày 18/10/2026; nhóm bắt đầu lắp ráp theo kịch bản lắp ráp từ ngày 19/11/2026 và đã hoàn thành lắp ráp, cấu hình và kiểm tra không cánh. Kết quả bay thử ban đầu được trình bày ở Chương~\ref{chap:thuc_nghiem}.
@@ -6,6 +6,7 @@ Chương này trình bày danh mục vật tư, quá trình lắp ráp, cấu h�
 \input{chapters/S5/S5_01_Linh_Kien}
 
 \section{Quy trình lắp ráp}
+\label{sec:S5_lap_rap}
 
 Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng linh kiện trên bàn, hàn và đấu dây nguồn, lắp cơ khí, đấu tín hiệu và cấp điện lần đầu, cấu hình Mission Planner, kiểm tra không cánh, rồi mới lắp cánh và bay thử. Cánh chỉ được lắp ở giai đoạn cuối, sau khi mọi bước kiểm tra không cánh đã đạt.
 
@@ -20,7 +21,7 @@ Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng l
 
 \subsection{Hệ thống nguồn}
 
-Chuỗi nguồn là: pin XT90, PM02 V3, mạch chia nguồn Matek PDB-HEX 12S, bốn ESC và bốn động cơ (Hình~\ref{fig:S3_wiring}). Trước khi cắt dây, nhóm lắp thử khung, tay và động cơ, đặt thử ESC, PM02 V3 và pin lên khung rồi mới đo chiều dài từng đoạn, chừa 1--2 cm để dây không bị căng khi gập tay.
+Nguồn được đấu theo thiết kế ở Hình~\ref{fig:S3_wiring}. Trước khi cắt dây, nhóm lắp thử khung, tay và động cơ, đặt thử ESC, PM02 V3 và pin lên khung rồi mới đo chiều dài từng đoạn, chừa 1--2 cm để dây không bị căng khi gập tay.
 
 \begin{enumerate}
     \item \textbf{PM02 V3:} phía OUT cắt bỏ đầu XT60, hàn thẳng hai dây 12AWG có sẵn vào pad đầu vào của PDB. Phía IN thay đầu XT60 bằng XT90 khớp với pin. Trong các lần thử trên bàn và trong nhà, nhóm nối pin qua đầu chuyển XT90 sang XT60 và đặt tạm \texttt{MOT\_BAT\_CURR\_MAX} = 30; đầu XT90 phải được hàn xong trước khi bay có tải ngoài trời.
@@ -35,16 +36,18 @@ Chuỗi nguồn là: pin XT90, PM02 V3, mạch chia nguồn Matek PDB-HEX 12S, b
 \begin{enumerate}
     \item Cố định ESC trên tay khung, bảo đảm thoáng khí.
     \item Động cơ có dây ba pha để trần, nên nhóm hàn đầu bullet 3,5 mm rồi nối với ESC. Đảo hai pha bất kỳ nếu chiều quay sai.
-    \item Nối dây tín hiệu ESC vào cổng I/O PWM OUT (MAIN) 1--4 của FC đúng thứ tự, chỉ nối tín hiệu và GND.
+    \item Nối dây tín hiệu ESC 1--4 vào FC theo đúng thứ tự trên Hình~\ref{fig:S3_wiring}.
 \end{enumerate}
 
 \subsection{FC, GPS và máy thu}
 
+Các khối được cắm vào FC theo việc gán cổng ở Mục~\ref{sec:S3_dien}.
+
 \begin{enumerate}
     \item Gắn FC ở tâm tấm trên bằng băng xốp, mũi tên hướng về phía trước (\texttt{AHRS\_ORIENTATION} = 0).
-    \item Lắp cột GPS, mũi tên GPS cùng hướng với FC, cách dây nguồn tối thiểu 15 cm. Cắm vào GPS1.
-    \item Nối SuperD vào TELEM2, chéo TX -- RX. Đặt hai anten vuông góc, tránh vật dẫn carbon.
-    \item Cắm cáp 6 chân từ PM02 V3 vào cổng POWER1. Cấu hình không dùng telemetry mặt đất, nên cổng TELEM1 để trống.
+    \item Lắp cột GPS, mũi tên GPS cùng hướng với FC.
+    \item Nối SuperD vào FC, chéo TX -- RX. Đặt hai anten vuông góc, tránh vật dẫn carbon.
+    \item Cắm cáp 6 chân từ PM02 V3 vào FC; cổng TELEM1 để trống.
 \end{enumerate}
 
 \section{Nạp và cấu hình firmware}
@@ -142,7 +145,7 @@ Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. L
 
 \section{Ghi và phân tích dữ liệu}
 
-Cấu hình cơ sở không dùng telemetry mặt đất, nên dữ liệu được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu.
+Dữ liệu bay được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu.
 
 \section{Khả năng mở rộng phần mềm}
 \label{sec:S5_mo_rong}

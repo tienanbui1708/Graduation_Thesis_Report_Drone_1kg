@@ -1,9 +1,8 @@
-\chapter{Cơ sở lý thuyết vật lý}
+\chapter{Cơ sở lý thuyết và các thành phần của drone}
 \label{chap:co_so_ly_thuyet}
 
-Chương này trình bày nền tảng lý thuyết để chọn cấu hình, lắp ráp và cấu hình drone: nguyên lý chuyển động, các định luật quyết định lực đẩy và công suất, động cơ, ESC, pin và nguồn; tiếp theo là phần Kỹ thuật Máy tính gồm kiến trúc FC, giao thức truyền thông, điều khiển và phần mềm ArduPilot; cuối chương là các nghiên cứu liên quan. Việc áp dụng các công thức để chọn linh kiện được trình bày ở Chương~\ref{chap:thiet_ke}.
-
 \section{Tổng quan về quadcopter}
+\label{sec:S2_dong_luc_hoc}
 
 Multirotor được phân loại theo số rotor (quad, hexa, octo) và cách bố trí (dạng $+$, dạng X, đồng trục). Quadcopter có ít rotor nhất trong các loại phổ biến nên cơ khí đơn giản, giá thành thấp, nhưng không có dự phòng: mất một động cơ thường dẫn đến mất điều khiển. Trong cấu hình X, bốn rotor nằm trên hai đường chéo; hai rotor trên cùng một đường chéo quay cùng chiều, hai đường chéo quay ngược chiều nhau. Nhờ đó mô-men phản lực của hai cặp triệt tiêu nhau khi treo, và drone không tự xoay quanh trục đứng.
 
@@ -63,23 +62,7 @@ Bảng~\ref{tab:S2_chuyen_dong} tóm tắt thay đổi lực đẩy của từng
     \end{tabular}
 \end{table}
 
-Trong thực tế FC không điều khiển từng động cơ theo bảng trên một cách rời rạc. Các lệnh lực đẩy tổng, roll, pitch và yaw được cộng chồng với nhau qua bộ trộn động cơ (mixer), trình bày ở Mục~\ref{sec:S2_dong_luc_hoc}.
-
-\section{Mô hình động lực học}
-\label{sec:S2_dong_luc_hoc}
-
-\subsection{Hệ quy chiếu}
-
-Mô hình dùng hệ quán tính NED (Bắc -- Đông -- Xuống) và hệ thân gắn với drone, trục $x_B$ hướng về mũi, $y_B$ sang phải, $z_B$ xuống dưới. Hướng của thân được mô tả bằng các góc Euler roll $\phi$, pitch $\theta$, yaw $\psi$ thông qua ma trận quay $R$ từ hệ thân sang hệ quán tính \cite{beard2012small}. Theo quy ước này, roll dương là nghiêng cánh phải xuống, pitch dương là ngóc mũi lên, yaw dương là xoay theo chiều kim đồng hồ khi nhìn từ trên xuống.
-
-\subsection{Lực và mô-men của rotor}
-
-Với tốc độ quay $\omega_i$, rotor $i$ sinh ra lực đẩy và mô-men cản \cite{mahony2012multirotor}:
-\begin{equation}
-    T_i = k_T\,\omega_i^2, \qquad Q_i = k_Q\,\omega_i^2
-    \label{eq:S2_rotor}
-\end{equation}
-trong đó $k_T$, $k_Q$ là các hệ số phụ thuộc hình học cánh và mật độ không khí. Đặt $l_x$, $l_y$ là khoảng cách từ trục động cơ đến các trục thân. Theo quy ước Hình~\ref{fig:S2_quadx}, tổng lực đẩy và các mô-men điều khiển là:
+Trong thực tế FC không điều khiển từng động cơ theo bảng trên một cách rời rạc. Mỗi rotor sinh lực đẩy $T_i = k_T\,\omega_i^2$ và mô-men cản $Q_i = k_Q\,\omega_i^2$ \cite{mahony2012multirotor}. Với $l_x$, $l_y$ là khoảng cách từ trục động cơ đến các trục thân và $k_m = k_Q/k_T$, tổng lực đẩy và ba mô-men điều khiển là:
 \begin{equation}
     \begin{bmatrix} T \\ \tau_\phi \\ \tau_\theta \\ \tau_\psi \end{bmatrix}
     =
@@ -89,45 +72,26 @@ trong đó $k_T$, $k_Q$ là các hệ số phụ thuộc hình học cánh và m
     l_x & -l_x & l_x & -l_x \\
     k_m & k_m & -k_m & -k_m
     \end{bmatrix}
-    \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix},
-    \qquad k_m = \frac{k_Q}{k_T}
+    \begin{bmatrix} T_1 \\ T_2 \\ T_3 \\ T_4 \end{bmatrix}
     \label{eq:S2_mixer}
 \end{equation}
-Hàng yaw mang dấu dương ở hai động cơ quay CCW (M1, M2) vì mô-men phản lực của chúng lên thân hướng theo chiều yaw dương. Nghịch đảo ma trận trong \eqref{eq:S2_mixer} chính là bộ trộn động cơ của FC: từ lực đẩy tổng và ba mô-men mong muốn, FC tính ra lực đẩy cần cho từng động cơ. Kết quả này khớp với Bảng~\ref{tab:S2_chuyen_dong}.
+Nghịch đảo ma trận này chính là bộ trộn động cơ (mixer) của FC: từ lực đẩy tổng và ba mô-men mong muốn, FC tính ra lực đẩy cần cho từng động cơ, khớp với Bảng~\ref{tab:S2_chuyen_dong}. Tải đặt lệch trọng tâm buộc một phần lực đẩy phải dùng để bù mô-men, làm giảm dự trữ điều khiển; vì vậy pin và tải được đặt gần trọng tâm.
 
-\subsection{Phương trình chuyển động}
+\section{Cơ sở vật lý cốt lõi}
 
-Áp dụng Newton -- Euler cho vật rắn khối lượng $m$, ma trận quán tính $J$ và vận tốc góc $\boldsymbol{\Omega}$:
-\begin{align}
-    m\,\dot{\mathbf{v}} &= m g\,\mathbf{e}_3 - T R\,\mathbf{e}_3 + \mathbf{F}_{\text{gió}} \\
-    J\,\dot{\boldsymbol{\Omega}} &= -\boldsymbol{\Omega}\times J\boldsymbol{\Omega} + \boldsymbol{\tau}
-\end{align}
-Khi treo, $T = mg$. Tải gắn cứng làm thay đổi $m$, $J$ và có thể làm lệch trọng tâm. Tải càng xa trọng tâm thì một phần lực đẩy càng bị dùng để bù mô-men, làm giảm dự trữ điều khiển và khiến một động cơ phải chạy mạnh hơn các động cơ còn lại. Đây là cơ sở của yêu cầu đặt pin và tải gần trọng tâm.
-
-\section{Cân bằng lực và tỷ số lực đẩy trên trọng lượng}
-
-\subsection{Định luật II Newton theo phương thẳng đứng}
+\subsection{Cân bằng lực và tỷ số lực đẩy trên trọng lượng}
 
 Khi thân nghiêng một góc $\theta$, chỉ thành phần $T\cos\theta$ của tổng lực đẩy chống lại trọng lực. Theo phương thẳng đứng:
 \begin{equation}
     T\cos\theta - mg - D_z = m\,a_z
     \label{eq:S2_newton}
 \end{equation}
-với $D_z$ là lực cản theo phương đứng, $a_z$ là gia tốc đứng. Khi treo ($\theta=0$, $D_z=0$, $a_z=0$), mỗi động cơ trong $n$ động cơ gánh lực $T_{\text{treo}} = mg/n$. Muốn bay ngang ở góc nghiêng $\theta$ mà vẫn giữ độ cao, tổng lực đẩy phải tăng lên $mg/\cos\theta$.
-
-\subsection{Tỷ số lực đẩy trên trọng lượng}
-
-Tỷ số lực đẩy trên trọng lượng (TWR) được định nghĩa:
+với $D_z$ là lực cản theo phương đứng, $a_z$ là gia tốc đứng. Khi treo, mỗi động cơ trong $n$ động cơ gánh lực $mg/n$. Tỷ số lực đẩy trên trọng lượng (TWR) được định nghĩa:
 \begin{equation}
     \mathrm{TWR} = \frac{\sum T_{i,\max}}{mg}
     \label{eq:S2_twr}
 \end{equation}
-TWR quyết định ba khả năng của drone, đều suy ra từ \eqref{eq:S2_newton}:
-\begin{itemize}
-    \item \textbf{Góc nghiêng lớn nhất còn giữ được độ cao:} $\cos\theta_{\max} = 1/\mathrm{TWR}$.
-    \item \textbf{Gia tốc leo lớn nhất:} $a_{\text{leo,max}} = (\mathrm{TWR}-1)\,g$.
-    \item \textbf{Dư lực cho điều khiển tư thế:} khi treo, mỗi động cơ chạy ở mức $1/\mathrm{TWR}$ lực tối đa. FC tạo mô-men bằng cách tăng một bên và giảm bên đối diện; nếu động cơ đã gần 100\% thì không còn khả năng sửa tư thế (bão hòa).
-\end{itemize}
+Từ \eqref{eq:S2_newton}, TWR quyết định ba khả năng: góc nghiêng lớn nhất còn giữ được độ cao thỏa $\cos\theta_{\max} = 1/\mathrm{TWR}$; gia tốc leo lớn nhất bằng $(\mathrm{TWR}-1)\,g$; mức lực khi treo bằng $1/\mathrm{TWR}$ lực tối đa, quyết định phần dư lực cho điều khiển tư thế (Bảng~\ref{tab:S2_twr}). Các phương pháp chọn hệ động lực thường lấy TWR khoảng 2 làm ngưỡng tối thiểu cho drone mang tải \cite{biczyski2020,bershadsky2016}. Cần phân biệt phần trăm lực đẩy và phần trăm ga: vì $T\propto\omega^2$, mức ga khi treo cao hơn phần trăm lực đẩy.
 
 \begin{table}[H]
     \centering
@@ -146,119 +110,116 @@ TWR quyết định ba khả năng của drone, đều suy ra từ \eqref{eq:S2_
     \end{tabular}
 \end{table}
 
-Các phương pháp chọn hệ động lực cho multirotor thường lấy TWR khoảng 2 làm ngưỡng tối thiểu cho drone mang tải: khi treo, động cơ chạy khoảng 50\% lực, phần còn lại dành cho chống gió, phanh và điều khiển tư thế \cite{biczyski2020,bershadsky2016}. Cần phân biệt phần trăm lực đẩy và phần trăm ga: vì $T\propto\omega^2$, mức ga khi treo cao hơn đáng kể so với phần trăm lực đẩy.
+\subsection{Lý thuyết động lượng cánh quạt}
 
-\section{Lý thuyết động lượng cánh quạt}
-
-\subsection{Mô hình đĩa tác động}
-
-Lý thuyết động lượng coi cánh quạt là một đĩa mỏng diện tích $A$ đẩy dòng khí xuống \cite{leishman2006principles,nasa_propeller}. Giả thiết dòng khí một chiều, không nén, phân bố đều trên đĩa và bỏ qua xoáy. Áp dụng bảo toàn khối lượng, động lượng và năng lượng, vận tốc cảm ứng tại đĩa $v_i$ và công suất lý tưởng để tạo lực đẩy $T$ khi treo trong không khí mật độ $\rho$ là:
+Lý thuyết động lượng coi cánh quạt là một đĩa mỏng diện tích $A$ đẩy dòng khí xuống, với dòng khí một chiều, không nén, phân bố đều \cite{leishman2006principles,nasa_propeller}. Vận tốc cảm ứng tại đĩa và công suất lý tưởng để tạo lực đẩy $T$ khi treo trong không khí mật độ $\rho$ là:
 \begin{equation}
     v_i = \sqrt{\frac{T}{2\rho A}}, \qquad
     P_{\text{lt}} = T\,v_i = \frac{T^{3/2}}{\sqrt{2\rho A}}
     \label{eq:S2_momentum}
 \end{equation}
-Ví dụ, một cánh 15 inch ($D = 0{,}381$ m, $A \approx 0{,}114$ m$^2$) tạo lực đẩy 9,57 N ở $\rho = 1{,}225$ kg/m$^3$ thì $v_i \approx 5{,}85$ m/s và $P_{\text{lt}} \approx 56$ W.
-
-\subsection{Tải trên đĩa và hệ số chất lượng}
-
-Từ \eqref{eq:S2_momentum}, công suất trên một đơn vị lực đẩy là $P_{\text{lt}}/T = \sqrt{\mathrm{DL}/(2\rho)}$, với tải trên đĩa $\mathrm{DL} = T/A$. Cùng một lực đẩy, đĩa càng lớn thì tải trên đĩa càng thấp và càng ít tốn điện. Vì vậy với bài toán mang tải, cánh đường kính lớn và động cơ KV thấp có lợi về hiệu suất. Đường kính cánh lại bị giới hạn bởi kích thước khung (Mục~\ref{sec:S2_canh}).
-
-Công suất thực tế lớn hơn công suất lý tưởng do tổn hao biên dạng, xoáy đầu cánh và tổn hao điện. Hệ số chất lượng (figure of merit, FoM) và công suất điện lấy từ pin được liên hệ:
+Cùng một lực đẩy, đĩa càng lớn thì càng ít tốn điện, nên bài toán mang tải ưu tiên cánh đường kính lớn và động cơ KV thấp. Công suất thực tế lớn hơn do tổn hao biên dạng, xoáy đầu cánh và tổn hao điện, được gộp qua hệ số chất lượng (FoM) và hiệu suất động cơ, ESC:
 \begin{equation}
     \mathrm{FoM} = \frac{P_{\text{lt}}}{P_{\text{trục}}}, \qquad
     P_{\text{điện}} = \frac{P_{\text{lt}}}{\mathrm{FoM}\cdot\eta_{\text{đc}}\,\eta_{\text{ESC}}}
     \label{eq:S2_fom}
 \end{equation}
-với $\eta_{\text{đc}}$, $\eta_{\text{ESC}}$ là hiệu suất động cơ và ESC. So sánh $P_{\text{lt}}$ với cột công suất trong bảng thử nghiệm của nhà sản xuất là cách kiểm tra số liệu hãng có hợp lý về vật lý hay không: tỷ số $P_{\text{lt}}/P_{\text{điện}}$ phải luôn nhỏ hơn 1.
-
-Vì $P \propto T^{3/2}$ và khi treo $T = mg$, công suất treo tỉ lệ với $m^{3/2}$. Tỷ số giữa hai trạng thái khối lượng:
+Tỷ số $P_{\text{lt}}/P_{\text{điện}}$ luôn nhỏ hơn 1, nên so sánh $P_{\text{lt}}$ với cột công suất trong bảng thử của hãng là cách kiểm tra số liệu hãng có hợp lý về vật lý. Vì khi treo $T = mg$, công suất treo tỉ lệ với $m^{3/2}$:
 \begin{equation}
     \frac{P_2}{P_1} = \left(\frac{m_2}{m_1}\right)^{3/2}
     \label{eq:S2_scale}
 \end{equation}
-Công thức này cho thấy thêm khối lượng (pin to hơn, tải nặng hơn) làm công suất tăng nhanh hơn tuyến tính.
+nghĩa là thêm khối lượng làm công suất tăng nhanh hơn tuyến tính. Mật độ không khí giảm khoảng 5\% ở 30$^\circ$C so với điều kiện chuẩn của bảng thử, nên lực đẩy tối đa cũng giảm tương ứng.
 
-\subsection{Mô hình hệ số cánh quạt}
+\subsection{Năng lượng và thời gian bay}
 
-Lực đẩy và mô-men cản của cánh thường được biểu diễn theo số vòng quay mỗi giây $n$ và đường kính $D$ \cite{quan2017}:
-\begin{equation}
-    T = C_T\,\rho\,n^2 D^4, \qquad Q = C_Q\,\rho\,n^2 D^5
-    \label{eq:S2_prop_coeff}
-\end{equation}
-với $C_T$, $C_Q$ là hệ số lực đẩy và hệ số mô-men của cánh. Đây là dạng cụ thể của \eqref{eq:S2_rotor}. Hệ quả: lực đẩy tỉ lệ với bình phương vòng quay, nên muốn gấp đôi lực đẩy thì vòng quay chỉ cần tăng khoảng $\sqrt{2}$ lần.
-
-\subsection{Ảnh hưởng của nhiệt độ không khí}
-
-Bảng thử nghiệm của hãng thường đo ở điều kiện chuẩn ($\rho \approx 1{,}225$ kg/m$^3$). Mật độ không khí $\rho = p/(R_{\text{kk}}\,T_{\text{kk}})$ giảm khi nhiệt độ tăng: ở 30$^\circ$C, $\rho$ giảm khoảng 5\%. Theo \eqref{eq:S2_prop_coeff}, cùng vòng quay thì lực đẩy giảm khoảng 5\%; theo \eqref{eq:S2_momentum}, cùng lực đẩy thì công suất treo tăng khoảng 2,6\%. Khi tính TWR cho khí hậu Việt Nam cần trừ phần suy giảm này.
-
-\section{Động cơ không chổi than, ESC và cánh quạt}
-
-\subsection{Động cơ BLDC}
-
-BLDC là động cơ từ trường vĩnh cửu, được chuyển mạch điện tử theo ba pha. Động cơ dùng cho drone thường là loại rotor ngoài (outrunner), ký hiệu cấu tạo dạng 24N22P, nghĩa là stator có 24 rãnh và rotor có 22 cực nam châm. Nhiều cực cho mô-men lớn ở vòng quay thấp, phù hợp quay trực tiếp cánh lớn mà không cần hộp số.
-
-Hằng số KV là số vòng/phút không tải trên mỗi volt. KV không phải công suất: KV thấp cho nhiều mô-men hơn trên mỗi ampe. Mô hình động cơ một chiều tương đương \cite{quan2017}:
-\begin{equation}
-    U = E + I\,R_m, \qquad E = \frac{N}{K_V}, \qquad
-    K_T \approx \frac{60}{2\pi K_V}, \qquad \tau = K_T\,(I - I_0)
-    \label{eq:S2_bldc}
-\end{equation}
-trong đó $U$ là điện áp đặt vào, $E$ là sức phản điện động, $N$ là vòng/phút, $R_m$ là điện trở cuộn dây, $I_0$ là dòng không tải, $K_T$ là hằng số mô-men (N$\cdot$m/A). Ví dụ với $K_V = 400$ v/ph/V thì $K_T \approx 0{,}024$ N$\cdot$m/A. Tổn hao đồng $I^2R_m$ biến thành nhiệt, là lý do động cơ có giới hạn dòng liên tục.
-
-\subsection{Bộ điều tốc điện tử}
-
-ESC nhận lệnh ga từ FC và tạo dòng ba pha cho động cơ. Cấu trúc gồm vi điều khiển, mạch lái cổng (gate driver), cầu ba pha sáu MOSFET và tụ lọc đầu vào. Với động cơ không có cảm biến vị trí, ESC dùng phương pháp đảo pha sáu bước: tại mỗi thời điểm cấp điện cho hai pha, đo sức phản điện động ở pha thứ ba để biết vị trí rotor và thời điểm chuyển bước tiếp theo. Tốc độ được điều chỉnh bằng độ rộng xung PWM tần số cao trên cầu MOSFET.
-
-Do ESC băm áp, dòng pin và dòng pha khác nhau. Bỏ qua tổn hao, bảo toàn công suất cho:
-\begin{equation}
-    U_{\text{pin}}\,I_{\text{pin}} = D\,U_{\text{pin}}\,I_{\text{pha}}
-    \quad\Rightarrow\quad I_{\text{pin}} = D\,I_{\text{pha}}
-    \label{eq:S2_esc_current}
-\end{equation}
-với $D$ là hệ số làm việc của PWM. Ở ga thấp, dòng pha qua MOSFET lớn hơn dòng đo ở pin; ở toàn ga $D\approx 1$ nên hai dòng bằng nhau. Vì vậy ESC được chọn theo dòng toàn ga của động cơ, kèm hệ số an toàn 1,2--1,5 cho xung dòng khi tăng ga đột ngột. Tổn hao dẫn trên MOSFET là $I^2R_{\text{DS(on)}}$: dòng tăng gấp đôi thì nhiệt tăng gấp bốn, nên dư dòng cũng là dư nhiệt.
-
-Tín hiệu ga từ FC là xung PWM chuẩn có độ rộng khoảng 1000--2000~$\mu$s, tương ứng từ không ga đến toàn ga, nên cần hiệu chuẩn dải ga để các ESC đáp ứng đồng nhất. ESC loại OPTO không có mạch BEC cấp 5~V ra đường tín hiệu, nên FC phải được cấp nguồn riêng. Firmware của ESC thương mại như Hobbywing là firmware đóng, chỉ cấu hình được ở mức nhà sản xuất cho phép; các firmware ESC mã nguồn mở như AM32 cho phép can thiệp sâu hơn nhưng cần kiểm thử kỹ trên bàn thử trước khi bay.
-
-\subsection{Cánh quạt và hình học khung}
-\label{sec:S2_canh}
-
-Cánh được ký hiệu theo đường kính và bước, ví dụ 15$\times$5,5 là đường kính 15 inch, bước 5,5 inch. Bước là quãng đường lý thuyết cánh tiến được sau một vòng quay. Đường kính ảnh hưởng chính đến lực đẩy và hiệu suất; bước cao cho tốc độ cao hơn nhưng tăng mô-men cản lên động cơ. Với drone mang tải bay chậm, thường ưu tiên đường kính lớn và bước vừa phải. Cánh lớn có quán tính lớn, làm đáp ứng chậm hơn và đòi hỏi khe hở đủ giữa các đĩa cánh. Số liệu trong bảng thử nghiệm của hãng chỉ dùng được khi đúng cỡ cánh đã đo.
-
-Với Quad X có trục cơ sở (khoảng cách chéo giữa hai động cơ đối diện) $L$, bốn động cơ nằm ở bốn góc hình vuông. Khoảng cách giữa hai động cơ kề nhau $s$ và khe hở giữa hai đầu cánh kề nhau $c$ là:
-\begin{equation}
-    s = \frac{L}{\sqrt{2}}, \qquad c = s - D
-    \label{eq:S2_clearance}
-\end{equation}
-Kinh nghiệm thực hành thường lấy $c \geq 10\%\,D$ để dòng khí hai cánh ít ảnh hưởng nhau và cánh không chạm nhau khi tay khung uốn. Ví dụ khung 650 mm cho $s \approx 460$ mm; với cánh 15 inch ($D = 381$ mm) khe hở còn khoảng 79 mm, tức 21\% đường kính cánh.
-
-\section{Pin LiPo và hệ thống nguồn}
-
-\subsection{Pin LiPo}
-
-Pin LiPo được đặc trưng bởi số cell nối tiếp (S), số nhánh song song (P), dung lượng $Q$ và hệ số xả C. Mỗi cell có điện áp danh định 3,7 V và đầy 4,2 V. Với pack 6S: điện áp danh định 22,2 V, đầy 25,2 V. Dòng xả định mức $I_{\max}=C\cdot Q$, năng lượng $E = V\cdot Q$.
-
-Thời gian treo được ước lượng:
+Pin có năng lượng $E = V\cdot Q$. Thời gian treo được ước lượng:
 \begin{equation}
     t = \frac{E\,(1-r)}{P}
     \label{eq:S2_endurance}
 \end{equation}
-với $r$ là tỷ lệ dự phòng (thường 20\%) và $P$ là công suất treo. Công thức này là ước lượng lạc quan, vì chưa tính sụt áp theo tải, suy giảm dung lượng, nhiệt và các pha cất cánh, leo, hạ cánh \cite{bauersfeld2022range}. Kết hợp với \eqref{eq:S2_scale}, pin to hơn chưa chắc bay lâu hơn tương ứng, vì khối lượng pin tăng kéo theo công suất treo tăng theo mũ 1,5.
+với $r$ là tỷ lệ dự phòng (thường 20\%) và $P$ là công suất treo. Đây là ước lượng lạc quan vì chưa tính sụt áp theo tải, suy giảm dung lượng, nhiệt và các pha cất cánh, hạ cánh \cite{bauersfeld2022range}. Kết hợp với \eqref{eq:S2_scale}, pin to hơn chưa chắc bay lâu hơn tương ứng.
 
-Với cùng công suất $P = U\cdot I$, điện áp cao thì dòng thấp, nên tổn hao trên dây và đầu nối ($I^2R$) giảm. Đây là lý do drone mang tải thường dùng pin nhiều cell. Pin có nội trở $R_{\text{trong}}$ nên khi xả dòng lớn, điện áp đầu cực sụt một lượng $\Delta U = I\,R_{\text{trong}}$. Vì vậy ngưỡng báo pin yếu và failsafe phải đặt theo điện áp khi có tải, không theo điện áp nghỉ.
+\section{Các thành phần của drone}
+\label{sec:S2_thanh_phan}
 
-\subsection{Module đo nguồn}
+Bảng~\ref{tab:S2_linhkien} liệt kê 11 linh kiện chính theo bảng BOM của nhóm, Hình~\ref{fig:S2_linhkien} là ảnh các linh kiện. Các mục con dưới đây nêu nguyên lý và đặc điểm của từng nhóm thành phần; lý do chọn từng linh kiện ở Chương~\ref{chap:thiet_ke}, giá và quá trình lắp ráp ở Chương~\ref{chap:hien_thuc}.
 
-Module nguồn (power module) nằm giữa pin và mạch chia nguồn, làm hai việc: đo điện áp, dòng điện để FC tính năng lượng đã dùng, và cấp nguồn 5 V ổn định riêng cho FC. Dòng được đo bằng một điện trở shunt rất nhỏ nối tiếp trên đường nguồn; điện áp rơi trên shunt được khuếch đại thành điện áp tương tự đưa vào bộ ADC của FC. Điện áp pin được đưa qua cầu chia áp. FC khôi phục giá trị thật bằng hai hệ số tỷ lệ:
+\begin{table}[!htbp]
+\centering
+\caption{Các linh kiện chính của drone.}
+\label{tab:S2_linhkien}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{7.4cm}|c|c|}
+\hline
+\textbf{Linh kiện} & \textbf{Chức năng và thông số chính} & \textbf{SL} & \textbf{Nguồn} \\ \hline
+Pixhawk 6C Mini Model B + PM02 V3 & FC: STM32H743 480 MHz, hai IMU, khí áp kế, la bàn \cite{holybro_6cmini}; PM02 V3: 2--12S, 60 A liên tục, ra 5,2 V/3 A & 1 & VN \\ \hline
+GPS Holybro M10 V2 Standard & u-blox M10 và la bàn IST8310 \cite{holybro_m10} & 1 & VN \\ \hline
+SunnySky X4112S 400KV & Động cơ BLDC vỏ hở cho 6S và cánh 15 inch; hai CW, hai CCW & 4 & TQ \\ \hline
+Hobbywing XRotor 40A COB & ESC 40 A liên tục, 60 A đỉnh, 2--6S, không BEC & 4 & VN \\ \hline
+Gens Ace 6S 6000 mAh 75C & LiPo 6S1P 22,2 V, 133,2 Wh, XT90, 158 $\times$ 48 $\times$ 53 mm, 817 g & 1 & TQ \\ \hline
+RadioMaster Pocket ELRS & Tay điều khiển ExpressLRS 2,4 GHz & 1 & TQ \\ \hline
+BetaFPV SuperD & Máy thu ELRS hai anten diversity, giao thức CRSF & 1 & TQ \\ \hline
+Tarot Iron Man 650 TL65B01 & Khung carbon 3K Quad X 650 mm, tay và càng gập, ray gimbal, gá pin; 476 g & 1 & VN \\ \hline
+Cánh EOLO 1555 & Cánh 15 $\times$ 5,5 inch, mỗi cặp một CW và một CCW & 2 cặp & TQ \\ \hline
+Gens Ace iMars S100 & Sạc AC 100 W, 2--6S & 1 & TQ \\ \hline
+Matek PDB-HEX 12S & Chia nguồn 6--60 V, 140 A, tụ 390 $\mu$F lọc gai áp & 1 & VN \\ \hline
+\end{tabular}
+\end{table}
+
+\newcommand{\oLK}[3]{\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[height=2.6cm,width=\linewidth,keepaspectratio]{#1}\caption{#2}\label{#3}\end{subfigure}}
+\begin{figure}[!htbp]
+    \centering
+    \oLK{figures/linhkien/pixhawk_6c_mini.jpg}{FC và PM02 V3}{fig:S2_lk_fc}\hfill
+    \oLK{figures/linhkien/gps_holybro_m10.jpg}{GPS M10}{fig:S2_lk_gps}\hfill
+    \oLK{figures/chuong5/dongco_sunnysky_x4112s_400kv.jpg}{Động cơ X4112S}{fig:S2_lk_motor}\hfill
+    \oLK{figures/linhkien/esc_hobbywing_xrotor_40a.jpg}{ESC XRotor 40A}{fig:S2_lk_esc}\\[2mm]
+    \oLK{figures/chuong5/pin_lipo_gens_ace_6s_6000.png}{Pin Gens Ace 6S}{fig:S2_lk_battery}\hfill
+    \oLK{figures/linhkien/tay_radiomaster_pocket.jpg}{Tay Pocket ELRS}{fig:S2_lk_tx}\hfill
+    \oLK{figures/linhkien/rx_betafpv_superd.jpg}{RX SuperD}{fig:S2_lk_rx}\hfill
+    \oLK{figures/linhkien/khung_tarot_iron_man_650.jpg}{Khung Tarot 650}{fig:S2_lk_frame}\\[2mm]
+    \oLK{figures/linhkien/canh_eolo_1555.jpg}{Cánh EOLO 1555}{fig:S2_lk_prop}\hspace{0.08\textwidth}
+    \oLK{figures/linhkien/sac_gens_ace_imars_s100.jpg}{Sạc iMars S100}{fig:S2_lk_charger}\hspace{0.08\textwidth}
+    \oLK{figures/linhkien/pdb_matek_hex_12s.jpg}{PDB-HEX 12S}{fig:S2_lk_pdb}
+    \caption{Các linh kiện chính của drone.}
+    \label{fig:S2_linhkien}
+\end{figure}
+
+\subsection{Khung và cánh quạt}
+\label{sec:S2_canh}
+
+Khung Tarot Iron Man 650 bằng carbon 3K, cấu hình Quad X, đường chéo 650 mm, tay và càng đáp gập được, có ray gimbal để bắt khay tải và gá treo pin. Cánh được ký hiệu theo đường kính và bước: cánh EOLO 15$\times$5,5 có đường kính 15 inch và bước 5,5 inch, tức quãng đường lý thuyết cánh tiến được sau một vòng quay. Đường kính ảnh hưởng chính đến lực đẩy và hiệu suất; bước cao cho tốc độ cao hơn nhưng tăng mô-men cản. Số liệu trong bảng thử của hãng chỉ dùng được khi đúng cỡ cánh đã đo.
+
+Với trục cơ sở $L$ (khoảng cách chéo giữa hai động cơ đối diện), khoảng cách hai động cơ kề nhau $s$ và khe hở giữa hai đầu cánh kề nhau $c$ là:
 \begin{equation}
-    U_{\text{pin}} = k_U\,V_{\text{ADC},U}, \qquad I = k_I\,V_{\text{ADC},I}
-    \label{eq:S2_power_module}
+    s = \frac{L}{\sqrt{2}}, \qquad c = s - D
+    \label{eq:S2_clearance}
 \end{equation}
-Ví dụ module Holybro PM02 V3 có $k_U = 18{,}182$ và $k_I = 36{,}364$ A/V \cite{holybro_pm02v3}; hai hệ số này được nhập vào tham số \texttt{BATT\_VOLT\_MULT} và \texttt{BATT\_AMP\_PERVLT} của ArduPilot.
+Thực hành thường lấy $c \geq 10\%\,D$ để dòng khí hai cánh ít ảnh hưởng nhau và cánh không chạm nhau khi tay khung uốn.
 
-\subsection{Dây dẫn và đầu nối}
+\subsection{Động cơ không chổi than và ESC}
 
-Dây có điện trở $R$ nên khi dòng $I$ chạy qua sẽ sụt áp $U = IR$ và tỏa nhiệt $P = I^2R$. Dây quá nhỏ thì nóng, làm mềm vỏ, hỏng mối hàn và làm điện áp tới ESC thấp hơn điện áp pin. Cỡ dây được đo theo thang AWG: số AWG càng nhỏ thì dây càng to; giảm 3 số thì tiết diện tăng khoảng gấp đôi. Đường trục từ pin mang tổng dòng của bốn động cơ nên cần dây to nhất, các nhánh tới từng ESC chỉ mang khoảng một phần tư dòng nên dùng dây nhỏ hơn.
+Động cơ SunnySky X4112S là động cơ không chổi than (BLDC) rotor ngoài, chuyển mạch điện tử ba pha; nhiều cực nam châm cho mô-men lớn ở vòng quay thấp, quay trực tiếp cánh lớn không cần hộp số. Hằng số KV là số vòng/phút không tải trên mỗi volt; KV thấp cho nhiều mô-men hơn trên mỗi ampe. Mô hình tương đương \cite{quan2017}:
+\begin{equation}
+    U = E + I\,R_m, \qquad E = \frac{N}{K_V}, \qquad
+    K_T \approx \frac{60}{2\pi K_V}
+    \label{eq:S2_bldc}
+\end{equation}
+với $E$ là sức phản điện động, $N$ là vòng/phút, $R_m$ là điện trở cuộn dây, $K_T$ là hằng số mô-men; với $K_V = 400$ thì $K_T \approx 0{,}024$ N$\cdot$m/A. Tổn hao $I^2R_m$ biến thành nhiệt, là lý do động cơ có giới hạn dòng liên tục.
+
+ESC (Hobbywing XRotor 40A) nhận lệnh ga dạng xung PWM 1000--2000 $\mu$s từ FC và tạo dòng ba pha cho động cơ bằng cầu sáu MOSFET, dùng phương pháp đảo pha sáu bước dựa trên sức phản điện động. Do ESC băm áp với hệ số làm việc $D$, dòng pin và dòng pha liên hệ:
+\begin{equation}
+    I_{\text{pin}} = D\,I_{\text{pha}}
+    \label{eq:S2_esc_current}
+\end{equation}
+Ở ga thấp, dòng pha lớn hơn dòng pin; ở toàn ga hai dòng bằng nhau, nên ESC được chọn theo dòng toàn ga của động cơ kèm hệ số an toàn 1,2--1,5. ESC loại OPTO không có mạch BEC cấp 5 V, nên FC phải được cấp nguồn riêng.
+
+\subsection{Pin, nguồn và dây dẫn}
+
+Pin LiPo được đặc trưng bởi số cell nối tiếp (S), dung lượng $Q$ và hệ số xả C. Mỗi cell có điện áp danh định 3,7 V và đầy 4,2 V; pin Gens Ace 6S 6000 mAh có 22,2 V danh định, 25,2 V khi đầy, dòng xả định mức $C\cdot Q$ = 450 A và năng lượng 133,2 Wh. Cùng công suất, điện áp cao cho dòng thấp, nên tổn hao $I^2R$ trên dây giảm. Pin có nội trở nên điện áp sụt khi xả dòng lớn; ngưỡng pin yếu vì vậy phải đặt theo điện áp có tải.
+
+Module nguồn PM02 V3 nằm giữa pin và mạch chia nguồn, đo điện áp qua cầu chia áp, đo dòng qua điện trở shunt và cấp 5,2 V riêng cho FC \cite{holybro_pm02v3}. Mạch Matek PDB-HEX chia nguồn ra bốn ESC và có tụ lọc gai áp. Dây được chọn theo dòng (Bảng~\ref{tab:S2_awg}): số AWG càng nhỏ thì dây càng to, đường trục từ pin mang tổng dòng nên cần dây to nhất. Dòng lớn trong dây nguồn còn tạo từ trường làm nhiễu la bàn: ở 30 A, một dây đơn cách 10 cm tạo khoảng 60 $\mu$T, lớn hơn từ trường Trái Đất (40--45 $\mu$T), trong khi cặp dây dương, âm xoắn sát nhau gần như triệt tiêu nhau. Vì vậy dây nguồn được xoắn cặp và la bàn đặt trên cột GPS, xa bó dây \cite{ardupilot_compassmot}.
 
 \begin{table}[H]
     \centering
@@ -279,40 +240,9 @@ Dây có điện trở $R$ nên khi dòng $I$ chạy qua sẽ sụt áp $U = IR$
     \end{tabular}
 \end{table}
 
-Dòng gợi ý trong Bảng~\ref{tab:S2_awg} là mức thận trọng cho dây silicon ngắn có gió cánh làm mát. Đầu nối cũng phải tương xứng với dây: XT60 thường dùng cho dây 12--14 AWG, XT90 cho dây 8--10 AWG, đầu bullet 3,5 mm cho ba dây pha giữa ESC và động cơ. Con số trong tên XT60, XT90 gần với dòng đỉnh ngắn hạn; khi thiết kế cần dựa vào dòng liên tục trong tài liệu của nhà sản xuất. Lúc cắm pin, tụ lọc đầu vào của các ESC nạp gần như tức thời và tạo tia lửa ở chốt; đầu nối loại chống tia lửa (ví dụ XT90-S) có điện trở nạp trước để hạn chế hiện tượng này.
+\subsection{Bộ điều khiển bay và cảm biến}
 
-\subsection{Nhiễu từ của dây nguồn lên la bàn}
-
-La bàn đo từ trường Trái Đất, ở Việt Nam chỉ khoảng 40--45 $\mu$T, để xác định hướng mũi drone. Dòng điện $I$ trong một dây dẫn thẳng tạo từ trường vòng quanh dây, giảm theo khoảng cách $r$:
-\begin{equation}
-    B = \frac{\mu_0 I}{2\pi r} = 2\times10^{-7}\,\frac{I}{r}
-    \label{eq:S2_b_wire}
-\end{equation}
-Ở 30 A, một dây đơn cách 10 cm đã tạo khoảng 60 $\mu$T, lớn hơn cả từ trường Trái Đất. La bàn đo tổng hai từ trường nên chỉ sai hướng một góc xấp xỉ $\Delta\psi \approx \arctan(B_{\text{nhiễu}}/B_{\text{TĐ}})$.
-
-Dây dương và dây âm mang cùng dòng nhưng ngược chiều. Nếu đặt sát nhau với khoảng cách lõi $d$, từ trường của hai dây gần như triệt tiêu và phần còn lại giảm theo $1/r^2$:
-\begin{equation}
-    B_{\text{cặp}} \approx \frac{\mu_0 I\,d}{2\pi r^2}
-    \label{eq:S2_b_pair}
-\end{equation}
-Xoắn cặp dây làm phần còn sót đổi chiều liên tục và triệt tiêu thêm. Ở 30 A với $d = 5$ mm, cặp dây cách la bàn 3 cm vẫn làm sai hướng khoảng 39$^\circ$, nhưng ở 10 cm chỉ còn khoảng 4$^\circ$ (Bảng~\ref{tab:S2_nhieu_tu}, Phụ lục~\ref{apd:A3}).
-
-Hiệu chuẩn la bàn được thực hiện khi động cơ không quay nên chỉ loại được phần nhiễu cố định. Khi bay, dòng thay đổi theo tay ga nên nhiễu cũng thay đổi; hậu quả điển hình ở chế độ giữ vị trí là drone bay vòng xoắn ốc hoặc trôi khi tăng ga. Vì vậy cần xoắn cặp dây nguồn, đặt la bàn trên cột GPS xa bó dây, và dùng chức năng bù nhiễu theo dòng (CompassMot) của ArduPilot \cite{ardupilot_compassmot}.
-
-\section{Bộ điều khiển bay và cảm biến}
-
-\subsection{Kiến trúc phần cứng của FC}
-
-Bộ điều khiển bay (FC) là máy tính nhúng đọc cảm biến, nhận lệnh từ người lái, chạy thuật toán ước lượng và điều khiển rồi xuất lệnh cho ESC. Dòng FC Pixhawk tuân theo bộ tiêu chuẩn phần cứng mở (ví dụ chuẩn FMUv6C), quy định vi xử lý, cảm biến và sơ đồ chân. Nhờ phần cứng theo chuẩn mở, các firmware mã nguồn mở như ArduPilot và PX4 có sẵn driver và chạy được trên nhiều FC của các hãng khác nhau.
-
-FC Pixhawk 6C Mini mà nhóm sử dụng có kiến trúc hai vi xử lý \cite{holybro_6cmini}:
-\begin{itemize}
-    \item \textbf{Vi xử lý chính (FMU):} STM32H743, lõi ARM Cortex-M7 tần số 480 MHz, chạy firmware ArduPilot gồm ước lượng trạng thái, điều khiển và giao tiếp.
-    \item \textbf{Vi xử lý phụ (IO):} STM32F103, phụ trách đầu ra PWM và các chức năng an toàn.
-    \item \textbf{Cảm biến tích hợp:} hai bộ IMU (dự phòng, có sấy nhiệt và giảm rung), khí áp kế và la bàn.
-\end{itemize}
-
-Vi xử lý chính kết nối với cảm biến và ngoại vi qua các chuẩn giao tiếp khác nhau (Hình~\ref{fig:S2_fc_khoi}): IMU và khí áp kế qua SPI tốc độ cao; la bàn ngoài qua I2C; GPS, máy thu điều khiển và telemetry qua UART; module nguồn qua ADC; ESC qua đầu ra PWM; máy tính qua USB; thẻ nhớ ghi log qua SDIO. Cổng CAN để dành cho các thiết bị DroneCAN.
+Bộ điều khiển bay (FC) là máy tính nhúng đọc cảm biến, nhận lệnh từ người lái, chạy thuật toán ước lượng và điều khiển rồi xuất lệnh cho ESC. Pixhawk 6C Mini theo chuẩn phần cứng mở FMUv6C, nên các firmware mở như ArduPilot và PX4 có sẵn driver. FC có vi xử lý chính STM32H743 (Cortex-M7, 480 MHz) chạy ArduPilot, vi xử lý phụ STM32F103 phụ trách đầu ra PWM, hai IMU có sấy nhiệt và giảm rung, khí áp kế và la bàn \cite{holybro_6cmini}. Vi xử lý chính nối với ngoại vi qua các chuẩn giao tiếp khác nhau (Hình~\ref{fig:S2_fc_khoi}).
 
 \begin{figure}[H]
 \centering
@@ -348,19 +278,14 @@ Vi xử lý chính kết nối với cảm biến và ngoại vi qua các chuẩ
 \label{fig:S2_fc_khoi}
 \end{figure}
 
-\subsection{Cảm biến quán tính}
+IMU gồm con quay hồi chuyển đo vận tốc góc và gia tốc kế; rung từ cánh là nguồn nhiễu chính, với tần số cơ bản bằng tần số quay của cánh (khoảng 69 Hz khi treo ở 4120 v/ph), nên FC dùng bộ lọc chắn dải (notch) bám theo tần số này. Khí áp kế cho độ cao, la bàn cho hướng, máy thu GNSS cho vị trí với sai số vài mét. FC hợp nhất các cảm biến bằng bộ lọc Kalman mở rộng EKF3 để ước lượng tư thế, vận tốc và vị trí \cite{beard2012small}.
 
-IMU gồm con quay hồi chuyển đo vận tốc góc và gia tốc kế đo lực riêng. Con quay đáp ứng nhanh nhưng tích phân bị trôi theo thời gian; gia tốc kế không trôi dài hạn nhưng nhạy rung và chỉ cho biết hướng trọng trường khi gia tốc nhỏ. Rung từ cánh là nguồn nhiễu chính, đặc biệt với cánh lớn. Tần số rung cơ bản bằng tần số quay của cánh: ví dụ cánh quay 4120 v/ph khi treo cho rung ở khoảng $4120/60 \approx 69$ Hz. FC dùng bộ lọc chắn dải (notch) bám theo tần số này để lọc rung trước khi đưa vào vòng điều khiển.
+\subsection{GPS và liên kết điều khiển}
 
-\subsection{Khí áp kế, la bàn và định vị vệ tinh}
-
-Khí áp kế suy ra độ cao từ áp suất khí quyển, có nhiễu do gió và dòng khí cánh. La bàn đo từ trường để xác định hướng; như đã phân tích ở trên, nó được đặt trên cột GPS, xa dây nguồn. Máy thu GNSS giải vị trí từ khoảng cách giả tới ít nhất bốn vệ tinh, độ chính xác phụ thuộc số vệ tinh và hình học phân bố. Máy thu đơn tần thường có sai số vài mét, đủ cho giữ vị trí khi bay trong tầm nhìn nhưng không đủ cho hạ cánh chính xác.
-
-\subsection{Ước lượng trạng thái}
-
-FC hợp nhất các cảm biến trên bằng bộ lọc Kalman mở rộng (EKF) để ước lượng tư thế, vận tốc, vị trí và độ lệch cảm biến \cite{beard2012small}. EKF dùng IMU làm mô hình dự đoán ở tần số cao, rồi hiệu chỉnh bằng GNSS, khí áp kế và la bàn ở tần số thấp hơn. ArduPilot hiện dùng phiên bản EKF3.
+GPS Holybro M10 gồm máy thu u-blox M10 và la bàn IST8310 \cite{holybro_m10}; module phải đặt lộ thiên trên cột, xa dây nguồn. Liên kết điều khiển gồm tay RadioMaster Pocket và máy thu BetaFPV SuperD hai anten, cùng chạy ExpressLRS 2,4 GHz; máy thu nối với FC qua UART bằng giao thức CRSF (Mục~\ref{sec:S2_giao_tiep}).
 
 \section{Giao tiếp và truyền thông trong hệ thống}
+\label{sec:S2_giao_tiep}
 
 \subsection{Chuỗi tín hiệu điều khiển}
 
@@ -404,7 +329,36 @@ Lệnh của người lái đi qua một chuỗi gồm nhiều khâu trước kh
 
 \textbf{MAVLink} là giao thức bản tin nhẹ dùng giữa FC và trạm mặt đất \cite{mavlink_docs}. Mỗi bản tin có mã định danh, ví dụ \texttt{HEARTBEAT} báo trạng thái kết nối, \texttt{ATTITUDE} báo tư thế, \texttt{SYS\_STATUS} báo điện áp và dòng pin. Trạm mặt đất dùng MAVLink để đọc và ghi tham số, tải log, gửi nhiệm vụ bay và lệnh điều khiển. MAVLink chạy được trên USB hoặc trên đường truyền vô tuyến telemetry.
 
-Lớp vật lý, giao thức, tần số và dữ liệu của từng liên kết trong hệ thống được tổng hợp ở Bảng~\ref{tab:S2_giao_thuc}, Phụ lục~\ref{apd:A3}.
+Bảng~\ref{tab:S2_giao_thuc} tổng hợp các liên kết trong hệ thống.
+
+\begin{table}[H]
+    \centering
+    \caption{Các liên kết truyền thông trong hệ thống điều khiển drone.}
+    \label{tab:S2_giao_thuc}
+    \begin{tabular}{|p{0.17\textwidth}|p{0.17\textwidth}|p{0.155\textwidth}|p{0.14\textwidth}|p{0.225\textwidth}|}
+        \hline
+        \textbf{Liên kết} & \textbf{Lớp vật lý} & \textbf{Giao thức} & \textbf{Tần số} & \textbf{Dữ liệu} \\
+        \hline
+        Tay điều khiển $\leftrightarrow$ RX & Sóng 2,4 GHz & ExpressLRS & 50--500 Hz & Kênh điều khiển, telemetry \\
+        \hline
+        RX $\rightarrow$ FC & UART & CRSF & Theo gói ELRS & 16 kênh, RSSI, LQ \\
+        \hline
+        GPS $\rightarrow$ FC & UART & UBX & 5--10 Hz & Vị trí, vận tốc \\
+        \hline
+        La bàn $\rightarrow$ FC & I2C & Thanh ghi & Khoảng 100 Hz & Từ trường 3 trục \\
+        \hline
+        Module nguồn $\rightarrow$ FC & Tương tự $\rightarrow$ ADC & Không có & Liên tục & Điện áp, dòng \\
+        \hline
+        IMU $\rightarrow$ vi xử lý & SPI & Thanh ghi & 1--8 kHz & Gia tốc, vận tốc góc \\
+        \hline
+        FC $\rightarrow$ ESC & Xung & PWM & 400--490 Hz & Lệnh ga \\
+        \hline
+        ESC $\rightarrow$ động cơ & 3 pha & Đảo pha 6 bước & Vài chục kHz & Dòng pha \\
+        \hline
+        FC $\leftrightarrow$ trạm mặt đất & USB hoặc vô tuyến & MAVLink & Tùy bản tin & Tham số, log, trạng thái \\
+        \hline
+    \end{tabular}
+\end{table}
 
 \section{Điều khiển PID}
 \label{sec:S2_pid}
@@ -453,7 +407,40 @@ ArduPilot là bộ phần mềm tự lái mã nguồn mở hỗ trợ multirotor
 
 \subsection{Cấu trúc mã nguồn}
 
-Mã nguồn ArduPilot được tổ chức thành mã riêng cho từng loại phương tiện (thư mục \texttt{ArduCopter}) và các thư viện dùng chung \cite{ardupilot_source}. Chức năng các module liên quan trực tiếp tới đồ án được liệt kê ở Bảng~\ref{tab:S2_module}, Phụ lục~\ref{apd:A3}.
+Mã nguồn ArduPilot được tổ chức thành mã riêng cho từng loại phương tiện (thư mục \texttt{ArduCopter}) và các thư viện dùng chung \cite{ardupilot_source}. Bảng~\ref{tab:S2_module} liệt kê các module liên quan trực tiếp tới đồ án.
+
+\begin{table}[H]
+    \centering
+    \caption{Các module chính trong mã nguồn ArduPilot.}
+    \label{tab:S2_module}
+    \begin{tabular}{|p{0.27\textwidth}|p{0.63\textwidth}|}
+        \hline
+        \textbf{Module} & \textbf{Chức năng} \\
+        \hline
+        \texttt{ArduCopter} & Vòng lặp chính, các chế độ bay, failsafe của multirotor \\
+        \hline
+        \texttt{AP\_HAL} & Lớp trừu tượng phần cứng: driver UART, SPI, I2C, PWM cho từng loại FC \\
+        \hline
+        \texttt{AP\_InertialSensor} & Đọc IMU, lọc rung (bộ lọc thông thấp, notch) \\
+        \hline
+        \texttt{AP\_NavEKF3} & Bộ lọc EKF3 ước lượng tư thế, vận tốc, vị trí \\
+        \hline
+        \texttt{AC\_PosControl} & Điều khiển vị trí và vận tốc (vòng ngoài) \\
+        \hline
+        \texttt{AC\_AttitudeControl} & Điều khiển góc và vận tốc góc (vòng trong) \\
+        \hline
+        \texttt{AC\_PID} & Cài đặt bộ PID dùng chung cho các vòng điều khiển \\
+        \hline
+        \texttt{AP\_Motors} & Bộ trộn động cơ, tuyến tính hóa lực đẩy, bù điện áp, giới hạn dòng, xuất PWM \\
+        \hline
+        \texttt{AP\_BattMonitor} & Đọc module nguồn, tính dung lượng đã dùng, failsafe pin \\
+        \hline
+        \texttt{GCS\_MAVLink} & Giao tiếp MAVLink với trạm mặt đất \\
+        \hline
+        \texttt{AP\_Logger} & Ghi log vào thẻ nhớ \\
+        \hline
+    \end{tabular}
+\end{table}
 
 Dữ liệu đi qua các module theo thứ tự: cảm biến $\rightarrow$ driver trong \texttt{AP\_HAL} $\rightarrow$ \texttt{AP\_NavEKF3} $\rightarrow$ \texttt{AC\_PosControl} $\rightarrow$ \texttt{AC\_AttitudeControl} (dùng \texttt{AC\_PID}) $\rightarrow$ \texttt{AP\_Motors} $\rightarrow$ PWM $\rightarrow$ ESC $\rightarrow$ động cơ.
 
@@ -495,41 +482,3 @@ Bên cạnh các cơ sở lý thuyết ở trên, nhóm tham khảo các nghiên
 
 Ba nghiên cứu này là cơ sở để nhóm chọn FC theo chuẩn Pixhawk chạy ArduPilot thay vì tự viết FC hoặc dùng FC hệ đóng (Mục~\ref{sec:S3_chon_linh_kien}).
 
-\subsection{Đồ án và dự án thực tế}
-
-Đồ án tốt nghiệp HK253-DATN-059 tại Trường Đại học Bách khoa \cite{hk253datn059} thiết kế và phát triển một quadcopter trinh sát với bộ điều khiển bay tự xây dựng trên vi điều khiển ESP32. Firmware chạy trên FreeRTOS, tách vòng điều khiển bay (250 Hz) và luồng truyền thông ra hai lõi; dùng bộ lọc Kalman 1D cho góc roll, pitch từ MPU-6050, Kalman 2D kết hợp BMP280 để ước lượng độ cao và vận tốc đứng, PID phân tầng, ma trận trộn Quad X và đọc tay điều khiển qua SBUS. Drone dùng động cơ A2212 1000KV, cánh 8045 và pin LiPo 3S 2200 mAh, khối lượng cất cánh khoảng 1,0 kg. GPS chỉ dùng để giám sát quỹ đạo trên giao diện web qua Wi-Fi, ESP32-CAM truyền hình ảnh về trạm mặt đất để nhận diện mục tiêu bằng YOLOv8.
-
-Đồ án tự đánh giá các hạn chế: drone chưa tự giữ vị trí vì GPS chưa đưa vào vòng điều khiển kín, nên dễ trôi khi có gió; chưa đo điện áp pin nên không có bù sụt áp và cảnh báo pin yếu; thời gian bay thực nghiệm khoảng 8--10 phút ở khối lượng 1,0 kg; liên kết Wi-Fi chỉ ổn định trong bán kính 20--30 m; và hệ số PID vẫn chỉnh theo kiểu thử sai. Các hướng phát triển mà đồ án đề xuất (giữ vị trí bằng GPS, quay về điểm cất cánh khi mất sóng, đo pin và bù sụt áp, tự chỉnh PID, telemetry tầm xa) đều là các chức năng đã có sẵn trong ArduPilot. Đây là căn cứ để nhóm không đi theo hướng tự viết FC cho drone mang tải, mà dùng Pixhawk chạy ArduPilot và tập trung vào hệ động lực, nguồn và quy trình thử tải (Bảng~\ref{tab:S3_huong}).
-
-Các dự án drone mang tải được công bố trực tuyến, từ quadcopter F450 thử tải 1 kg \cite{video_f450_1kg}, RadioLink M435 mang tải 3 kg \cite{video_m435} đến quadcopter 2,6 m thử nâng tạ \cite{video_kst_26m_nangta}, cho nhóm tham khảo về cách lắp ráp, đi dây và thử tải tăng dần. Các cấu hình này được phân tích ở Bảng~\ref{tab:S3_thamkhao}.
-
-\begin{table}[H]
-    \centering
-    \caption{Tổng hợp các nghiên cứu liên quan và cách đề tài áp dụng.}
-    \label{tab:S2_lien_quan}
-    \renewcommand{\arraystretch}{1.25}
-    \small
-    \begin{tabular}{|>{\raggedright\arraybackslash}p{0.2\textwidth}|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}p{0.26\textwidth}|}
-        \hline
-        \textbf{Nghiên cứu} & \textbf{Vấn đề} & \textbf{Nội dung chính} & \textbf{Đề tài áp dụng} \\
-        \hline
-        Biczyski và cộng sự (2020) \cite{biczyski2020} & Định cỡ hệ động lực & Chọn động cơ, cánh, pin từ dữ liệu linh kiện thương mại, ước lượng thời gian bay & Quy trình tính toán và chọn linh kiện ở Chương~\ref{chap:thiet_ke} \\
-        \hline
-        Bershadsky và cộng sự (2016) \cite{bershadsky2016} & Định cỡ hệ động lực & Mô hình từng thành phần để dự đoán hiệu năng & Ngưỡng TWR, phân tách tổn hao \\
-        \hline
-        Bauersfeld, Scaramuzza (2022) \cite{bauersfeld2022range} & Thời gian bay & Mô hình cánh quạt và pin, kiểm chứng thực nghiệm & Xem thời gian bay tính toán là lạc quan, kiểm chứng bằng log \\
-        \hline
-        Lim và cộng sự (2012) \cite{lim2012build} & FC mã nguồn mở & So sánh các dự án quadrotor mở & Chọn hệ mở thay vì hệ đóng \\
-        \hline
-        Ebeid và cộng sự (2018) \cite{ebeid2018survey} & FC và mô phỏng & Khảo sát FC mở và trình mô phỏng & Chọn Pixhawk và ArduPilot \\
-        \hline
-        Meier và cộng sự (2015) \cite{meier2015px4} & Phần mềm FC & Kiến trúc PX4 trên Pixhawk & Đối chiếu khi chọn firmware \\
-        \hline
-        HK253-DATN-059 \cite{hk253datn059} & Tự xây dựng FC & FC trên ESP32, Kalman và PID tự viết; chưa giữ vị trí, chưa đo pin & Dùng ArduPilot có sẵn giữ vị trí, failsafe và đo pin \\
-        \hline
-    \end{tabular}
-\end{table}
-
-\section{Tóm tắt chương}
-
-Chương này đã trình bày các cơ sở dùng cho thiết kế: nguyên lý chuyển động và mô hình động lực học Quad X, điều kiện TWR, lý thuyết động lượng cánh quạt, mô hình động cơ BLDC và ESC, pin và hệ thống nguồn, nhiễu từ lên la bàn, kiến trúc FC và các giao thức truyền thông, điều khiển PID phân tầng, cấu trúc phần mềm ArduPilot và các nghiên cứu liên quan. Chương~\ref{chap:thiet_ke} áp dụng các công thức này để tính toán và chọn linh kiện cho drone tải 1 kg.
