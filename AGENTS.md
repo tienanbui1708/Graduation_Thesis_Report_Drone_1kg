@@ -46,22 +46,56 @@ Không có bộ kiểm thử tự động hoặc yêu cầu coverage. Biên dị
 
 **Commit message viết bằng tiếng Anh** (từ ngày 09/12/2026), ngắn gọn, ở thể mệnh lệnh và nêu rõ phần sửa, ví dụ `Shorten chapters 2-5 and move detail tables to appendices C, D`. Các commit cũ trước ngày này viết tiếng Việt không dấu và được giữ nguyên, không viết lại lịch sử. Chưa có chuẩn Conventional Commits. PR cần mô tả thay đổi, lệnh kiểm tra và kết quả; liên kết issue nếu có, kèm ảnh PDF khi sửa bố cục. Tránh đưa file biên dịch tạm vào commit.
 
-Thư mục này được đẩy lên **hai repo** (từ ngày 09/12/2026):
+Báo cáo được đẩy lên **hai repo** (từ ngày 09/12/2026):
 
-| Remote | Repo | Branch cục bộ → branch trên GitHub | Nội dung |
-|:---|:---|:---|:---|
-| `origin` (public) | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg | `main` → `main` | Báo cáo, poster, `tools/`; **không có** thư mục `claude_history/` (đã bỏ qua trong `.gitignore`). |
-| `private` | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg-MH_Private | `private` → `main` | Toàn bộ nội dung của `main` cộng thêm `claude_history/` (lịch sử trò chuyện Claude Code của project, thêm bằng `git add -f`). |
+| Repo | URL | Nội dung |
+|:---|:---|:---|
+| Public | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg | Báo cáo, poster, `tools/`; **không bao giờ có** thư mục `claude_history/` (đã bỏ qua trong `.gitignore`). Nhóm còn đẩy vào đây qua branch `MH` và pull request, nên `main` của public có thể có commit mới mà máy cục bộ chưa có. |
+| Private | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg-MH_Private | Toàn bộ nội dung của public cộng thêm `claude_history/` (lịch sử trò chuyện Claude Code của project, thêm bằng `git add -f`). |
 
-Không tạo branch riêng khác; branch `TienAn` đã xóa. Branch `MH` trên repo public là branch khác của nhóm, không push đè lên.
+Không tạo branch riêng khác trên GitHub; branch `TienAn` đã xóa. Branch `MH` trên repo public là branch khác của nhóm, không push đè lên.
 
-Quy trình mỗi lần commit và push (chạy từ thư mục gốc repo):
+**Trước khi push, kiểm tra kiểu clone** bằng `git remote -v` và `git branch -a`, vì mỗi máy có thể clone khác nhau:
+
+- **Kiểu A, clone từ repo private** (máy thuê hiện tại, từ ngày 16/12/2026): chỉ có remote `origin` trỏ tới repo private, branch cục bộ `main` theo dõi `origin/main` và đã chứa `claude_history/`. Không có remote public, không có branch `private`.
+- **Kiểu B, clone từ repo public** (quy trình cũ): `origin` là repo public, có thêm remote `private` và branch cục bộ `private`.
+
+Quy trình kiểu A (chạy từ thư mục gốc repo). Repo public được đẩy từ một worktree tạm dựng trên `main` mới nhất của public, để không bao giờ mang `claude_history/` sang public:
+
+```powershell
+$PUB = "https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg.git"
+# 1. Commit nội dung báo cáo trên main (không đụng tới claude_history)
+git status
+git add <các file đã sửa>
+git commit -m "Short English description of the change"
+# 2. Repo public: lấy main mới nhất, chép commit sang worktree tạm rồi push
+git fetch $PUB main:refs/remotes/public/main
+git worktree add --detach <thư mục tạm> public/main
+cd <thư mục tạm>
+git cherry-pick <các commit nội dung chưa có trên public>
+git ls-tree -r --name-only HEAD | Select-String "^claude_history/"   # phải rỗng
+git push $PUB HEAD:main
+cd <thư mục gốc repo>
+git worktree remove --force <thư mục tạm>
+# 3. Repo private: nối lịch sử public vào main, cập nhật lịch sử Claude rồi push
+git fetch $PUB main:refs/remotes/public/main
+git merge public/main --no-edit -m "Merge public main into private"
+powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1
+git add -f claude_history
+git commit -m "Update Claude chat history"   # bỏ qua nếu không có thay đổi
+git push origin main
+```
+
+Sau bước 3, nội dung ngoài `claude_history/` của hai repo phải giống hệt nhau; kiểm tra bằng `git diff --stat main public/main -- . ':!claude_history'` (kết quả rỗng). Commit chỉ có trên private mà chưa sang public (ví dụ commit người dùng tự làm) cũng phải cherry-pick ở bước 2. Không commit file biên dịch tạm như `texput.log`.
+
+Quy trình kiểu B:
 
 ```powershell
 # 1. Repo public
 git status
 git add <các file đã sửa>
 git commit -m "Short English description of the change"
+git pull origin main   # lấy commit mới của nhóm (PR từ branch MH) trước khi push
 git push origin main
 # 2. Repo private: gộp main vào branch private, cập nhật lịch sử Claude rồi push
 git switch private
@@ -73,7 +107,9 @@ git push private private:main
 git switch main
 ```
 
-Khi quay về `main`, thư mục `claude_history/` biến mất khỏi ổ đĩa vì `main` không theo dõi nó; bản gốc vẫn nằm ở `%USERPROFILE%\.claude\projects\`.
+Ở kiểu B, khi quay về `main`, thư mục `claude_history/` biến mất khỏi ổ đĩa vì `main` không theo dõi nó; bản gốc vẫn nằm ở `%USERPROFILE%\.claude\projects\`.
+
+Nếu `gh` chưa cài (như máy thuê hiện tại), kiểm tra tài khoản bằng `git config user.name`, `git config user.email` và `git credential-manager github list`.
 
 Lịch sử Claude có đường dẫn file dài hơn 260 ký tự, nên trên Windows phải bật git config core.longpaths true (đã bật cho repo này; máy mới thì chạy git clone -c core.longpaths=true <url>).
 
@@ -153,21 +189,29 @@ Doc rất lớn (khoảng 500 nghìn ký tự, gồm nhiều tab). Đọc bằng
 
 | Phần | Trạng thái | Ghi chú |
 |:---|:---|:---|
-| Chương 1. Giới thiệu (`chapters/S1/`) | **Đã viết lại, chờ nhóm duyệt** | Viết lại theo khảo sát ứng dụng drone cỡ lớn và tab "Thông số nhiệm vụ bay" trong Google Docs của nhóm. Ảnh ở `figures/chuong1/`, mỗi ảnh có ghi nguồn; các nhận định ứng dụng có trích dẫn. Mục 1.2 tách mục tiêu dài hạn (tải trên 40 kg) và mục tiêu giai đoạn 1 (tải 1 kg). Mục 1.4 dùng `\ref` cho số chương. |
+| Chương 1. Giới thiệu (`chapters/S1/`) | **Đã viết lại, chờ nhóm duyệt** | Viết lại theo khảo sát ứng dụng drone cỡ lớn và tab "Thông số nhiệm vụ bay" trong Google Docs của nhóm. Ảnh ở `figures/chuong1/`, mỗi ảnh có ghi nguồn; các nhận định ứng dụng có trích dẫn. Mục 1.2 tách mục tiêu dài hạn (tải trên 40 kg) và mục tiêu giai đoạn 1 (tải 1 kg). Mục 1.5 dùng `\ref` cho số chương. Ngày 17/12/2026 (theo góp ý của thầy cho bản 12/12): thêm Mục 1.4 "Lý do làm drone 1 kg ở giai đoạn 1" (`sec:S1_ly_do`): bốn lý do kinh nghiệm, chi phí, an toàn, thủ tục bay; vì sao chưa tự thiết kế mạch FC và phần mạch sẽ tự làm ở giai đoạn 2; bảng dùng lại / không dùng lại `tab:S1_dung_lai`. Bảng `tab:S1_phieu` đối chiếu 6 nhiệm vụ trong phiếu đăng ký đề tài (mô tả: drone tám cánh quạt tải trên 40 kg; nhiệm vụ gồm khí động học, tính chọn động lực, thiết kế mạch điều khiển bay, lắp ráp, thuật toán ổn định và quỹ đạo, thử bay có tải) với việc đã làm ở giai đoạn 1 và việc để sang giai đoạn 2. 12 trang. |
 | Tổng quan nghiên cứu liên quan (`chapters/GD2_Tong_Quan_Nghien_Cuu/`) | Để dành cho giai đoạn 2 | Không đưa vào báo cáo giai đoạn 1. |
 | Chương 2. Cơ sở lý thuyết và các thành phần của drone (`chapters/S2/`) | **Tái cấu trúc 16/12/2026, chờ nhóm duyệt** | Tên chương đổi từ "Cơ sở lý thuyết vật lý" (16/12/2026) vì chương nay gồm cả các thành phần của drone; nhóm cần xác nhận tên. Cấu trúc: 2.1 Tổng quan quadcopter (Quad X, bảng chuyển động, ma trận mixer `eq:S2_mixer`); 2.2 Cơ sở vật lý cốt lõi (chỉ còn TWR, lý thuyết động lượng, thời gian bay); 2.3 Các thành phần của drone (`sec:S2_thanh_phan`, bảng 11 linh kiện `tab:S2_linhkien` và lưới ảnh `fig:S2_linhkien` chuyển từ Chương 5, mục con khung và cánh, động cơ và ESC, pin, nguồn và dây, FC và cảm biến, GPS và liên kết); 2.4 Giao tiếp (`sec:S2_giao_tiep`); 2.5 PID (`sec:S2_pid`); 2.6 ArduPilot; 2.7 Nghiên cứu liên quan (tiêu chí 3; còn 6 nghiên cứu, nhóm đã tự bỏ mục đồ án HK253, các dự án trực tuyến, bảng `tab:S2_lien_quan`, lời mở đầu chương và mục Tóm tắt ngày 16/12/2026). Đã bỏ: hệ quy chiếu, phương trình Newton -- Euler, mô hình hệ số cánh, mục nhiệt độ riêng, công thức module nguồn, hai công thức và bảng nhiễu từ (còn một đoạn tóm tắt). Mọi nhãn mà chương khác tham chiếu vẫn giữ. 14 trang (trước 20). |
 | Chương 3. Phân tích và thiết kế hệ thống (`chapters/S3/`) | **Đã viết lại, chờ nhóm duyệt** | Viết lại theo tab "Phạm vi và yêu cầu đã chốt", "Cơ sở lý thuyết vật lý", "Các phương án đã xem xét và lý do loại", "Sơ đồ đấu dây" và "Kịch bản lắp ráp". Đã bỏ toàn bộ nội dung về ngân sách. Có thêm hướng giải pháp mức hệ thống, cấu hình tham khảo, đối chiếu Saolatek S650, ma trận phương án linh kiện, 15 tiêu chí khả thi, Matek PDB-HEX (đã chốt), không dùng telemetry mặt đất, GPS M10 không có nút an toàn (`BRD_SAFETY_DEFLT` = 0), bảng kết nối và tham số failsafe. Sơ đồ đấu dây `figures/tikz_sodo_dauday.tex` dùng PDB-HEX và tên cổng thực tế; bản của poster được chép đồng bộ từ bản báo cáo. Đã gọn 08/12/2026 (34 → 20 trang): bỏ 6 bảng so sánh trùng với ma trận `tab:S3_tradeoff` (nội dung loại được viết thành câu trong từng mục con), bỏ `tab:S3_kiemchung` và hình điều khiển phân tầng, chuyển 13 bảng tra cứu sang Phụ lục C. Ngày 16/12/2026: 13 bảng này được gộp lại vào chương, đặt ngay sau đoạn nhắc tới từng bảng; Phụ lục C cũ (`appendices/A3/`) đã xóa. Cùng ngày rút gọn lại còn 20 trang: bỏ bảng thông số nền (trùng Bảng `tab:S1_thong_so_nhiem_vu`, Mục 3.1 dẫn về Chương 1 và mục `sec:S1_pham_vi`), bảng đối chiếu S650, bảng ý nghĩa cột bảng thử động cơ, bảng thông số FC, bảng kết nối, bảng hai nhánh nguồn và bảng tham số giới hạn bay (nội dung viết thành câu; giá trị tham số ở `tab:S5_params`); gộp bảng ESC và PM02 thành một bảng (giữ cả hai nhãn `tab:S3_esc_spec`, `tab:S3_pm02`); ma trận tương thích chỉ còn 8 cặp có điều kiện, 10 cặp PASS viết thành câu. Bảng trong chương dùng `[!htbp]` để không để trống nửa trang, riêng hai bảng yêu cầu chức năng và phi chức năng giữ `[H]` (cỡ chữ nhỏ) và mục Tiêu chí hoàn thành được đưa lên trước hai bảng này. Mục 3.8 gộp hai bằng chứng trọng tâm thành một đoạn; bảng failsafe nới cột hành vi. |
 | Chương 4. Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt (`chapters/S4/`) | **Viết lại theo repo mô phỏng mới (08/12/2026), chờ nhóm duyệt** | Nguồn: repo `C:\Users\dell1\Downloads\An\DroneSimulation` (GitHub `Drone_1kg_Simulation`), số liệu từ `logs/*/ket_qua.md` các lần chạy 06--07/12/2026. SITL ghim `Copter-4.6.3` (FC thật 4.7.2). Có mô hình SITL (3,29 kgf, quán tính cố định, lực cản hiệu chỉnh), hiệu chỉnh cánh Gazebo theo UIUC (`a0` 0,6), WindEffects 0,72. Kết quả: MP1.1 ga treo 0,306 / 1537 µs / 444 W; MP1.4 0,227→0,306; MP1.2 xoay ±185 µs (Gazebo +100/−83); MP1.3 SITL −0,2/−2,7/−3,3 %, Gazebo +1,3/+4,4/+9,8 %; MP1.5 3,67 phút, 81 %; MP1.6 6/6; MP1.7 bảng SITL và Gazebo; MP1.8 46 % / 21,4 %; mục mới MP1.9 script Lua (`tha_tai.lua`, `canh_bao.lua`, `sec:S4_lua`); MP2.1 PWM 1473→1549, khớp dự đoán 4--5 µs; MP2.2; MP2.3 nhích 11 cm; MP3.x SITL 7/7, Gazebo 6/6. Hình ở `figures/chuong4/mp*.png` (chép từ `logs`, đã đổi tên bỏ dấu chấm). Đã cập nhật theo: Bảng `tab:S6_ga_treo` (0,227 / 0,237), Mục 5.8 (`sec:S5_mo_rong`, script Lua), Chương 7 và Tóm tắt. Đã gọn 08/12/2026 (27 → 17 trang): 10 bảng, 8 hình và mục lỗi đã sửa chuyển sang phụ lục chi tiết mô phỏng. Ngày 16/12/2026: phụ lục này (Phụ lục C, `appendices/A4/`, đã xóa) được gộp lại vào chương: mỗi bảng, hình đặt ngay sau đoạn nhắc tới nó (các hình trước chưa được nhắc nay có `\ref` trong đoạn văn), mục lỗi đã sửa thành Mục 4.10 (`sec:S4_loi`). Bảng trong chương dùng `[!htbp]`; macro `\hinhMoPhong` trong `style.sty` đổi từ `[H]` sang `[!htbp]` để không để trống nửa trang. 24 trang. |
 | Chương 5. Hiện thực Drone giai đoạn 1 (`chapters/S5/`) | **Đã viết lại theo thực tế lắp ráp, chờ nhóm duyệt** | Tên chương do nhóm đổi ngày 16/12/2026 (trước là "Chế tạo và hiện thực hệ thống"); nhãn `chap:hien_thuc` giữ nguyên, danh sách chương ở Mục 1.4 và `readme.md` đã cập nhật theo. Đã lắp ráp xong; không còn câu "đánh dấu TODO để cập nhật". Lấy từ kịch bản lắp ráp và nhật ký sửa lỗi trong doc. Firmware ArduCopter V4.7.2 (fb773567). Bảng tham số đã chốt `BATT_CRT_VOLT` 20,4, `FENCE_RADIUS` 100, `RTL_ALT` 2500. Có mục lỗi gặp khi lắp ráp (`tab:S5_loi`). Bỏ mục Cấp nguồn lần đầu và mục Linh kiện thay thế. Bảng 5.1 linh kiện phụ chỉ còn hàng đã mua hoặc có sẵn, không còn cột trạng thái. Bảng `tab:S5_bom` đổi tên "Tổng hợp chi phí BOM", gồm 11 linh kiện chính và linh kiện phụ có hóa đơn (đọc từ ảnh dán trong tab "DS Linh kiện phụ" của sheet BOM), tổng 25.708.814 đồng. Ảnh động cơ và pin đúng loại ở `figures/chuong5/`. Ngày 16/12/2026: bảng 11 linh kiện chính và lưới ảnh chuyển sang Mục 2.3 (đổi nhãn thành `tab:S2_linhkien`, `fig:S2_linhkien`, hình con `fig:S2_lk_...`); Mục 5.1 đổi tên "Vật tư và chi phí" (nhãn `sec:S5_linhkien` giữ nguyên), chỉ còn lưu ý khi mua, linh kiện phụ và bảng chi phí BOM. Giá vẫn chỉ nằm ở Chương 5. 10 trang. |
-| Chương 6. Thực nghiệm, đánh giá và an toàn bay (`chapters/S6/`) | **Gộp Chương 6 và Chương 7 cũ, chờ nhóm duyệt** | Bảng ga treo đã đổi sang số mô phỏng mới (SITL 0,227, Gazebo 0,237; đo thật 0,20 thấp hơn 12--16 %). Thêm `S6_03_Bay_Thu_Ban_Dau.tex` (kiểm tra không cánh, diễn biến bay thử 27/11--2/12, phân tích log 3/12, ga treo không tải khoảng 0,20 so với mô phỏng và tính toán) và `S6_04_An_Toan_Bay.tex` (pháp lý, thủ tục xin phép bay, địa điểm bay ở rìa Hóc Môn, pin, kiểm tra trước bay, sổ rủi ro `tab:S6_rui_ro`, bảo trì). Các bảng số đo T0, T4--T8 vẫn để `\chuaDo` vì chưa bay tăng tải. |
-| Chương 7. Kết luận (`chapters/S7/`) | **Viết lại, chờ nhóm duyệt** | Thay Chương 8 cũ (đã xóa thư mục `S8/`). Gồm tổng kết theo chương, bảng mức độ hoàn thành mục tiêu, hạn chế, bài học, kế hoạch giai đoạn 2 theo phương án A v0.5 (X8 đồng trục, MTOW 100 kg, 14S) với bảng nội dung, thời gian, nhân sự, kết quả mong đợi. Mốc thời gian là dự kiến, nhóm cần xác nhận. Ngày 16/12/2026 bỏ câu "Phân công theo phân hệ giữ nguyên như giai đoạn 1 (Phụ lục A)…" ở Mục 7.5 vì phần phân công ở Phụ lục A đang để trống. |
-| Phụ lục, `before_chapters/` | Cần bổ sung và rà soát | Còn hai phụ lục: Phụ lục A Khai báo trách nhiệm (`appendices/A1/`; ngày 16/12/2026 nhóm đã xóa nội dung phân công cũ của từng thành viên và dòng `\todoNhom` về System Integrator, phần phân công đang để trống chờ nhóm điền) và Phụ lục B Phụ lục kỹ thuật (`appendices/A2/`; nhóm thêm link mua khung Tarot, cánh EOLO, Matek PDB-HEX và Seeeduino XIAO ESP32-C3; link cánh EOLO có ký tự `&`, `_` nên khai báo bằng `\urldef{\urlCanhEolo}` trước bảng). Có thể còn số liệu, nhận định hoặc `\todoNhom{...}` chưa xác nhận. |
+| Chương 6. Thực nghiệm, đánh giá và an toàn bay (`chapters/S6/`) | **Gộp Chương 6 và Chương 7 cũ, chờ nhóm duyệt** | Bảng ga treo đã đổi sang số mô phỏng mới (SITL 0,227, Gazebo 0,237; đo thật 0,20 thấp hơn 12--16 %). Thêm `S6_03_Bay_Thu_Ban_Dau.tex` (kiểm tra không cánh, diễn biến bay thử 27/11--2/12, phân tích log 3/12, ga treo không tải khoảng 0,20 so với mô phỏng và tính toán) và `S6_04_An_Toan_Bay.tex` (pháp lý, thủ tục xin phép bay, địa điểm bay ở rìa Hóc Môn, pin, kiểm tra trước bay, sổ rủi ro `tab:S6_rui_ro`, bảo trì). Các bảng số đo T0, T4--T8 vẫn để `\chuaDo` vì chưa bay tăng tải. Ngày 17/12/2026: ghi rõ điều kiện bay thử (trong nhà và ở sân, dưới 2 m, không tải, chưa có giấy phép bay); bỏ năm bảng số đo còn trống (`tab:S6_khoiluong`, `tab:S6_thrust`, `tab:S6_taitang`, `tab:S6_bam`, `tab:S6_failsafe`), thay bằng Mục 6.4 "Kế hoạch đo và thử nghiệm tiếp theo" (`sec:S6_ke_hoach_do`, bảng `tab:S6_ke_hoach_do`); cột "Đo" của `tab:S6_doichieu` đổi thành "Hiện trạng". Khi có số cân và T0 thì thêm lại bảng số đo. Không còn `\chuaDo`. |
+| Chương 7. Kết luận (`chapters/S7/`) | **Viết lại, chờ nhóm duyệt** | Thay Chương 8 cũ (đã xóa thư mục `S8/`). Gồm tổng kết theo chương, bảng mức độ hoàn thành mục tiêu, hạn chế, bài học, kế hoạch giai đoạn 2 theo phương án A v0.5 (X8 đồng trục, MTOW 100 kg, 14S) với bảng nội dung, thời gian, nhân sự, kết quả mong đợi. Mốc thời gian là dự kiến, nhóm cần xác nhận. Ngày 16/12/2026 bỏ câu "Phân công theo phân hệ giữ nguyên như giai đoạn 1 (Phụ lục A)…" ở Mục 7.5 vì phần phân công ở Phụ lục A đang để trống. Ngày 17/12/2026: viết lại theo góp ý của thầy: tách "Đã hoàn thành" và "Đang chờ" (đo mặt đất, giấy phép bay, bay mang tải); thêm mục thử an toàn một cụm 25 kgf, địa điểm và thủ tục bay, phương án dự phòng; Bảng 7.2 thêm hai bước tự thiết kế mạch (mạch nguồn 14S, mạch ESP32 thả tải) với cột "Kết quả mong đợi và cách kiểm thử". Phân công theo An (17/12/2026): bước 1 An; bước 2, 3 An và Hiển; bước 4 An, bước 5 Hưng (nhóm D giao An và Hưng); bước 6 (mô phỏng, tối ưu tham số, hệ thống nhiệm vụ) An; bước 7, 8 cả nhóm. |
+| Phụ lục, `before_chapters/` | Cần bổ sung và rà soát | Còn hai phụ lục: Phụ lục A Khai báo trách nhiệm (`appendices/A1/`; ngày 16/12/2026 nhóm đã xóa nội dung phân công cũ của từng thành viên và dòng `\todoNhom` về System Integrator, ngày 17/12/2026 điền lại theo phân chia của An: An phụ trách yêu cầu, tính toán, chọn cấu hình, mua sắm, mô phỏng, báo cáo và kế hoạch giai đoạn 2; Hiển phụ trách Chương 2; lắp ráp, cấu hình, thử nghiệm và an toàn bay là việc chung của cả ba; Hưng phụ trách lắp ráp cơ khí, hàn nguồn, nạp firmware, cấu hình tham số, hiệu chuẩn, kiểm tra không cánh, bay thử và phân tích log) và Phụ lục B Phụ lục kỹ thuật (`appendices/A2/`; nhóm thêm link mua khung Tarot, cánh EOLO, Matek PDB-HEX và Seeeduino XIAO ESP32-C3; link cánh EOLO có ký tự `&`, `_` nên khai báo bằng `\urldef{\urlCanhEolo}` trước bảng; ngày 17/12/2026 bảng checklist hiệu chuẩn đổi ô `[ ]` thành trạng thái Đạt hoặc Chưa làm, bỏ mẫu nhật ký thử nghiệm trống). Tóm tắt (`before_chapters/03_TomTat.tex`) viết lại ngày 17/12/2026, tách việc đã xong và việc chưa làm, nêu rõ chưa bay mang tải. Có thể còn số liệu, nhận định hoặc `\todoNhom{...}` chưa xác nhận. |
 
 Việc đã làm gần đây:
 
 - Mục 5.1 "Các linh kiện của drone" được viết lại theo sheet BOM của nhóm, tách thành file `chapters/S5/S5_01_Linh_Kien.tex` và được `S5_main.tex` gọi bằng `\input`. Nội dung gồm 11 linh kiện chính (chức năng, đặc điểm, nguồn mua, giá), bảng linh kiện phụ và bảng tổng hợp chi phí BOM.
 - Hình linh kiện dùng macro `\hinhLinhKien{tên file}{chú thích}{nhãn}` trong `style.sty`: đặt ảnh vào `figures/linhkien/` đúng tên file đã khai báo thì ảnh tự hiện, chưa có ảnh thì hiện khung trống.
 - Ảnh linh kiện ở `figures/linhkien/`, riêng động cơ (X4112S-11 KV400) và pin Gens Ace ở `figures/chuong5/`. Lưu ý: ảnh FC hiện là ảnh minh họa bộ Pixhawk 6C + PM07 (không phải bản Mini + PM02 V3).
+
+**Nhắc việc sau khi hoàn thành giai đoạn bay thử** (ghi ngày 17/12/2026). Báo cáo hiện viết theo hiện trạng: chưa có số cân và T0, chưa có giấy phép bay, chưa bay mang tải. Mỗi khi xong thêm một việc (cân, T0, giấy phép bay, T3--T8), phải sửa lại báo cáo cho khớp, không để chỗ nào còn ghi "chưa làm" hoặc "đang chờ" cho việc đã xong:
+
+- Chương 1: xem xét và viết lại Mục 1.3 Phạm vi, Mục 1.4 (`sec:S1_ly_do`, Bảng `tab:S1_phieu`: cột "Đã làm ở giai đoạn 1", nhất là nhiệm vụ 5 và 6), chú thích ảnh drone.
+- Tóm tắt (`before_chapters/03_TomTat.tex`): đoạn "Đã hoàn thành" và "Chưa thực hiện".
+- Chương 6: phần mở đầu chương, đoạn "Điều kiện bay thử" ở Mục 6.2, Mục 6.4 `sec:S6_ke_hoach_do` (thêm lại bảng số đo, bỏ dòng đã làm khỏi kế hoạch), cột "Hiện trạng" của `tab:S6_doichieu`, đoạn địa điểm bay `sec:S6_dia_diem`.
+- Chương 7: mục "Đã hoàn thành" và "Đang chờ", Bảng `tab:S7_muc_tieu`, mục hạn chế, bước 1 của `tab:S7_ke_hoach`.
+- Phụ lục B: các dòng "Chưa làm" trong `tab:A2_calib`, mục PID sau AutoTune.
 
 Điểm còn lệch giữa các phần cần nhóm thống nhất:
 
@@ -191,7 +235,7 @@ Quyết định đã chốt của nhóm (05/12/2026):
 - Chương 6 và Chương 7 cũ được gộp thành Chương 6 "Thực nghiệm, đánh giá và an toàn bay"; Kết luận là Chương 7.
 - Không dùng telemetry mặt đất (không có SiK). Cổng trên Pixhawk 6C Mini: PM02 V3 ở POWER1, RX ELRS ở TELEM2 (`SERIAL2_PROTOCOL` = 23), GPS M10 ở GPS1, tín hiệu 4 ESC ở I/O PWM OUT (MAIN) 1--4. Tab cấu hình trong Google Docs vẫn ghi SiK ở TELEM1, kịch bản lắp ráp ghi RX ở TELEM1; báo cáo theo xác nhận này của nhóm.
 
-- Dung lượng các chương nên gần bằng nhau, không chênh lệch quá nhiều. Đợt giảm trang ngày 08/12/2026 đã chuyển bảng chi tiết sang phụ lục; ngày 16/12/2026 các bảng của Chương 2, Chương 3 và Chương 4 được gộp lại vào chương, các phụ lục chi tiết (`appendices/A3/`, `appendices/A4/`) đã xóa, nên hiện chỉ còn Phụ lục A (khai báo trách nhiệm) và Phụ lục B (phụ lục kỹ thuật); nhãn bảng, hình giữ nguyên nên `\ref` vẫn đúng. Số trang ngày 16/12/2026: Ch1 8, Ch2 14, Ch3 20, Ch4 24, Ch5 10, Ch6 12, Ch7 5; phần chính (Chương 1 đến hết tài liệu tham khảo) 97 trang, giới hạn 150 trang không kể phụ lục. Bảng và hình chi tiết đặt ngay trong chương, sau đoạn nhắc tới nó.
+- Dung lượng các chương nên gần bằng nhau, không chênh lệch quá nhiều. Đợt giảm trang ngày 08/12/2026 đã chuyển bảng chi tiết sang phụ lục; ngày 16/12/2026 các bảng của Chương 2, Chương 3 và Chương 4 được gộp lại vào chương, các phụ lục chi tiết (`appendices/A3/`, `appendices/A4/`) đã xóa, nên hiện chỉ còn Phụ lục A (khai báo trách nhiệm) và Phụ lục B (phụ lục kỹ thuật); nhãn bảng, hình giữ nguyên nên `\ref` vẫn đúng. Số trang ngày 17/12/2026: Ch1 12, Ch2 14, Ch3 20, Ch4 24, Ch5 10, Ch6 12, Ch7 6; phần chính (Chương 1 đến hết tài liệu tham khảo) 102 trang, giới hạn 150 trang không kể phụ lục. Bảng và hình chi tiết đặt ngay trong chương, sau đoạn nhắc tới nó.
 - Phân vai Chương 2, 3, 5 (dọn lặp ngày 16/12/2026), mỗi chi tiết chỉ viết ở một chỗ, chỗ khác dẫn bằng `\ref`: Chương 2 chỉ nêu nguyên lý chung của từng thành phần (không ghi cổng FC hay tham số cụ thể); Chương 3 giữ quyết định, lý do và thiết kế (gán cổng POWER1, GPS1, TELEM2, MAIN 1--4 ở Mục 3.7 `sec:S3_dien`; lý do thay XT90 ở 3.5; GPS không có nút an toàn chỉ ở dòng tương ứng của bảng `tab:S3_compat`; quyết định không dùng telemetry ở 3.5); Chương 5 giữ thao tác thực tế (hàn, cắm, đo chập; Mục 5.2 có nhãn `sec:S5_lap_rap`) và giá trị tham số đã nạp (`tab:S5_params`), không giải thích lại lý do.
 
 Khi viết hoặc sửa các chương chưa chốt, lấy sheet BOM và các số liệu đã đo của nhóm làm nguồn chính; không tự tạo số liệu đo.

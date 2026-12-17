@@ -7,14 +7,33 @@
 
 Đồ án \textbf{\MaDeTai{} ``\TenDeTai''}, giai đoạn 1, là kết quả nghiên cứu và phát triển tập thể của nhóm sinh viên thực hiện. Trách nhiệm của từng thành viên được xác định như sau:
 
-\textbf{\SVTHb{} (MSSV: \MSSVb):} 
+\textbf{\SVTHa{} (MSSV: \MSSVa):}
+\begin{itemize}
+    \item \textbf{Yêu cầu, tính toán và chọn cấu hình} (Chương~\ref{chap:gioi_thieu}, Chương~\ref{chap:thiet_ke}): lập thông số nhiệm vụ bay (MTOW, tải, bán kính, độ cao, thời gian bay, gió); tính lực đẩy, TWR, công suất treo, dòng, thời gian bay và khối lượng; so sánh phương án từng linh kiện và lý do loại; kiểm tra tương thích giữa các phân hệ; thiết kế sơ đồ đấu dây, gán cổng FC, phân nhánh nguồn, failsafe và giới hạn bay.
+    \item \textbf{Mua sắm} (Chương~\ref{chap:hien_thuc}): tìm nguồn mua, đặt hàng trong nước và nước ngoài, theo dõi giao hàng; lập và cập nhật bảng BOM, tổng hợp hóa đơn linh kiện phụ.
+    \item \textbf{Mô phỏng} (Chương~\ref{chap:mo_phong}): dựng môi trường ArduPilot SITL, Gazebo và ROS 2; xây dựng mô hình drone và bộ tham số; viết script chạy tự động các bài mô phỏng, phân tích log và vẽ hình; viết script Lua thả tải, cảnh báo và ba node ROS 2 điều khiển nhiệm vụ.
+    \item \textbf{Báo cáo và kế hoạch}: dựng mã nguồn LaTeX, viết, rút gọn và thống nhất số liệu của báo cáo; lập kế hoạch giai đoạn 2 (phương án X8 tải 40 kg, cụm động lực, hệ nguồn 14S); poster và slide thuyết trình.
+\end{itemize}
 
-\textbf{\SVTHa{} (MSSV: \MSSVa):} 
+\textbf{\SVTHb{} (MSSV: \MSSVb):}
+\begin{itemize}
+    \item \textbf{Cơ sở lý thuyết và các thành phần của drone} (Chương~\ref{chap:co_so_ly_thuyet}): nguyên lý bay quadcopter, bộ trộn động cơ và PID; mạch FC Pixhawk (vi xử lý, cảm biến, cổng), ESC, các giao thức PWM, CRSF, MAVLink và kiến trúc truyền thông; giới thiệu linh kiện, vẽ sơ đồ và hình minh họa; tổng hợp các nghiên cứu liên quan.
+\end{itemize}
 
-\textbf{\SVTHc{} (MSSV: \MSSVc):} 
+\textbf{\SVTHc{} (MSSV: \MSSVc):}
+\begin{itemize}
+    \item \textbf{Lắp ráp cơ khí và hệ thống nguồn} (Chương~\ref{chap:hien_thuc}): hàn dây nguồn, mạch chia nguồn, đầu XT90; lắp cơ khí, gá động cơ, gá pin, cột GPS.
+    \item \textbf{Firmware, tham số và hiệu chuẩn} (Chương~\ref{chap:hien_thuc}): nạp ArduCopter, cấu hình tham số trên Mission Planner, nạp bộ tham số, hiệu chuẩn cảm biến, tay điều khiển và ESC.
+    \item \textbf{Kiểm tra và bay thử} (Chương~\ref{chap:thuc_nghiem}): kiểm tra không cánh, các lần bay thử ban đầu và phân tích log bay.
+\end{itemize}
 
+\textbf{Nội dung cả ba thành viên cùng thực hiện:}
+\begin{itemize}
+    \item \textbf{Lắp ráp} (Chương~\ref{chap:hien_thuc}): viết kịch bản lắp ráp và cấu hình; đấu tín hiệu FC, máy thu, GPS, cấp nguồn lần đầu và đo chập; xử lý các lỗi lắp ráp.
+    \item \textbf{Thử nghiệm và an toàn bay} (Chương~\ref{chap:thuc_nghiem}): tìm hiểu pháp lý, thủ tục xin phép bay và địa điểm bay, lập sổ rủi ro và danh sách kiểm tra trước bay; các phép đo trên mặt đất.
+\end{itemize}
 
-Những nội dung không nêu trên được thực hiện bởi tất cả thành viên, gồm thảo luận, kiểm tra chéo và chỉnh sửa các phần của đồ án để bảo đảm tính nhất quán.
+Ngoài các nội dung trên, các thành viên cùng thảo luận, kiểm tra chéo và chỉnh sửa các phần của đồ án để bảo đảm tính nhất quán.
 
 Nhóm tác giả không có xung đột lợi ích liên quan đến đề tài. Mọi thành viên cam kết trình bày trung thực và minh bạch các kết quả.
 

@@ -8,119 +8,50 @@ Sai số bám được tính từ cặp tín hiệu mong muốn $y_k^{*}$ và th
 \end{equation}
 Các chỉ số khác gồm: độ vọt lố và thời gian xác lập của đáp ứng góc, mức ga treo, dòng và công suất treo, rung trên ba trục, số lần clipping, thời lượng bay, năng lượng tiêu thụ trên mỗi phút và tỷ lệ hoàn thành nhiệm vụ.
 
-\section{Kết quả đo}
+\section{Kế hoạch đo và thử nghiệm tiếp theo}
+\label{sec:S6_ke_hoach_do}
 
-\subsection{Khối lượng thực tế}
+Các bảng số đo khối lượng, lực đẩy, tăng tải, chất lượng điều khiển, failsafe và nhiệm vụ chưa có số liệu thật nên không được trình bày dưới dạng bảng trống. Bảng~\ref{tab:S6_ke_hoach_do} liệt kê các phép đo còn lại theo thứ tự thực hiện. Hai phép đo trên mặt đất (cân và T0) không cần cất cánh nên được làm ngay; các bài bay chờ giấy phép bay. Mỗi bài chỉ bắt đầu khi bài trước đạt, và số liệu chỉ được tính từ log gốc.
 
-\begin{table}[H]
-\centering
-\caption{Khối lượng đo so với thiết kế.}
-\label{tab:S6_khoiluong}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|p{6.5cm}|c|c|}
+\begin{longtable}{|p{1.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
+\caption{Các phép đo và bài thử còn lại của giai đoạn 1.}
+\label{tab:S6_ke_hoach_do} \\
 \hline
-\textbf{Trạng thái} & \textbf{Thiết kế (kg)} & \textbf{Đo (kg)} \\ \hline
-Drone có pin, không tải & Tối đa 2,9 & \chuaDo \\ \hline
-Drone đầy tải 1 kg & Tối đa 3,9 & \chuaDo \\ \hline
-\end{tabular}
-\end{table}
-
-\subsection{Lực đẩy một động cơ (T0)}
-
-\begin{table}[H]
-\centering
-\caption{Lực đẩy đo ở 6S với cánh 15$\times$5,5.}
-\label{tab:S6_thrust}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|c|c|c|c|c|c|c|}
+\textbf{Bài} & \textbf{Đại lượng đo} & \textbf{Tiêu chí đạt hoặc đối chiếu} & \textbf{Điều kiện thực hiện} \\ \hline
+\endfirsthead
 \hline
-\textbf{Ga (\%)} & \textbf{Áp (V)} & \textbf{Dòng (A)} & \textbf{Công suất (W)} & \textbf{Lực đẩy (g)} & \textbf{g/W} & \textbf{Nhiệt ($^\circ$C)} \\ \hline
-25 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-50 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-75 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-100 & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-\end{tabular}
-\end{table}
-
-Từ Bảng \ref{tab:S6_thrust} tính lại TWR thật và đối chiếu với Mục \ref{sec:S3_dotincay}.
-
-\subsection{Thử tải tăng dần (T5)}
-
-\begin{table}[H]
-\centering
-\caption{Kết quả tăng tải.}
-\label{tab:S6_taitang}
-\renewcommand{\arraystretch}{1.2}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{|c|c|c|c|c|c|c|c|}
-\hline
-\textbf{Tải (kg)} & \textbf{Ga treo (\%)} & \textbf{Dòng (A)} & \textbf{P (W)} & \textbf{Áp cell min (V)} & \textbf{Rung} & \textbf{Nhiệt ($^\circ$C)} & \textbf{Bay (phút)} \\ \hline
-0 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-0,25 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-0,5 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-0,75 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-1,0 & \cd & \cd & \cd & \cd & \cd & \cd & \cd \\ \hline
-\end{tabular}}
-\end{table}
-
-\subsection{Chất lượng điều khiển (T4, T5)}
-
-\begin{table}[H]
-\centering
-\caption{Chất lượng bám theo trạng thái tải.}
-\label{tab:S6_bam}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|p{6.2cm}|c|c|}
-\hline
-\textbf{Chỉ số} & \textbf{Không tải} & \textbf{Tải 1 kg} \\ \hline
-RMSE roll, pitch ($^\circ$) & \chuaDo & \chuaDo \\ \hline
-Độ vọt lố đáp ứng góc (\%) & \chuaDo & \chuaDo \\ \hline
-Thời gian xác lập (s) & \chuaDo & \chuaDo \\ \hline
-RMSE giữ độ cao (m) & \chuaDo & \chuaDo \\ \hline
-RMSE giữ vị trí Loiter (m) & \chuaDo & \chuaDo \\ \hline
-\end{tabular}
-\end{table}
-
-\subsection{Failsafe và nhiệm vụ (T6, T7)}
-
-\begin{table}[H]
-\centering
-\caption{Kết quả kiểm tra failsafe và nhiệm vụ.}
-\label{tab:S6_failsafe}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|p{6.5cm}|p{4cm}|c|}
-\hline
-\textbf{Bài kiểm tra} & \textbf{Kỳ vọng} & \textbf{Kết quả} \\ \hline
-Mất sóng & RTL & \chuaDo \\ \hline
-Pin yếu & RTL hoặc hạ cánh & \chuaDo \\ \hline
-Chạm fence & RTL & \chuaDo \\ \hline
-Sai số điểm hạ RTL (m) & Trong sai số GPS & \chuaDo \\ \hline
-Nhiệm vụ 300 m, thời gian (phút) & Không quá 8 & \chuaDo \\ \hline
-Pin còn lại sau nhiệm vụ (\%) & Từ 20 & \chuaDo \\ \hline
-Tỷ lệ hoàn thành nhiệm vụ (\%) & 100 & \chuaDo \\ \hline
-\end{tabular}
-\end{table}
+\textbf{Bài} & \textbf{Đại lượng đo} & \textbf{Tiêu chí đạt hoặc đối chiếu} & \textbf{Điều kiện thực hiện} \\ \hline
+\endhead
+Cân & Khối lượng từng cụm, drone có pin không tải, drone với tải 1 kg & Không tải tối đa 2,9 kg, đầy tải tối đa 3,9 kg (Bảng~\ref{tab:S3_mass}) & Trên mặt đất, làm ngay \\ \hline
+T0 & Lực đẩy, áp, dòng, công suất, g/W, nhiệt ở ga 25, 50, 75, 100\% của một động cơ với cánh 15$\times$5,5 & Lực đẩy tối đa từ 1950 g, lệch bảng hãng không quá 10\%; tính lại TWR thật & Trên giá thử có gá chắc, làm ngay \\ \hline
+T3, T4 & Ga treo không tải, rung, RMSE roll, pitch, độ cao, vị trí Loiter; PID sau AutoTune & Rung dưới 30 m/s$^2$, giữ độ cao và vị trí ổn định & Ngoài trời, sau khi có giấy phép bay \\ \hline
+T5 & Ga treo, dòng, công suất, áp cell thấp nhất, nhiệt, thời gian bay ở các bậc tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg & Tiêu chí dừng thử ở Mục~\ref{sec:S6_tieu_chi_dung}; ga treo đầy tải 0,35--0,45 & Sau T4 \\ \hline
+T6 & Hành vi khi mất sóng, pin yếu, chạm fence; sai số điểm hạ RTL & Đúng Bảng~\ref{tab:S3_failsafe} & Sau T5 \\ \hline
+T7, T8 & Thời gian nhiệm vụ 300 m, pin còn lại, tỷ lệ hoàn thành; phản ứng khi thả tải & Không quá 8 phút, pin còn từ 20\%; không mất ổn định & Sau T6 \\ \hline
+\end{longtable}
 
 \section{Đánh giá so với yêu cầu}
 
+Bảng~\ref{tab:S6_doichieu} cho biết mỗi chỉ số hiện được kiểm chứng đến đâu. Chỉ ga treo không tải đã có số đo; các chỉ số còn lại là tính toán và mô phỏng.
+
 \begin{table}[H]
 \centering
-\caption{Đối chiếu tính toán, mục tiêu và đo thực tế.}
+\caption{Đối chiếu tính toán, mục tiêu và mức kiểm chứng hiện tại.}
 \label{tab:S6_doichieu}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|p{5.8cm}|c|c|c|}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.6cm}|c|c|>{\raggedright\arraybackslash}p{4.6cm}|}
 \hline
-\textbf{Chỉ số} & \textbf{Tính toán} & \textbf{Mục tiêu} & \textbf{Đo} \\ \hline
-TWR ở MTOW, giới hạn 60 A & 2,2 & Từ 2,0 & \chuaDo \\ \hline
-\texttt{MOT\_THST\_HOVER} không tải & 0,22--0,27 & -- & khoảng 0,20 \\ \hline
-\texttt{MOT\_THST\_HOVER} đầy tải & 0,37 & 0,35--0,45 & \chuaDo \\ \hline
-Công suất treo đầy tải (W) & 445 & -- & \chuaDo \\ \hline
-Thời gian bay đầy tải (phút) & 14,4 & Từ 10 & \chuaDo \\ \hline
-Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
+\textbf{Chỉ số} & \textbf{Tính toán} & \textbf{Mục tiêu} & \textbf{Hiện trạng} \\ \hline
+TWR ở MTOW, giới hạn 60 A & 2,2 & Từ 2,0 & Chờ T0 \\ \hline
+\texttt{MOT\_THST\_HOVER} không tải & 0,22--0,27 & -- & Đo khoảng 0,20 (log 2--3/12) \\ \hline
+\texttt{MOT\_THST\_HOVER} đầy tải & 0,37 & 0,35--0,45 & Mô phỏng 0,306 (SITL); chờ T5 \\ \hline
+Công suất treo đầy tải (W) & 445 & -- & Mô phỏng 444 W (SITL); chờ T5 \\ \hline
+Thời gian bay đầy tải (phút) & 14,4 & Từ 10 & Mô phỏng 16,0 (SITL); chờ T5 \\ \hline
+Thời gian bay không tải (phút) & 22 & Từ 15 & Chờ T4 \\ \hline
 \end{tabular}
 \end{table}
 
 \section{Thảo luận}
 
-Kết quả đến thời điểm này cho thấy phần cứng và cấu hình cơ bản đã đạt: drone lắp ráp xong, các bài kiểm tra không cánh đạt, log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$ và rung thấp ở PID mặc định. Ga treo không tải khoảng 0,20 gần với mô phỏng và thấp hơn ước lượng thận trọng ở điện áp danh định, nên dự trữ lực đẩy cho tải 1 kg nhiều khả năng đạt yêu cầu TWR từ 2,0. Các vấn đề còn lại thuộc về vận hành và tinh chỉnh: học ga treo, xử lý mất cân bằng yaw, kỹ thuật hạ cánh và hoàn thiện đầu nối XT90. Bài học chính cho giai đoạn 2 là phải phân tích log ngay sau mỗi lần bay thay vì đoán nguyên nhân bằng quan sát: hiện tượng ``động cơ bên phải quay nhanh hơn' tưởng là lỗi roll nhưng thực chất là mất cân bằng yaw.
+Kết quả đến thời điểm này cho thấy phần cứng và cấu hình cơ bản đã đạt: drone lắp ráp xong, các bài kiểm tra không cánh đạt, log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$ và rung thấp ở PID mặc định. Ga treo không tải khoảng 0,20 gần với mô phỏng và thấp hơn ước lượng thận trọng ở điện áp danh định, nên dự trữ lực đẩy cho tải 1 kg nhiều khả năng đạt yêu cầu TWR từ 2,0. Các vấn đề còn lại thuộc về vận hành và tinh chỉnh: học ga treo, xử lý mất cân bằng yaw, kỹ thuật hạ cánh và hoàn thiện đầu nối XT90. Bài học chính cho giai đoạn 2 là phải phân tích log ngay sau mỗi lần bay thay vì đoán nguyên nhân bằng quan sát: hiện tượng ``động cơ bên phải quay nhanh hơn'' tưởng là lỗi roll nhưng thực chất là mất cân bằng yaw.

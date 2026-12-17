@@ -63,40 +63,25 @@ USB-C & Máy tính & Mission Planner, không cấp nguồn cho động cơ \\ \h
 \caption{Checklist hiệu chuẩn, tháo cánh ở tất cả các bước.}
 \label{tab:A2_calib}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|c|p{9.8cm}|c|c|}
+\begin{tabular}{|c|p{8.2cm}|c|p{3cm}|}
 \hline
-\textbf{STT} & \textbf{Hạng mục} & \textbf{Đạt} & \textbf{Ngày} \\ \hline
+\textbf{STT} & \textbf{Hạng mục} & \textbf{Trạng thái} & \textbf{Ngày hoặc thời điểm} \\ \hline
 1 & Đúng firmware, khung Quad X & Đạt & 26/11 \\ \hline
-2 & Hướng FC khớp với mũi drone trên giao diện & [ ] & \\ \hline
-3 & Hiệu chuẩn gia tốc kế và mức ngang & [ ] & \\ \hline
-4 & Hiệu chuẩn la bàn ngoài trời & [ ] & \\ \hline
+2 & Hướng FC khớp với mũi drone trên giao diện & Đạt & 3/12 (log bay) \\ \hline
+3 & Hiệu chuẩn gia tốc kế và mức ngang & Đạt & 26/11 (arm được) \\ \hline
+4 & Hiệu chuẩn la bàn ngoài trời & Chưa làm & Trước bay ngoài trời \\ \hline
 5 & Hiệu chuẩn tay điều khiển, gán chế độ bay & Đạt & 26/11 \\ \hline
 6 & Hiệu chuẩn dải ga ESC & Đạt & 2/12 \\ \hline
 7 & Thứ tự và chiều quay động cơ đúng bằng Motor Test & Đạt & 27/11 \\ \hline
-8 & Áp và dòng khớp với đồng hồ, wattmeter & [ ] & \\ \hline
+8 & Áp và dòng khớp với đồng hồ, wattmeter & Chưa làm & Cùng bài T0 \\ \hline
 9 & Failsafe mất sóng kích hoạt khi tắt tay phát & Đạt & 27/11 \\ \hline
-10 & Failsafe pin, fence, RTL đúng cấu hình & [ ] & \\ \hline
-11 & Không có cảnh báo pre-arm & [ ] & \\ \hline
+10 & Failsafe pin, fence, RTL trên không & Chưa làm & Bài T6 \\ \hline
+11 & Không có cảnh báo pre-arm & Đạt & 26/11 (arm được) \\ \hline
 \end{tabular}
 \end{table}
 
 \section{Tham số PID cuối cùng}
 
-Firmware đã nạp là ArduCopter V4.7.2 (fb773567) trên Pixhawk 6C. Đến thời điểm hoàn thành báo cáo, drone dùng bộ PID mặc định của phiên bản này; log bay thử cho thấy bộ PID mặc định giữ tư thế ổn định khi không tải (Mục~\ref{sec:S6_bay_thu}). Giá trị PID sau AutoTune ở trạng thái không tải và tải 1 kg được ghi lại ở bài thử T4 và T5.
-
-\section{Nhật ký thử nghiệm}
-
-\begin{table}[H]
-\centering
-\caption{Mẫu nhật ký thử nghiệm.}
-\label{tab:A2_log}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{|p{1.6cm}|p{1.2cm}|p{1.3cm}|p{1.4cm}|p{1.8cm}|p{1.4cm}|p{3.6cm}|}
-\hline
-\textbf{Ngày} & \textbf{Bài} & \textbf{Tải (kg)} & \textbf{Gió (m/s)} & \textbf{Bay (phút)} & \textbf{Pin (V)} & \textbf{Sự cố, tệp log} \\ \hline
- & & & & & & \\ \hline
- & & & & & & \\ \hline
-\end{tabular}
-\end{table}
+Firmware đã nạp là ArduCopter V4.7.2 (fb773567) trên Pixhawk 6C. Đến thời điểm hoàn thành báo cáo, drone dùng bộ PID mặc định của phiên bản này; log bay thử cho thấy bộ PID mặc định giữ tư thế ổn định khi không tải (Mục~\ref{sec:S6_bay_thu}). AutoTune ở trạng thái không tải và tải 1 kg thuộc bài thử T4 và T5 (Mục~\ref{sec:S6_ke_hoach_do}). Nhật ký các lần bay thử ở Bảng~\ref{tab:S6_bay_thu}.
 
 \end{appendices}

@@ -158,6 +158,18 @@ Nên thực hiện theo thứ tự sau để nội dung giữa các chương nh�
 7. Đưa nguồn đã sử dụng vào `refs_list.bib` và trích dẫn bằng `\cite{...}`.
 8. Cuối cùng cập nhật Chương 7 và Phụ lục B dựa trên phiên bản hệ thống đã hoàn thiện.
 
+### Nhắc việc sau khi hoàn thành giai đoạn bay thử
+
+Báo cáo hiện viết theo hiện trạng ngày 17/12/2026: chưa có số cân và đo lực đẩy (T0), chưa có giấy phép bay, chưa bay mang tải. Sau khi nhóm hoàn thành giai đoạn bay thử (hoặc từng việc trong đó), cần sửa lại báo cáo cho đúng những việc đã hoàn thành:
+
+1. **Chương 1:** xem xét và viết lại phạm vi (Mục 1.3), Mục 1.4 và cột "Đã làm ở giai đoạn 1" của bảng đối chiếu sáu nhiệm vụ trong phiếu đăng ký.
+2. **Tóm tắt:** cập nhật đoạn "Đã hoàn thành" và "Chưa thực hiện".
+3. **Chương 6:** thêm lại bảng số đo (khối lượng, T0, tăng tải, failsafe, nhiệm vụ), bỏ các dòng đã làm khỏi Mục 6.4 "Kế hoạch đo và thử nghiệm tiếp theo", cập nhật điều kiện bay thử và tình trạng giấy phép bay.
+4. **Chương 7:** cập nhật mục "Đã hoàn thành", "Đang chờ", bảng mức độ hoàn thành và hạn chế.
+5. **Phụ lục B:** cập nhật các mục "Chưa làm" trong checklist hiệu chuẩn và tham số PID sau AutoTune.
+
+Chỉ điền số đo thật từ log và dụng cụ đo, không điền số ước lượng vào ô số đo.
+
 ### Quy tắc thay placeholder
 
 Các nội dung nằm trong dấu ngoặc vuông như `[Model]`, `[ ]` hoặc `TODO` chỉ là vị trí chờ điền. Trước khi nộp báo cáo cần tìm và thay toàn bộ placeholder trong các file `.tex`, đặc biệt ở:
