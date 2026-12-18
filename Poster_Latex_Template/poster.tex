@@ -81,7 +81,8 @@ Trường Đại học Bách khoa -- ĐHQG TP.HCM
 \begin{itemize}
     \item \textbf{Động lực:} Quad X, khung Tarot Iron Man 650, 4 động cơ SunnySky X4112S 400KV, cánh 15$\times$5,5 inch, ESC Hobbywing XRotor 40A.
     \item \textbf{Nguồn:} LiPo 6S 6000 mAh 75C (133,2 Wh), PM02 V3, giới hạn dòng 60 A bằng phần mềm.
-    \item \textbf{Điều khiển:} Pixhawk 6C Mini chạy ArduPilot Copter, GPS Holybro M10, ELRS 2,4 GHz, failsafe RTL.
+    \item \textbf{Điều khiển:} Pixhawk 6C Mini chạy ArduPilot Copter, GPS Holybro M10, ELRS 2,4 GHz, failsafe RTL; telemetry qua cầu WiFi ESP32.
+    \item \textbf{Lập trình bay:} script Lua tự thả tải và cảnh báo trên FC, giám sát qua MAVLink và ROS 2; đạt trên SITL, Gazebo.
     \item \textbf{Mua lẻ từ nhiều nguồn:} Linh kiện chính khoảng 22,3 triệu đồng, không dùng kit trọn bộ.
 \end{itemize}
 
@@ -121,7 +122,7 @@ Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
 Hướng phát triển:
 \begin{itemize}
     \item Hoàn thiện đo lực đẩy và thử tải để kiểm chứng số tính toán.
-    \item Bổ sung telemetry và cơ cấu thả tải bằng servo.
+    \item Lắp servo thả tải, chạy script Lua trên FC thật, đo tầm telemetry WiFi ngoài trời.
     \item Chuyển giao phương pháp đo và quy trình thử cho drone tải 50 kg ở giai đoạn 2.
 \end{itemize}
 

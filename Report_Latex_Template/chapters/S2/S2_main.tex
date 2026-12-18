@@ -257,7 +257,7 @@ Bộ điều khiển bay (FC) là máy tính nhúng đọc cảm biến, nhận 
     \node[khoi] (pm) at (-5.2,-2.0) {Module nguồn};
     \node[khoi] (gps) at (5.2,1.9) {GPS};
     \node[khoi] (rx) at (5.2,0.6) {Máy thu ELRS};
-    \node[khoi] (tele) at (5.2,-0.7) {Telemetry\\(tùy chọn)};
+    \node[khoi] (tele) at (5.2,-0.7) {Telemetry\\(cầu WiFi)};
     \node[khoi] (usb) at (5.2,-2.0) {Máy tính (USB)};
     \node[khoi] (io) at (-1.6,-3.6) {Vi xử lý IO\\STM32F103};
     \node[khoi] (esc) at (2.6,-3.6) {4 ESC};
@@ -327,7 +327,7 @@ Lệnh của người lái đi qua một chuỗi gồm nhiều khâu trước kh
 
 \textbf{ExpressLRS (ELRS)} là hệ thống liên kết điều khiển mã nguồn mở hoạt động ở băng tần 2,4 GHz, độ trễ thấp, tốc độ gói có thể chọn từ vài chục đến vài trăm Hz \cite{expresslrs_docs}. Máy thu ELRS chuyển dữ liệu sang FC qua UART bằng giao thức \textbf{CRSF}, mang tối đa 16 kênh điều khiển cùng các chỉ số chất lượng liên kết (RSSI, LQ) \cite{ardupilot_crsf}.
 
-\textbf{MAVLink} là giao thức bản tin nhẹ dùng giữa FC và trạm mặt đất \cite{mavlink_docs}. Mỗi bản tin có mã định danh, ví dụ \texttt{HEARTBEAT} báo trạng thái kết nối, \texttt{ATTITUDE} báo tư thế, \texttt{SYS\_STATUS} báo điện áp và dòng pin. Trạm mặt đất dùng MAVLink để đọc và ghi tham số, tải log, gửi nhiệm vụ bay và lệnh điều khiển. MAVLink chạy được trên USB hoặc trên đường truyền vô tuyến telemetry.
+\textbf{MAVLink} là giao thức bản tin nhẹ dùng giữa FC và trạm mặt đất \cite{mavlink_docs}. Mỗi bản tin có mã định danh, ví dụ \texttt{HEARTBEAT} báo trạng thái kết nối, \texttt{ATTITUDE} báo tư thế, \texttt{SYS\_STATUS} báo điện áp và dòng pin. Trạm mặt đất dùng MAVLink để đọc và ghi tham số, tải log, gửi nhiệm vụ bay và lệnh điều khiển. MAVLink chạy được trên USB hoặc trên đường truyền vô tuyến telemetry. Đường vô tuyến có thể là một cặp radio chuyên dụng (SiK, 433 hoặc 915 MHz) hoặc một cầu WiFi: vi điều khiển có WiFi nhận MAVLink từ FC qua UART rồi gửi lại cho máy tính thành gói UDP \cite{dronebridge_esp32}.
 
 Bảng~\ref{tab:S2_giao_thuc} tổng hợp các liên kết trong hệ thống.
 
@@ -355,7 +355,7 @@ Bảng~\ref{tab:S2_giao_thuc} tổng hợp các liên kết trong hệ thống.
         \hline
         ESC $\rightarrow$ động cơ & 3 pha & Đảo pha 6 bước & Vài chục kHz & Dòng pha \\
         \hline
-        FC $\leftrightarrow$ trạm mặt đất & USB hoặc vô tuyến & MAVLink & Tùy bản tin & Tham số, log, trạng thái \\
+        FC $\leftrightarrow$ trạm mặt đất & USB, radio hoặc WiFi & MAVLink & Tùy bản tin & Tham số, log, trạng thái \\
         \hline
     \end{tabular}
 \end{table}
@@ -456,6 +456,13 @@ Với $e = 0$ quan hệ là tuyến tính; $e$ càng gần 1 thì càng gần qu
 \subsection{Mission Planner}
 
 Mission Planner là phần mềm trạm mặt đất chạy trên máy tính, kết nối với FC bằng MAVLink qua USB hoặc telemetry. Các chức năng chính gồm: nạp firmware, đọc và ghi tham số, hiệu chuẩn gia tốc kế, la bàn, tay điều khiển và ESC, hiển thị trạng thái bay theo thời gian thực, lập nhiệm vụ bay theo điểm, tải và phân tích log. Mission Planner cũng kết nối được với ArduPilot chạy mô phỏng trên máy tính (SITL), cho phép kiểm thử cấu hình và nhiệm vụ trước khi bay thật; nội dung mô phỏng được trình bày ở Chương~\ref{chap:mo_phong}.
+
+\subsection{Mở rộng phần mềm: script Lua và ROS 2}
+\label{sec:S2_mo_rong}
+
+Ngoài tham số, ArduPilot có hai cách mở rộng mà không cần sửa mã nguồn. \textbf{Script Lua} được chép vào thẻ nhớ của FC và chạy trong một máy ảo riêng khi bật \texttt{SCR\_ENABLE} \cite{ardupilot_lua}. Script truy cập trạng thái bay, nhiệm vụ, kênh RC, servo và pin qua API của ArduPilot, được gọi lại theo chu kỳ do chính script quy định, có thể tạo tham số riêng và gửi thông báo lên trạm mặt đất. Máy ảo giới hạn bộ nhớ và thời gian chạy của script, nên một script lỗi không làm dừng vòng điều khiển.
+
+\textbf{ROS 2} là bộ thư viện và công cụ phần mềm cho robot, trong đó các tiến trình (node) trao đổi dữ liệu qua các kênh có tên (topic) và dịch vụ theo chuẩn DDS \cite{ros2_jazzy}. ArduPilot từ bản 4.5 có thể build kèm DDS để phát trạng thái và nhận lệnh trực tiếp dưới dạng topic ROS 2 \cite{ardupilot_ros2}; với firmware không có DDS, một node trên máy tính có thể đọc MAVLink rồi phát lại thành topic. Cả hai cách được dùng trong đề tài (Chương~\ref{chap:lap_trinh}).
 
 \section{Các nghiên cứu và dự án liên quan}
 \label{sec:S2_lien_quan}

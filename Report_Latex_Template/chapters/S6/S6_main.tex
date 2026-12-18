@@ -1,12 +1,305 @@
-\chapter{Thực nghiệm, đánh giá và an toàn bay}
-\label{chap:thuc_nghiem}
+\chapter{Lập trình bay, xây dựng hệ thống nhiệm vụ, thả tải và giám sát tự động}
+\label{chap:lap_trinh}
 
-Chương này trình bày phương pháp, kịch bản và tiêu chí thử nghiệm, kết quả kiểm tra không cánh và bay thử ban đầu, các chỉ số đánh giá và quy trình an toàn bay. Kịch bản và tiêu chí được cố định trước khi thử, để kết quả được đánh giá theo các tiêu chí đã đặt ra từ trước. Hiện trạng đến thời điểm nộp báo cáo: drone đã lắp ráp xong, đạt các bài kiểm tra không cánh (T1, T2) và đã bay thử không tải ở độ cao dưới 2 m, trong nhà và ở sân, khi chưa có giấy phép bay (Mục~\ref{sec:S6_bay_thu}). Drone chưa bay mang tải. Các phép đo trên mặt đất (T0, cân khối lượng) đang được thực hiện; các bài bay ngoài trời (T3--T8) chỉ thực hiện sau khi có giấy phép bay (Mục~\ref{sec:phaply}) và được lập kế hoạch ở Mục~\ref{sec:S6_ke_hoach_do}.
+Chương này trình bày phần mềm do nhóm xây dựng trên nền ArduPilot Copter: kiến trúc và các quy tắc an toàn của phần mềm, hệ thống nhiệm vụ giao hàng, script thả tải và cảnh báo chạy trên FC, hệ thống giám sát qua MAVLink và ROS 2, và quy trình kiểm chứng từ mô phỏng đến drone thật. Nhóm không sửa vòng ổn định của ArduPilot (ước lượng trạng thái EKF3, PID, bộ trộn động cơ); các khối này chỉ được tinh chỉnh bằng tham số (Chương~\ref{chap:hien_thuc}). Kết quả mô phỏng của các thành phần phần mềm đã nêu ở Chương~\ref{chap:mo_phong}; chương này tập trung vào thiết kế, cách hiện thực và hiện trạng kiểm chứng trên drone thật đến thời điểm nộp báo cáo.
 
-\input{chapters/S6/S6_01_Bo_Du_Lieu}
+\section{Kiến trúc phần mềm}
+\label{sec:S6_kien_truc}
 
-\input{chapters/S6/S6_03_Bay_Thu_Ban_Dau}
+ArduPilot cho phép can thiệp ở ba mức: tham số, script Lua chạy trên FC và sửa mã nguồn C++ (Mục~\ref{sec:S2_mo_rong}). Nhóm dùng hai mức đầu cho phần trên máy bay và viết thêm phần mềm chạy trên máy tính mặt đất; mã C++ của ArduPilot không bị sửa, nên firmware trên FC vẫn là bản phát hành chính thức ArduCopter V4.7.2 đã được kiểm chứng. Nguyên tắc phân chia là: chức năng nào phải còn đúng khi mất liên lạc với mặt đất (thả tải tại điểm giao, cảnh báo quá tải) thì chạy trên FC bằng Lua; phần mặt đất chỉ lập kế hoạch, giám sát, ghi dữ liệu và kiểm thử. Hình~\ref{fig:S6_kien_truc} và Bảng~\ref{tab:S6_tang} tóm tắt các tầng.
 
-\input{chapters/S6/S6_02_Ket_Qua_Noi_Suy}
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+    b/.style={draw,thick,rounded corners=2pt,align=center,minimum height=9mm,minimum width=30mm,fill=white},
+    vung/.style={draw,dashed,rounded corners=4pt,inner sep=3mm},
+    a/.style={-{Latex[length=2.5mm]},thick}]
+  \node[b,fill=blue!8] (rc) at (-4.2,0.6) {Tay điều khiển\\RX ELRS};
+  \node[b,fill=orange!15] (core) at (1.6,1.2) {Lõi ArduPilot: EKF3, PID,\\bộ trộn, failsafe\\(chỉ chỉnh tham số)};
+  \node[b,fill=yellow!15] (lua) at (1.6,-0.6) {Script Lua\\\texttt{tha\_tai.lua}, \texttt{canh\_bao.lua}};
+  \node[b,fill=gray!15] (esp) at (7.4,0.3) {Cầu WiFi\\ESP32};
+  \node[b,fill=blue!8] (relay) at (12.4,0.3) {Trạm chuyển tiếp\\\texttt{mp\_relay.py}};
+  \node[b,fill=blue!8] (mp) at (16.8,1.6) {Mission Planner};
+  \node[b,fill=green!10] (ros) at (16.8,0.3) {Node ROS 2\\\texttt{giam\_sat\_mavlink}};
+  \node[b,fill=gray!10] (tool) at (16.8,-1.0) {Công cụ pymavlink\\(đo, kiểm thử)};
+  \node[vung,fit=(core)(lua),label={[font=\scriptsize]above:FC Pixhawk 6C Mini}] (fc) {};
+  \node[vung,fit=(relay)(mp)(ros)(tool),label={[font=\scriptsize]above:Laptop (Windows, WSL)}] {};
+  \draw[a] (rc) -- node[above,font=\scriptsize]{CRSF} (rc-|fc.west);
+  \draw[a,<->] (fc.east|-esp) -- node[above,font=\scriptsize]{TELEM1} (esp);
+  \draw[a,<->,dashed] (esp) -- node[above,font=\scriptsize]{WiFi, UDP} (relay);
+  \draw[a,<->] (relay.east) -- (mp.west);
+  \draw[a] (relay.east) -- (ros.west);
+  \draw[a,<->] (relay.east) -- (tool.west);
+  \draw[a,<->] (lua) -- (core);
+  \node[draw,dashed,rounded corners,align=center,font=\scriptsize,fill=gray!5] at (8.2,-2.4) {Mô phỏng (Chương~\ref{chap:mo_phong}): SITL và Gazebo thay FC; ROS 2 nối thẳng ArduPilot qua DDS\\(\texttt{mission\_node}, \texttt{payload\_node}, \texttt{monitor\_node})};
+\end{tikzpicture}}
+\caption{Kiến trúc phần mềm của drone giai đoạn 1.}
+\label{fig:S6_kien_truc}
+\end{figure}
 
-\input{chapters/S6/S6_04_An_Toan_Bay}
+\begin{table}[!htbp]
+\centering
+\caption{Các tầng phần mềm và nguyên tắc thiết kế.}
+\label{tab:S6_tang}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}p{6.4cm}|}
+\hline
+\textbf{Tầng} & \textbf{Thành phần} & \textbf{Nguyên tắc} \\ \hline
+Ổn định (FC) & ArduPilot: EKF3, PID, bộ trộn, failsafe & Không sửa mã; mỗi lần đổi tham số lưu thành một file \texttt{.param} mới, có lý do \\ \hline
+Nhiệm vụ (FC) & Nhiệm vụ AUTO, \texttt{tha\_tai.lua}, \texttt{canh\_bao.lua} & Tự chủ: vẫn đúng khi mất liên lạc mặt đất \\ \hline
+Mặt đất & Mission Planner, trạm chuyển tiếp, công cụ pymavlink & Mặc định chỉ đọc; lệnh ghi phải bật cờ riêng \\ \hline
+ROS 2 & Mô phỏng: ba node qua DDS; drone thật: \texttt{giam\_sat\_mavlink} & Firmware FC không có DDS nên trên drone thật ROS 2 chỉ giám sát qua MAVLink \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Quy tắc an toàn cho phần mềm}
+\label{sec:S6_quy_tac}
+
+Phần mềm chạy cùng một drone mang cánh 15 inch và pin 6S, nên nhóm đặt các quy tắc sau và áp dụng cho mọi script, công cụ và node:
+
+\begin{itemize}
+    \item \textbf{Script Lua:} không chặn vòng lặp (mỗi lần gọi \texttt{update()} trả về hàm và thời gian chờ đến lần gọi sau); kiểm tra trạng thái Arm và chế độ bay trước khi hành động; tham số riêng mang tiền tố của script (\texttt{THA\_}, \texttt{CBAO\_}) để không trùng tham số của ArduPilot; mọi thông báo gửi qua \texttt{gcs:send\_text} để hiện trên Mission Planner và được ghi vào log.
+    \item \textbf{Kênh RC:} không gán chức năng mới cho các kênh đã dùng: kênh 5 Arm, kênh 6 chế độ bay, kênh 7 RTL, kênh 8 dừng khẩn cấp.
+    \item \textbf{Công cụ pymavlink:} chuỗi kết nối nhận từ dòng lệnh; chờ heartbeat có giới hạn thời gian; mặc định chỉ đọc; lệnh Arm, đổi chế độ, nạp nhiệm vụ cần cờ cho phép riêng và phải chờ \texttt{COMMAND\_ACK}.
+    \item \textbf{Với drone thật:} không gửi \texttt{RC\_CHANNELS\_OVERRIDE} hay lệnh động cơ trực tiếp, không Arm từ phần mềm; Arm chỉ bằng tay điều khiển, và tay điều khiển luôn được ưu tiên.
+    \item \textbf{Node giám sát:} không gửi bất kỳ gói MAVLink nào lên FC.
+    \item \textbf{Kiểm chứng:} mọi thay đổi script được chạy lại trên SITL đúng bản firmware của FC trước khi chép lên FC (Mục~\ref{sec:S6_kiem_chung}); mọi bước trên drone thật làm trên bàn đều tháo cánh.
+\end{itemize}
+
+\section{Hệ thống nhiệm vụ giao hàng}
+\label{sec:S6_nhiem_vu}
+
+Nhiệm vụ chuẩn của đề tài là cất cánh tại H, bay hành trình ở 25 m tới điểm giao D cách 250 m, hạ xuống 4 m, thả tải, rồi quay về H (kịch bản MP1.5, Mục~\ref{sec:S4_kich_ban}). Nhóm hiện thực nhiệm vụ này theo hai cách (Bảng~\ref{tab:S6_hai_cach}):
+
+\begin{enumerate}
+    \item \textbf{Nhiệm vụ AUTO và script Lua trên FC:} nhiệm vụ gồm các điểm bay được lập và nạp bằng Mission Planner; khi drone tới điểm giao, \texttt{tha\_tai.lua} tự mở móc rồi tự chuyển RTL, không cần lệnh \texttt{DO\_SET\_SERVO} trong nhiệm vụ. Toàn bộ chạy trên FC nên nhiệm vụ vẫn hoàn thành khi mất liên kết WiFi.
+    \item \textbf{ROS 2 điều khiển:} \texttt{mission\_node} lái drone qua chế độ GUIDED bằng một máy trạng thái, \texttt{payload\_node} thả tải và \texttt{monitor\_node} giám sát (Mục~\ref{sec:S4_tang3}). Cách này cần ArduPilot có DDS và một máy tính luôn kết nối với drone.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{So sánh hai cách hiện thực nhiệm vụ giao hàng.}
+\label{tab:S6_hai_cach}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{5.5cm}|>{\raggedright\arraybackslash}p{5.7cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{Nhiệm vụ AUTO và Lua} & \textbf{ROS 2 điều khiển} \\ \hline
+Nơi chạy logic & Trên FC & Trên máy tính, gửi lệnh xuống FC \\ \hline
+Khi mất liên kết & Nhiệm vụ tiếp tục, thả tải và RTL vẫn chạy & Mất điều khiển nhiệm vụ; FC xử lý theo failsafe \\ \hline
+Yêu cầu firmware & Bản phát hành có Lua, như bản đang nạp trên FC & Cần bản có DDS; FC hiện tại không có \\ \hline
+Mức linh hoạt & Giới hạn trong API Lua của ArduPilot & Cao: dùng được thư viện Python, thị giác, lập kế hoạch đường bay \\ \hline
+Kiểm chứng & SITL (MP1.9) & SITL và Gazebo (MP3.1, MP3.2) \\ \hline
+\end{tabular}
+\end{table}
+
+Nhóm chọn cách thứ nhất cho drone thật ở giai đoạn 1 vì không cần build lại firmware, không cần máy tính trên drone (Raspberry Pi 4 không có chỗ gá trên khung, Mục~\ref{sec:S3_lien_ket}) và không phụ thuộc liên kết mặt đất. Cách thứ hai được giữ làm nền cho giai đoạn 2, khi drone lớn có chỗ cho máy tính nhúng chạy ROS 2 ngay trên máy bay.
+
+\section{Script thả tải}
+\label{sec:S6_tha_tai}
+
+Script \texttt{tha\_tai.lua} được ArduPilot gọi lại theo chu kỳ (Hình~\ref{fig:S6_tha_tai}). Mỗi lần gọi, script xử lý công tắc thả tay trước, sau đó chỉ xét thả tự động khi drone đã Arm và tham số \texttt{THA\_WP} khác 0. Điều kiện thả tự động gồm đồng thời: đang ở chế độ AUTO, chỉ số điểm bay hiện tại đã tới \texttt{THA\_WP}, khoảng cách ngang tới điểm thả không quá \texttt{THA\_BAN\_KINH}, độ cao lệch không quá 0,5 m và vận tốc đứng dưới 0,3 m/s (drone đã dừng hạ). Khi thả, script đặt PWM của kênh servo lên \texttt{THA\_PWM} trong \texttt{THA\_GIU\_MS} bằng hàm \texttt{SRV\_Channels:set\_output\_pwm\_chan\_timeout}, nên móc tự đóng lại khi hết thời gian, kể cả khi script gặp lỗi. Sau \texttt{THA\_CHO} giây script chuyển RTL đúng một lần. Khi drone Disarm, các cờ được đặt lại để chuyến sau thả lại từ đầu. Bảng~\ref{tab:S6_tha_tai_param} liệt kê tham số của script.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+    hop/.style={draw,thick,rounded corners=2pt,align=center,text width=40mm,minimum height=9mm,fill=white},
+    hoi/.style={draw,thick,diamond,aspect=2.4,align=center,inner sep=1pt,font=\footnotesize,fill=yellow!10},
+    a/.style={-{Latex[length=2.5mm]},thick}]
+  \node[hop,fill=gray!10] (n0) at (0,0) {ArduPilot gọi \texttt{update()}};
+  \node[hop] (n1) at (0,-1.4) {Xử lý công tắc thả tay \texttt{THA\_RC}};
+  \node[hoi] (d1) at (0,-3.0) {Đã Arm?};
+  \node[hop] (r1) at (5.6,-3.0) {Đặt lại các cờ;\\gọi lại sau 500 ms};
+  \node[hoi] (d2) at (0,-4.7) {\texttt{THA\_WP} > 0?};
+  \node[hop] (r2) at (5.6,-4.7) {Gọi lại sau 1000 ms};
+  \node[hoi] (d3) at (0,-6.4) {Đã thả?};
+  \node[hoi] (d4) at (0,-8.3) {Đủ điều kiện\\thả tự động?};
+  \node[hop] (r4) at (5.6,-8.3) {Gọi lại sau 100 ms};
+  \node[hop,fill=green!10] (n4) at (0,-10.7) {Mở móc \texttt{THA\_PWM} trong \texttt{THA\_GIU\_MS};\\lưu thời điểm; gửi thông báo};
+  \node[hoi] (d5) at (-5.6,-6.4) {Quá \texttt{THA\_CHO} s\\và chưa RTL?};
+  \node[hop,fill=red!10] (n5) at (-5.6,-8.6) {Chuyển RTL;\\gửi thông báo};
+  \draw[a] (n0) -- (n1);
+  \draw[a] (n1) -- (d1);
+  \draw[a] (d1) -- node[above,font=\scriptsize]{không} (r1);
+  \draw[a] (d1) -- node[right,font=\scriptsize]{có} (d2);
+  \draw[a] (d2) -- node[above,font=\scriptsize]{không} (r2);
+  \draw[a] (d2) -- node[right,font=\scriptsize]{có} (d3);
+  \draw[a] (d3) -- node[right,font=\scriptsize]{chưa} (d4);
+  \draw[a] (d3) -- node[above,font=\scriptsize]{rồi} (d5);
+  \draw[a] (d4) -- node[above,font=\scriptsize]{không} (r4);
+  \draw[a] (d4) -- node[right,font=\scriptsize]{có} (n4);
+  \draw[a] (d5) -- node[right,font=\scriptsize]{có} (n5);
+\end{tikzpicture}}
+\caption{Lưu đồ một chu kỳ của script \texttt{tha\_tai.lua} (chu kỳ 100 ms khi đang xét thả).}
+\label{fig:S6_tha_tai}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Tham số của \texttt{tha\_tai.lua} (giá trị mặc định trong script).}
+\label{tab:S6_tha_tai_param}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{8.6cm}|}
+\hline
+\textbf{Tham số} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\ \hline
+\texttt{THA\_WP} & 0 & Số thứ tự điểm bay thả tải; 0 là tắt thả tự động \\ \hline
+\texttt{THA\_SERVO} & 5 & Kênh servo của móc thả \\ \hline
+\texttt{THA\_PWM} & 1900 $\mu$s & PWM mở móc \\ \hline
+\texttt{THA\_GIU\_MS} & 5000 ms & Thời gian giữ móc mở \\ \hline
+\texttt{THA\_CHO} & 3 s & Thời gian chờ tải rời móc trước khi RTL \\ \hline
+\texttt{THA\_BAN\_KINH} & 1,5 m & Sai số ngang cho phép tới điểm thả \\ \hline
+\texttt{THA\_RC} & 7 & Kênh RC của công tắc thả tay; 0 là tắt \\ \hline
+\end{tabular}
+\end{table}
+
+Trên SITL, script tự thả tại D rồi RTL sau đúng 3 s và thả tay hoạt động (MP1.9, Mục~\ref{sec:S4_lua}). Script chưa được chép lên FC thật vì hai lý do. Thứ nhất, drone chưa có servo và móc thả. Thứ hai, giá trị mặc định \texttt{THA\_RC} = 7 trùng kênh 7 đang gán RTL trên FC thật (\texttt{RC7\_OPTION} = 4); trước khi chép lên FC, công tắc thả tay phải chuyển sang một kênh còn trống trong khoảng 9--16 và kiểm thử lại trên SITL.
+
+\section{Giám sát tự động}
+\label{sec:S6_giam_sat}
+
+Hệ thống giám sát có hai lớp: lớp trên FC phát cảnh báo ngay cả khi không có máy tính mặt đất, và lớp mặt đất ghi lại toàn bộ dữ liệu để theo dõi trong lúc bay và phân tích sau chuyến.
+
+\subsection{Cảnh báo trên FC}
+\label{sec:S6_canh_bao}
+
+Script \texttt{canh\_bao.lua} chạy mỗi 1 s và kiểm tra hai điều kiện: ga treo học được \texttt{MOT\_THST\_HOVER} vượt \texttt{CBAO\_GA\_MAX}, dấu hiệu tải quá nặng so với lực đẩy; và điện áp pin dưới \texttt{CBAO\_PIN\_V} khi drone đã Arm và dòng từ \texttt{CBAO\_PIN\_A} trở lên, tức pin yếu dưới tải. Mỗi cảnh báo được lặp lại sau \texttt{CBAO\_LAP} giây khi điều kiện còn đúng và tự xóa khi điều kiện hết (Bảng~\ref{tab:S6_cbao_param}). Ngưỡng 21,6 V (3,6 V/cell) được chọn để báo sớm trước failsafe pin yếu 21,0 V; ngưỡng này là đề xuất, cần chỉnh lại theo điện áp có tải đo được khi bay. Vì ga treo do FC tự học thay đổi chậm (Mục~\ref{sec:S4_tang2}, bài MP2.3), cảnh báo ga treo chỉ đáng tin sau khi drone đã treo đủ lâu.
+
+\begin{table}[!htbp]
+\centering
+\caption{Tham số của \texttt{canh\_bao.lua} (giá trị mặc định trong script).}
+\label{tab:S6_cbao_param}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{8.6cm}|}
+\hline
+\textbf{Tham số} & \textbf{Mặc định} & \textbf{Ý nghĩa} \\ \hline
+\texttt{CBAO\_GA\_MAX} & 0,6 & Ngưỡng ga treo học được \\ \hline
+\texttt{CBAO\_PIN\_V} & 21,6 V & Ngưỡng điện áp pin khi có tải (3,6 V/cell) \\ \hline
+\texttt{CBAO\_PIN\_A} & 5 A & Dòng tối thiểu để coi là đang bay có tải \\ \hline
+\texttt{CBAO\_LAP} & 30 s & Chu kỳ nhắc lại cảnh báo \\ \hline
+\end{tabular}
+\end{table}
+
+Script đạt trên SITL (cảnh báo xuất hiện sau 0,5 s, Mục~\ref{sec:S4_lua}). Trên FC thật, chức năng script đang tắt (\texttt{SCR\_ENABLE} = 0); \texttt{canh\_bao.lua} không điều khiển cơ cấu nào nên là script đầu tiên sẽ được chép lên FC, kiểm tra trên bàn không lắp cánh, trước \texttt{tha\_tai.lua}.
+
+\subsection{Giám sát drone thật qua cầu WiFi ESP32}
+\label{sec:S6_telemetry}
+
+Hình~\ref{fig:S6_telemetry} là đường đi của dữ liệu. FC gửi MAVLink2 qua TELEM1 tới ESP32; ESP32 phát WiFi ở chế độ điểm truy cập và gửi gói UDP tới laptop ở cổng 14550. Trên laptop, trạm chuyển tiếp viết bằng Python và pymavlink (\texttt{mp\_relay.py}, dùng chung với môi trường mô phỏng ở Chương~\ref{chap:mo_phong}) nhận luồng này, chuyển cho Mission Planner qua TCP cổng 5780 và chép thêm một nhánh chỉ gửi sang ROS 2 trong WSL qua UDP cổng 14551. Firmware đã nạp cho FC không có DDS, nên khác với mô phỏng, ROS 2 không nối trực tiếp với FC. Node \texttt{giam\_sat\_mavlink} đọc MAVLink và phát các topic vị trí GPS, độ cao, vận tốc, pin, chế độ bay, trạng thái arm, thông báo của FC và trạng thái liên kết \cite{ros2_jazzy}; node báo mất liên kết khi quá 3 s không nhận heartbeat và ghi CSV có dấu thời gian với chu kỳ 0,2 s. Node chỉ đọc, không gửi gói nào lên FC.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+    b/.style={draw,thick,rounded corners=2pt,align=center,minimum height=10mm,minimum width=24mm,fill=white},
+    a/.style={-{Latex[length=2.5mm]},thick}]
+  \node[b,fill=orange!15] (fc) at (0,0) {Pixhawk 6C Mini\\ArduCopter};
+  \node[b,fill=gray!15] (esp) at (5.2,0) {XIAO ESP32-C3\\DroneBridge};
+  \node[b,fill=blue!8] (relay) at (10.6,0) {Trạm chuyển tiếp\\\texttt{mp\_relay.py}};
+  \node[b,fill=blue!8] (mp) at (15.8,1.1) {Mission Planner};
+  \node[b,fill=green!10] (ros) at (15.8,-1.1) {Node ROS 2 (WSL)\\\texttt{giam\_sat\_mavlink}};
+  \draw[a,<->] (fc)--node[above,font=\scriptsize]{TELEM1}node[below,font=\scriptsize]{UART 115200}(esp);
+  \draw[a,<->,dashed] (esp)--node[above,font=\scriptsize]{WiFi 2,4 GHz}node[below,font=\scriptsize]{UDP 14550}(relay);
+  \draw[a,<->] (relay.east)--node[above,sloped,font=\scriptsize]{TCP 5780}(mp.west);
+  \draw[a] (relay.east)--node[below,sloped,font=\scriptsize]{UDP 14551}(ros.west);
+  \node[draw,dashed,rounded corners,fit=(relay)(mp)(ros),inner sep=3mm,label={[font=\scriptsize]above:Laptop}] {};
+\end{tikzpicture}}
+\caption{Đường dữ liệu telemetry qua cầu WiFi ESP32.}
+\label{fig:S6_telemetry}
+\end{figure}
+
+Cầu WiFi được kiểm tra trên bàn ngày 18/12/2026, drone không lắp cánh, công tắc arm ở disarm, ESP32 cấp nguồn USB riêng. Trong nhà, ở cự li gần, Mission Planner tải đủ 1025/1025 tham số qua WiFi; node chạy liên tục 46 phút, nhận 97\,952 gói, tỉ lệ mất gói 0,17\% khi liên kết ổn định.
+
+Do WiFi và ELRS cùng dùng băng 2,4 GHz, nhóm đo chất lượng liên kết ELRS bằng log trên thẻ nhớ của tay điều khiển (chu kỳ 0,2 s, mỗi lần khoảng 2 phút). Công suất phát ELRS được hạ xuống 25 mW để suy giảm, nếu có, dễ thấy hơn; drone đặt cố định, tay điều khiển ở cự li 10 m và 30 m. Bốn trường hợp được đo theo thứ tự thời gian (Bảng~\ref{tab:S6_nhieu}). Ở trường hợp ESP32 truyền nặng, laptop tải toàn bộ tham số của FC liên tục qua WiFi, 22 lượt, khoảng 20,6 s mỗi lượt; lượt tải do script \texttt{b3\_tai\_nang.py} của nhóm thực hiện, chỉ gửi lệnh đọc tham số, và log của tay điều khiển được phân tích bằng script \texttt{b3\_phan\_tich.py}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Chất lượng liên kết ELRS khi có và không có cầu WiFi (trung vị, ELRS 25 mW, đo trên bàn ngày 18/12/2026).}
+\label{tab:S6_nhieu}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|c|c|c|c|c|}
+\hline
+\textbf{Trường hợp} & \textbf{RQly 10 m} & \textbf{RQly 30 m} & \textbf{RSNR 10 m} & \textbf{RSNR 30 m} & \textbf{Mất gói} \\ \hline
+Không có ESP32 (đầu buổi) & 95\% & 81\% & 10 dB & 3 dB & -- \\ \hline
+ESP32 truyền bình thường & 92\% & 75\% & 8 dB & 2 dB & 0\% \\ \hline
+ESP32 truyền nặng & 96\% & 82\% & 10 dB & 3 dB & 0\% \\ \hline
+Không có ESP32 (cuối buổi) & 96\% & 78\% & 9 dB & 0 dB & -- \\ \hline
+\end{tabular}
+\end{table}
+
+Trong cả tám lần đo không có mẫu nào mất liên kết ELRS và FC không vào failsafe RC. Cột mất gói là tỉ lệ mất gói WiFi đo bằng node ROS 2. Trường hợp ESP32 truyền nặng không làm ELRS suy giảm so với hai lần không có ESP32. Trường hợp truyền bình thường lệch nhiều nhất, RQly thấp hơn lần đầu buổi 3--6 điểm; tuy nhiên hai lần không có ESP32 ở đầu và cuối buổi đã lệch nhau khoảng 3 điểm RQly và 3--4 dB RSSI, nên khác biệt này nằm trong mức dao động giữa các lần đo, nhiều khả năng do vị trí đặt drone (chưa được chứng minh). Nhóm đánh giá cầu WiFi không làm suy giảm ELRS một cách nhất quán. \todoNhom{Chốt tiêu chí đánh giá nhiễu: ngưỡng ban đầu 2 điểm RQly và 3 dB RSSI bằng mức dao động giữa các lần đo}
+
+Tầm WiFi ngoài trời đến 100 m (bán kính hàng rào bay thử) và việc cấp nguồn cho ESP32 từ FC chưa được kiểm tra; hai bước này được làm trên mặt đất, không lắp cánh, trước chuyến bay đầu tiên có telemetry.
+
+\section{Quy trình kiểm chứng phần mềm}
+\label{sec:S6_kiem_chung}
+
+Mỗi thành phần phần mềm đi qua bốn cấp theo thứ tự rủi ro tăng dần, không bỏ cấp (Bảng~\ref{tab:S6_bon_cap}). Ngày 17/12/2026, môi trường mô phỏng được chuyển sang đúng bản ArduCopter V4.7.2 (fb773567) của FC và chạy lại cả ba tầng; các bài đều đạt.
+
+\begin{table}[!htbp]
+\centering
+\caption{Bốn cấp kiểm chứng phần mềm.}
+\label{tab:S6_bon_cap}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{6.4cm}|}
+\hline
+\textbf{Cấp} & \textbf{Môi trường} & \textbf{Đạt khi} \\ \hline
+1. SITL & ArduPilot SITL cùng bản firmware với FC & Các bài tự động của Tầng 1 và bài kiểm thử Lua đạt \\ \hline
+2. Gazebo & Mô hình vật lý, tải tách rời được & Hành vi khớp SITL \\ \hline
+3. Trên bàn & Drone thật, tháo cánh, qua USB rồi qua WiFi ESP32 & Script nạp được, PWM và telemetry đúng \\ \hline
+4. Bay thật & Có giấy phép bay, tăng tải 0 đến 1 kg & Đạt các ngưỡng an toàn ở Mục~\ref{sec:S7_an_toan} \\ \hline
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:S6_trang_thai} là hiện trạng của từng thành phần ở thời điểm nộp báo cáo. Phần mềm đã đạt đầy đủ trong mô phỏng; trên drone thật mới có lớp giám sát qua cầu WiFi được kiểm tra trên bàn.
+
+\begin{table}[!htbp]
+\centering
+\caption[Hiện trạng kiểm chứng các thành phần phần mềm.]{Hiện trạng kiểm chứng các thành phần phần mềm (đến ngày 18/12/2026).}
+\label{tab:S6_trang_thai}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Thành phần} & \textbf{SITL, Gazebo} & \textbf{Trên bàn (drone thật)} & \textbf{Bay thật} \\ \hline
+\texttt{tha\_tai.lua} & Đạt (MP1.9) & Chưa: chưa có servo, phải đổi \texttt{THA\_RC} & Chưa \\ \hline
+\texttt{canh\_bao.lua} & Đạt (MP1.9) & Chưa: \texttt{SCR\_ENABLE} = 0 & Chưa \\ \hline
+Nhiệm vụ AUTO & Đạt (MP1.5, MP2.3) & Chưa nạp lên FC & Chưa \\ \hline
+ROS 2 điều khiển nhiệm vụ & Đạt (MP3.1--MP3.3) & Không áp dụng (FC không có DDS) & Không áp dụng \\ \hline
+Node \texttt{giam\_sat\_mavlink} & Đạt (17/12) & Đạt qua WiFi (18/12) & Chưa \\ \hline
+Cầu WiFi ESP32 & Không áp dụng & Đạt kết nối và tải tham số; nhiễu ELRS chờ chốt tiêu chí; chưa đo tầm & Chưa \\ \hline
+\end{tabular}
+\end{table}
+
+Ngoài các bài failsafe của MP1.6, nhóm lên kế hoạch một bộ kiểm thử lỗi tự động trên SITL (F1--F10): mỗi bài tự tạo lỗi, chờ phản ứng có giới hạn thời gian, xác nhận bằng bản tin MAVLink (chế độ bay trong \texttt{HEARTBEAT}, \texttt{STATUSTEXT}, vị trí, đầu ra servo) chứ không bằng quan sát, rồi ghi độ trễ phản ứng vào CSV, ở cả tải 0 kg và 1 kg (Bảng~\ref{tab:S6_loi_tu_dong}). Bộ kiểm thử này chưa được thực hiện.
+
+\begin{table}[!htbp]
+\centering
+\caption{Kế hoạch bộ kiểm thử lỗi tự động trên SITL (chưa thực hiện).}
+\label{tab:S6_loi_tu_dong}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{|c|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{8.4cm}|}
+\hline
+\textbf{Mã} & \textbf{Lỗi giả lập} & \textbf{Phản ứng mong đợi theo tham số FC} \\ \hline
+F1, F2 & Mất RC khi Loiter, khi AUTO & RTL theo \texttt{FS\_THR\_ENABLE} = 1 và tùy chọn failsafe hiện tại \\ \hline
+F3, F4 & Pin dưới 21,0 V; dưới 20,4 V & RTL; hạ cánh tại chỗ \\ \hline
+F5 & Mất GPS khi Loiter & Failsafe EKF, không trôi mất kiểm soát \\ \hline
+F6, F7 & Vượt trần 30 m; vượt bán kính 100 m & Hàng rào địa lý kích hoạt RTL \\ \hline
+F8 & Mất telemetry mặt đất & Không đổi chế độ (\texttt{FS\_GCS\_ENABLE} = 0), script Lua vẫn chạy \\ \hline
+F9 & Ga treo cao do tải nặng & \texttt{canh\_bao.lua} gửi cảnh báo \\ \hline
+F10 & Tới điểm thả khi còn cao hoặc đang bay ngang & \texttt{tha\_tai.lua} không mở móc \\ \hline
+\end{tabular}
+\end{table}
+
+Các phép đo truyền thông mới có kết quả trên bàn: tỉ lệ mất gói qua WiFi (Mục~\ref{sec:S6_telemetry}) và lưu lượng khi tải toàn bộ tham số, khoảng 1,9--2,4 KB/s, tức 17--21\% dung lượng 11,5 KB/s của UART 115200 baud ở TELEM1. Độ trễ khứ hồi MAVLink, tần số thực của từng luồng bản tin, chu kỳ vòng lặp Lua trên FC và độ trễ thả tải chưa được đo.
+
+\section{Tiểu kết}
+
+Nhóm xây dựng lớp nhiệm vụ và giám sát trên nền ArduPilot mà không sửa vòng ổn định: nhiệm vụ AUTO kết hợp script \texttt{tha\_tai.lua} để thả tải tự chủ trên FC, script \texttt{canh\_bao.lua} cảnh báo quá tải và pin yếu, và hệ thống giám sát mặt đất gồm trạm chuyển tiếp, công cụ pymavlink và node ROS 2. Các thành phần đã đạt trong mô phỏng ba tầng; trên drone thật, cầu WiFi ESP32 và node \texttt{giam\_sat\_mavlink} đã đạt kiểm tra trên bàn, đo nhiễu chưa thấy ELRS suy giảm một cách nhất quán. Việc còn lại trước khi bay là đổi kênh thả tay, chép \texttt{canh\_bao.lua} rồi \texttt{tha\_tai.lua} lên FC khi có servo, đo tầm WiFi ngoài trời và thực hiện bộ kiểm thử lỗi tự động.

@@ -377,12 +377,12 @@ Khi treo, cả hai tầng đều cần nghiêng khoảng 11--12$^\circ$ trong gi
 
 \subsection{Băng thông MAVLink (MP1.8)}
 
-Bài MP1.8 đo tần số và kích thước của từng loại bản tin MAVLink trên một cổng nối tiếp của SITL trong lúc treo, mỗi cấu hình 20 s. Với cấu hình tần số mặc định của Mission Planner, luồng dữ liệu là 2649 byte/s, chiếm 46,0\% băng thông của một đường radio 57600 baud (5760 byte/s); với cấu hình tiết kiệm (giảm tần số các nhóm cảm biến thô, kênh RC và vị trí) chỉ còn 1234 byte/s, tức 21,4\%. Cấu hình giai đoạn 1 không dùng telemetry mặt đất (Mục~\ref{sec:S3_chon_linh_kien}); kết quả này được giữ làm căn cứ chọn tần số bản tin khi bổ sung telemetry vô tuyến ở giai đoạn sau.
+Bài MP1.8 đo tần số và kích thước của từng loại bản tin MAVLink trên một cổng nối tiếp của SITL trong lúc treo, mỗi cấu hình 20 s. Với cấu hình tần số mặc định của Mission Planner, luồng dữ liệu là 2649 byte/s, chiếm 46,0\% băng thông của một đường radio 57600 baud (5760 byte/s); với cấu hình tiết kiệm (giảm tần số các nhóm cảm biến thô, kênh RC và vị trí) chỉ còn 1234 byte/s, tức 21,4\%. Drone thật dùng cầu WiFi ESP32 ở TELEM1 với UART 115200 baud (11\,520 byte/s, Mục~\ref{sec:S6_telemetry}); theo số mô phỏng, cấu hình mặc định chỉ chiếm khoảng 23\% dung lượng này, nên không cần dùng cấu hình tiết kiệm.
 
 \section{Script Lua trên FC (MP1.9)}
 \label{sec:S4_lua}
 
-ArduPilot cho phép chạy script Lua trực tiếp trên FC mà không cần build lại firmware \cite{ardupilot_lua}: chép file vào thư mục \texttt{APM/scripts} trên thẻ nhớ, đặt \texttt{SCR\_ENABLE} = 1 rồi khởi động lại FC. Đây là mức lập trình thứ hai sau tham số (Mục~\ref{sec:S5_mo_rong}), đáp ứng yêu cầu FC lập trình được. Nhóm viết hai script:
+ArduPilot cho phép chạy script Lua trực tiếp trên FC mà không cần build lại firmware \cite{ardupilot_lua}: chép file vào thư mục \texttt{APM/scripts} trên thẻ nhớ, đặt \texttt{SCR\_ENABLE} = 1 rồi khởi động lại FC. Đây là mức lập trình thứ hai sau tham số (Mục~\ref{sec:S6_kien_truc}), đáp ứng yêu cầu FC lập trình được. Nhóm viết hai script:
 
 \begin{itemize}
     \item \textbf{\texttt{tha\_tai.lua}:} khi drone đang ở AUTO và đã tới waypoint số \texttt{THA\_WP} (cách điểm không quá \texttt{THA\_BAN\_KINH} = 1,5 m, lệch độ cao không quá 0,5 m, vận tốc đứng dưới 0,3 m/s), script mở servo kênh \texttt{THA\_SERVO} = 5 lên 1900 $\mu$s, chờ \texttt{THA\_CHO} = 3 s cho tải rời móc rồi chuyển RTL. Script cũng cho thả tay bằng công tắc kênh RC 7: gạt lên trên 1700 $\mu$s thì mở móc 5 s. Nhờ vậy nhiệm vụ không cần lệnh \texttt{DO\_SET\_SERVO}.
@@ -491,7 +491,7 @@ Với tải lệch chéo 2 cm, động cơ M1 (trước phải) tăng 12 $\mu$s 
 
 Ở bài MP2.3, drone bay đúng nhiệm vụ MP1.5 nhưng khối tải 1 kg rời khỏi drone thật sự tại D. Lúc thả, khối lượng giảm đột ngột 26\%: drone nhích lên khoảng 11 cm rồi giữ lại độ cao, PWM trung bình giảm từ 1555 về 1474 $\mu$s, đúng mức treo không tải ở Bảng~\ref{tab:S4_pwm_tai} (Hình~\ref{fig:S4_tha_tai}). Drone sau đó lên lại 25 m, RTL và hạ cánh cách H 0,02 m; nhiệm vụ đạt cả 6 tiêu chí áp dụng được (tiêu chí pin không áp dụng trên Gazebo), với thời gian 3,67 phút, sai số thả 0,01 m ở độ cao 4,26 m.
 
-Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,324 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,237 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu. Hiện tượng tương tự xuất hiện trên drone thật, khi ga treo trên FC còn ở 0,35 trong khi ga treo thực tế chỉ khoảng 0,20 (Mục~\ref{sec:S6_bay_thu}).
+Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,324 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,237 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu. Hiện tượng tương tự xuất hiện trên drone thật, khi ga treo trên FC còn ở 0,35 trong khi ga treo thực tế chỉ khoảng 0,20 (Mục~\ref{sec:S7_bay_thu}).
 
 \hinhMoPhong{mp23_tha_tai.png}{Độ cao, PWM và ga treo học được quanh thời điểm thả tải 1 kg trên Gazebo (MP2.3).}{fig:S4_tha_tai}
 

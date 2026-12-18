@@ -68,8 +68,9 @@ Các đường dẫn dưới đây tính từ thư mục `Report_Latex_Template/
 | Chương 3 — Phân tích và thiết kế hệ thống | `chapters/S3/S3_main.tex` | Yêu cầu, kiến trúc, tính toán, lựa chọn linh kiện, kiểm tra tương thích, sơ đồ đấu dây và failsafe |
 | Chương 4 — Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt | `chapters/S4/S4_main.tex` | Mô phỏng ba tầng SITL, Gazebo, ROS 2: mô hình, bộ tham số, kịch bản, kết quả và hạn chế |
 | Chương 5 — Hiện thực Drone giai đoạn 1 | `chapters/S5/S5_main.tex`<br>`chapters/S5/S5_01_Linh_Kien.tex` | Vật tư và chi phí, lắp ráp, cấu hình firmware, hiệu chuẩn, lỗi gặp khi lắp ráp và tinh chỉnh |
-| Chương 6 — Thực nghiệm, đánh giá và an toàn bay | `chapters/S6/S6_main.tex`<br>`chapters/S6/S6_01_Bo_Du_Lieu.tex` đến `S6_04_An_Toan_Bay.tex` | Thiết lập kiểm thử, kết quả đo, bay thử ban đầu, an toàn bay và sổ rủi ro |
-| Chương 7 — Kết luận | `chapters/S7/S7_main.tex` | Tổng kết, mức độ hoàn thành, hạn chế, bài học và kế hoạch giai đoạn 2 |
+| Chương 6 — Lập trình bay, xây dựng hệ thống nhiệm vụ, thả tải và giám sát tự động | `chapters/S6/S6_main.tex` | Kiến trúc phần mềm, quy tắc an toàn, nhiệm vụ giao hàng, script Lua thả tải và cảnh báo, giám sát qua cầu WiFi ESP32 và ROS 2, quy trình kiểm chứng |
+| Chương 7 — Thực nghiệm, đánh giá và an toàn bay | `chapters/S7/S7_main.tex`<br>`chapters/S7/S7_01_Bo_Du_Lieu.tex` đến `S7_04_An_Toan_Bay.tex` | Thiết lập kiểm thử, kết quả đo, bay thử ban đầu, an toàn bay và sổ rủi ro |
+| Chương 8 — Kết luận | `chapters/S8/S8_main.tex` | Tổng kết, mức độ hoàn thành, hạn chế, bài học và kế hoạch giai đoạn 2 |
 | Phụ lục A — Khai báo trách nhiệm | `appendices/A1/A1_main.tex` | Phân công của từng thành viên |
 | Phụ lục B — Phụ lục kỹ thuật | `appendices/A2/A2_main.tex` | Nguồn mua linh kiện, sơ đồ chân, danh sách kiểm tra hiệu chuẩn, tham số PID và nhật ký thử nghiệm |
 | Tài liệu tham khảo | `refs_list.bib` | Danh sách nguồn được trích dẫn bằng BibTeX |
@@ -118,8 +119,9 @@ Giới thiệu và thông số nhiệm vụ (Chương 1)
   → Yêu cầu, thiết kế và lựa chọn linh kiện (Chương 3)
   → Mô phỏng kiểm chứng (Chương 4)
   → Hiện thực: lắp ráp và firmware (Chương 5)
-  → Thực nghiệm, đánh giá và an toàn bay (Chương 6)
-  → Kết luận và kế hoạch giai đoạn 2 (Chương 7)
+  → Lập trình bay, nhiệm vụ, thả tải và giám sát (Chương 6)
+  → Thực nghiệm, đánh giá và an toàn bay (Chương 7)
+  → Kết luận và kế hoạch giai đoạn 2 (Chương 8)
 ```
 
 Bảng và hình chi tiết của từng chương đặt ngay trong chương đó. Phụ lục chỉ còn khai báo trách nhiệm (Phụ lục A) và phụ lục kỹ thuật (Phụ lục B: link mua, sơ đồ chân, tham số PID, nhật ký thử nghiệm).

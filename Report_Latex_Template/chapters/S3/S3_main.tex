@@ -111,10 +111,10 @@ Hệ thống gồm bốn phân hệ trên máy bay và phần mặt đất (Hìn
     \item \textbf{Nguồn:} pin 6S đi qua PM02 V3 tới mạch chia nguồn rồi tới bốn ESC. PM02 V3 đồng thời đo áp, đo dòng và cấp 5,2 V cho FC.
     \item \textbf{Động lực:} bốn ESC nhận tín hiệu PWM từ FC và điều khiển bốn động cơ không chổi than gắn cánh 15 inch.
     \item \textbf{Điều khiển và cảm biến:} Pixhawk 6C Mini chạy ArduPilot Copter, đọc IMU, khí áp kế, GPS và la bàn, chạy vòng điều khiển và xuất lệnh động cơ.
-    \item \textbf{Liên kết:} tay RadioMaster Pocket gửi lệnh qua ELRS 2,4 GHz tới RX BetaFPV SuperD, nối FC bằng giao thức CRSF ở cổng TELEM2. Cấu hình giai đoạn 1 không dùng telemetry mặt đất.
+    \item \textbf{Liên kết:} tay RadioMaster Pocket gửi lệnh qua ELRS 2,4 GHz tới RX BetaFPV SuperD, nối FC bằng giao thức CRSF ở cổng TELEM2. Cầu WiFi ESP32 ở cổng TELEM1 gửi telemetry MAVLink xuống laptop, chỉ dùng để giám sát (Mục~\ref{sec:S3_lien_ket}).
 \end{itemize}
 
-Ở mặt đất, Mission Planner dùng cáp USB để nạp firmware, cấu hình, hiệu chuẩn và đọc log từ thẻ nhớ của FC sau mỗi chuyến bay.
+Ở mặt đất, laptop chạy Mission Planner. Cáp USB dùng để nạp firmware, cấu hình, hiệu chuẩn và đọc log từ thẻ nhớ của FC sau mỗi chuyến bay; trong lúc bay, Mission Planner và node ROS 2 giám sát nhận MAVLink qua cầu WiFi.
 
 \begin{figure}[H]
 \centering
@@ -128,7 +128,8 @@ Hệ thống gồm bốn phân hệ trên máy bay và phần mặt đất (Hìn
   \node[b,fill=green!10] (esc) at (13.0,0) {4 $\times$ ESC\\XRotor 40A};
   \node[b,fill=green!10] (m) at (17.2,0) {4 $\times$ Động cơ\\+ cánh 15 inch};
   \node[b,fill=gray!15] (gps) at (7.0,2.8) {GPS M10\\+ la bàn};
-  \node[b,fill=gray!15] (gcs) at (10.4,2.8) {Mission Planner\\(chỉ khi cấu hình)};
+  \node[b,fill=gray!15] (gcs) at (10.4,2.8) {Laptop\\Mission Planner\\ROS 2 giám sát};
+  \node[b,fill=gray!15] (esp) at (14.6,2.8) {Cầu WiFi\\XIAO ESP32-C3};
   \node[b,fill=red!10] (bat) at (4.2,-2.8) {Pin LiPo 6S};
   \node[b,fill=red!10] (pm) at (8.6,-2.8) {PM02 V3};
   \node[b] (bus) at (13.0,-2.8) {Mạch chia nguồn\\PDB-HEX};
@@ -138,6 +139,8 @@ Hệ thống gồm bốn phân hệ trên máy bay và phần mặt đất (Hìn
   \draw[a] (esc)--node[above,font=\scriptsize]{3 pha}(m);
   \draw[a] (gps.south)--node[left,font=\scriptsize]{GPS1}(gps.south|-fc.north);
   \draw[a,<->,dashed] ([xshift=-6mm]gcs.south)--node[right,font=\scriptsize]{USB-C}([xshift=-6mm]gcs.south|-fc.north);
+  \draw[a,<->] ([yshift=6mm]fc.east) -| node[pos=0.3,above,font=\scriptsize]{TELEM1 (UART)} (esp.south);
+  \draw[a,<->,dashed] (esp.west)--node[above,font=\scriptsize]{WiFi}(gcs.east);
   \draw[a] (bat)--node[above,font=\scriptsize]{22,2 V}(pm);
   \draw[a] (pm)--node[right,font=\scriptsize]{POWER1: 5,2 V, đo áp, đo dòng}(fc);
   \draw[a] (pm)--(bus);
@@ -453,17 +456,18 @@ PM02 V3 $\rightarrow$ Pixhawk & $<$ 1 A & Cáp JST-GH 6 chân có sẵn \\ \hlin
 Đoạn dây 12AWG ngắn có sẵn trên PM02 V3 được giữ vì FC đã giới hạn dòng 60 A, nhưng đầu XT60 phía pin bắt buộc thay bằng XT90, vì nhiệt dồn vào chân đầu nối nhỏ có thể làm lỏng chân và mất nguồn giữa không trung.
 
 \subsection{Định vị, liên kết điều khiển và giám sát}
+\label{sec:S3_lien_ket}
 
 \textbf{GPS:} Holybro M10 Standard 10 chân \cite{holybro_m10}. So với GPS và la bàn DroneCAN (M9N, RM3100), M10 Standard rẻ nhất và phù hợp nhất với FC vì cắm thẳng cổng GPS1, không cần cấu hình bus CAN. Module có còi nhưng không có nút an toàn (Mục~\ref{sec:S3_tuongthich}).
 
 \textbf{Liên kết điều khiển:} RadioMaster Pocket ELRS và RX BetaFPV SuperD ELRS 2,4 GHz true-diversity, nối FC qua CRSF \cite{ardupilot_crsf,expresslrs_docs}. Nhóm không dùng tay Devo 7 cũ vì giao thức DEVO có rủi ro failsafe và không dùng lại được cho giai đoạn 2. RX được để ở chế độ failsafe \textit{No Pulses}, tức ngừng xuất tín hiệu khi mất sóng, để FC nhận biết và kích hoạt failsafe.
 
-\textbf{Giám sát và telemetry:} giai đoạn 1 không dùng telemetry mặt đất vì các bài bay đều trong tầm nhìn; liên kết ELRS là kênh duy nhất để giành lại quyền điều khiển. Dữ liệu bay được FC ghi vào thẻ nhớ và đọc lại bằng Mission Planner qua USB sau mỗi chuyến \cite{mavlink_docs}; failsafe mất kết nối trạm mặt đất được tắt (\texttt{FS\_GCS\_ENABLE} = 0).
+\textbf{Giám sát và telemetry:} thiết kế ban đầu không có telemetry mặt đất vì các bài bay đều trong tầm nhìn và dữ liệu được đọc từ log sau chuyến. Để theo dõi áp, dòng, vị trí và trạng thái FC ngay trong lúc bay, đồng thời đưa dữ liệu của drone thật vào ROS 2, nhóm bổ sung một cầu WiFi ở cổng TELEM1: bo Seeed XIAO ESP32-C3 chạy firmware DroneBridge nhận MAVLink2 từ FC qua UART rồi phát lại qua WiFi tới laptop \cite{dronebridge_esp32,mavlink_docs}. Cặp radio SiK cho tầm xa hơn nhưng cần thêm một module thu ở mặt đất và nhóm không có sẵn; máy tính nhúng Raspberry Pi 4 chạy được ROS 2 ngay trên drone nhưng không có chỗ gá trên khung Tarot 650. Cầu ESP32 chỉ nặng vài gram, laptop nối thẳng vào WiFi của bo mà không cần module mặt đất, và bo cùng loại vi điều khiển với mạch thả tải dự kiến ở giai đoạn 2 (Bảng~\ref{tab:S8_ke_hoach}). Bản XIAO ESP32-C3 được chọn vì nhỏ (21 $\times$ 17,5 mm) và có đầu ăng-ten ngoài U.FL \cite{seeed_xiao_c3}; khung carbon chắn sóng nên các bo chỉ có ăng-ten in trên mạch bị loại. Đổi lại, WiFi có tầm ngắn hơn SiK và dùng chung băng 2,4 GHz với ELRS, nên nhiễu và tầm được đo trước khi bay (Mục~\ref{sec:S6_telemetry}). Telemetry chỉ dùng để giám sát: liên kết ELRS vẫn là kênh duy nhất để giành lại quyền điều khiển, và failsafe mất kết nối trạm mặt đất được tắt (\texttt{FS\_GCS\_ENABLE} = 0) nên mất WiFi không làm drone đổi chế độ. Log đầy đủ vẫn do FC ghi vào thẻ nhớ và đọc lại qua USB sau mỗi chuyến.
 
 \section{Kiểm tra tương thích}
 \label{sec:S3_tuongthich}
 
-Mỗi cặp ghép nối (pin -- ESC, động cơ -- ESC, cánh -- khung, PM02 -- FC, FC -- RX, FC -- GPS, \ldots) được kiểm tra chéo theo ba trạng thái PASS, UNKNOWN và FAIL; một linh kiện chỉ được xem là chốt khi không còn mục FAIL. Trong 18 cặp đã kiểm tra, không có mục FAIL. Mười cặp đạt trực tiếp theo thông số của hãng: pin 6S với ESC (2--6S) và với động cơ (tối đa 6S), cánh với khung (khe hở 79 mm), pin với PM02 V3 (2--12S, đầu XT90), PM02 V3 với PDB-HEX (6--60 V, 140 A), PDB-HEX với ESC (60 A mỗi cặp pad), PM02 V3 với FC (5,2 V), FC với ESC (chỉ nối tín hiệu và GND), FC với GPS M10 (cổng GPS1, ArduPilot từ 4.3) và sạc với pin (2--6S, cần adapter XT60 sang XT90). Bảng~\ref{tab:S3_compat} chỉ liệt kê tám cặp còn điều kiện hoặc cần kiểm tra thêm; trạng thái UNKNOWN có bài kiểm tra tương ứng ở Chương~\ref{chap:thuc_nghiem}.
+Mỗi cặp ghép nối (pin -- ESC, động cơ -- ESC, cánh -- khung, PM02 -- FC, FC -- RX, FC -- GPS, \ldots) được kiểm tra chéo theo ba trạng thái PASS, UNKNOWN và FAIL; một linh kiện chỉ được xem là chốt khi không còn mục FAIL. Trong 20 cặp đã kiểm tra, không có mục FAIL. Mười một cặp đạt trực tiếp theo thông số của hãng: pin 6S với ESC (2--6S) và với động cơ (tối đa 6S), cánh với khung (khe hở 79 mm), pin với PM02 V3 (2--12S, đầu XT90), PM02 V3 với PDB-HEX (6--60 V, 140 A), PDB-HEX với ESC (60 A mỗi cặp pad), PM02 V3 với FC (5,2 V), FC với ESC (chỉ nối tín hiệu và GND), FC với GPS M10 (cổng GPS1, ArduPilot từ 4.3), FC với cầu WiFi ESP32 (UART mức logic 3,3 V ở cả hai phía, 115200 baud) và sạc với pin (2--6S, cần adapter XT60 sang XT90). Bảng~\ref{tab:S3_compat} chỉ liệt kê chín cặp còn điều kiện hoặc cần kiểm tra thêm; trạng thái UNKNOWN có bài kiểm tra tương ứng ở Chương~\ref{chap:thuc_nghiem}.
 
 \begin{longtable}{|p{4.1cm}|p{7.4cm}|p{2.6cm}|}
 \caption{Các cặp ghép nối còn điều kiện hoặc cần kiểm tra thêm.}
@@ -481,13 +485,14 @@ Tổng dòng -- PM02 V3 & Full ga khoảng 102 A vượt 60 A; giới hạn bằ
 PDB-HEX -- Khung & Tấm carbon dẫn điện; phải có đệm cách điện hoặc ốc nylon & PASS, kiểm tra khi lắp \\ \hline
 FC -- RX ELRS & Cổng UART của FC đặt giao thức RC, nối full-duplex; ELRS cần bit 13 của \texttt{RC\_OPTIONS} \cite{ardupilot_crsf} & PASS, thử ở T1 \\ \hline
 GPS -- nút an toàn & Trang nhà bán ghi có nút an toàn nhưng module nhận về chỉ có còi; đặt \texttt{BRD\_SAFETY\_DEFLT} = 0 nên FC xuất tín hiệu ra ESC ngay khi cắm pin. Bảo vệ thay thế: công tắc arm, PreArm và quy trình để công tắc ở disarm trước khi cắm pin & PASS có điều kiện \\ \hline
+Cầu WiFi ESP32 -- RX ELRS & Cùng băng 2,4 GHz; ăng-ten ESP32 đặt xa ăng-ten RX. Đo trên bàn chưa thấy ELRS suy giảm (Mục~\ref{sec:S6_telemetry}); tầm WiFi ngoài trời chưa đo & UNKNOWN, đo tầm trước khi bay \\ \hline
 Khối lượng -- Động cơ & Ước tính 3,75 kg, giới hạn khuyến nghị 4,0 kg & PASS, cân lại \\ \hline
 \end{longtable}
 
 \section{Thiết kế điện}
 \label{sec:S3_dien}
 
-Hình~\ref{fig:S3_wiring} là thiết kế đấu dây, gồm chuỗi nguồn (pin XT90, PM02 V3, Matek PDB-HEX, bốn ESC, bốn động cơ) và việc gán cổng trên FC: PM02 V3 vào POWER1, GPS M10 vào GPS1, RX ELRS vào TELEM2, tín hiệu bốn ESC vào I/O PWM OUT (MAIN) 1--4. Các bước đấu thực tế ở Mục~\ref{sec:S5_lap_rap}. Dây tín hiệu ESC chỉ nối PWM và GND vì ESC không có BEC. GPS đặt trên cột, cách dây nguồn tối thiểu 15 cm để giảm nhiễu la bàn. Cơ cấu thả tải, nếu có, lấy nguồn từ UBEC 5 V riêng để không tải lên đường 5 V của FC.
+Hình~\ref{fig:S3_wiring} là thiết kế đấu dây, gồm chuỗi nguồn (pin XT90, PM02 V3, Matek PDB-HEX, bốn ESC, bốn động cơ) và việc gán cổng trên FC: PM02 V3 vào POWER1, GPS M10 vào GPS1, RX ELRS vào TELEM2, cầu WiFi ESP32 vào TELEM1, tín hiệu bốn ESC vào I/O PWM OUT (MAIN) 1--4. Các bước đấu thực tế ở Mục~\ref{sec:S5_lap_rap}. Dây tín hiệu ESC chỉ nối PWM và GND vì ESC không có BEC. GPS đặt trên cột, cách dây nguồn tối thiểu 15 cm để giảm nhiễu la bàn. Cơ cấu thả tải, nếu có, lấy nguồn từ UBEC 5 V riêng để không tải lên đường 5 V của FC. Cầu WiFi nối TX, RX và GND với TELEM1 (nối chéo TX -- RX); khi bay, bo lấy 5 V từ chân nguồn của TELEM1 qua một diode Schottky, vì chân 5V của XIAO ESP32-C3 nối thẳng với nguồn USB của bo \cite{seeed_xiao_c3}. Dòng tối đa của cổng TELEM1 cần được đối chiếu với tài liệu của Holybro trước khi dùng cách cấp này; nếu không đủ, lấy 5 V từ một BEC riêng.
 
 \begin{figure}[H]
 \centering
@@ -496,7 +501,7 @@ Hình~\ref{fig:S3_wiring} là thiết kế đấu dây, gồm chuỗi nguồn (p
 \label{fig:S3_wiring}
 \end{figure}
 
-Điện áp đi theo hai nhánh. Nhánh công suất giữ gần như nguyên áp pin (19,8--25,2 V, sụt thêm 0,5--1,5 V khi dòng lớn) đến tận ESC; theo ước lượng, tổng dòng khoảng 0,3--0,5 A khi chờ, 12--18 A khi treo không tải, 20--28 A khi treo có tải và có thể vượt 60 A ở full ga, mỗi ESC nhận khoảng một phần tư. Nhánh điều khiển chỉ khoảng 0,5--1 A, gồm FC, GPS và RX; nhánh này được hạ xuống 5,2 V rồi 3,3 V nên vẫn ổn định khi pin xả từ 25 V xuống 20 V. Ở nhánh công suất, FC tự tăng ga để bù sụt áp nhờ \texttt{MOT\_BAT\_VOLT\_MAX} = 25,2 V và \texttt{MOT\_BAT\_VOLT\_MIN} = 19,8 V. Điện trở đo dòng của PM02 V3 nằm trước PDB nên đo được tổng dòng; FC cộng dồn dòng theo thời gian thành số mAh đã dùng.
+Điện áp đi theo hai nhánh. Nhánh công suất giữ gần như nguyên áp pin (19,8--25,2 V, sụt thêm 0,5--1,5 V khi dòng lớn) đến tận ESC; theo ước lượng, tổng dòng khoảng 0,3--0,5 A khi chờ, 12--18 A khi treo không tải, 20--28 A khi treo có tải và có thể vượt 60 A ở full ga, mỗi ESC nhận khoảng một phần tư. Nhánh điều khiển chỉ khoảng 0,5--1 A, gồm FC, GPS, RX và cầu WiFi; nhánh này được hạ xuống 5,2 V rồi 3,3 V nên vẫn ổn định khi pin xả từ 25 V xuống 20 V. Ở nhánh công suất, FC tự tăng ga để bù sụt áp nhờ \texttt{MOT\_BAT\_VOLT\_MAX} = 25,2 V và \texttt{MOT\_BAT\_VOLT\_MIN} = 19,8 V. Điện trở đo dòng của PM02 V3 nằm trước PDB nên đo được tổng dòng; FC cộng dồn dòng theo thời gian thành số mAh đã dùng.
 
 \section{Thiết kế cơ khí và bố trí tải}
 \label{sec:S3_co_khi}
@@ -509,7 +514,7 @@ Nguyên tắc bố trí là đặt các khối nặng lên trục thẳng đứn
     \item \textbf{Điện tử:} FC ở tâm tấm trên, gắn băng xốp giảm rung \cite{ardupilot_mounting}; mạch chia nguồn giữa hai tấm, bắt ốc nylon vì tấm carbon dẫn điện; GPS trên cột ở tâm khung.
 \end{itemize}
 
-Vì các khối nặng đều được định vị bằng kết cấu, nhóm không thực hiện bước đo trọng tâm riêng. Cách làm này được xác nhận bằng log bay ngày 2--3/12/2026 sau khi lắp lại gá pin đúng tâm: lệnh roll ra động cơ gần bằng 0, thân giữ thăng bằng trong khoảng $\pm$1--2$^\circ$ (Mục~\ref{sec:S6_bay_thu}); và bằng bài mô phỏng MP2.2 (Chương~\ref{chap:mo_phong}): tải 1 kg lệch chéo 2 cm chỉ làm hai động cơ chênh khoảng $\pm$12 $\mu$s, nên sai lệch lắp ráp vài milimét không ảnh hưởng tới dự trữ điều khiển.
+Vì các khối nặng đều được định vị bằng kết cấu, nhóm không thực hiện bước đo trọng tâm riêng. Cách làm này được xác nhận bằng log bay ngày 2--3/12/2026 sau khi lắp lại gá pin đúng tâm: lệnh roll ra động cơ gần bằng 0, thân giữ thăng bằng trong khoảng $\pm$1--2$^\circ$ (Mục~\ref{sec:S7_bay_thu}); và bằng bài mô phỏng MP2.2 (Chương~\ref{chap:mo_phong}): tải 1 kg lệch chéo 2 cm chỉ làm hai động cơ chênh khoảng $\pm$12 $\mu$s, nên sai lệch lắp ráp vài milimét không ảnh hưởng tới dự trữ điều khiển.
 
 \section{Thiết kế điều khiển và luồng xử lý}
 
@@ -537,7 +542,7 @@ Pin yếu & RTL khi dưới 21,0 V hoặc còn 1500 mAh (25\%) (\texttt{BATT\_FS
 Pin rất yếu & Hạ cánh tại chỗ khi dưới 20,4 V hoặc còn 900 mAh (15\%) (\texttt{BATT\_FS\_CRT\_ACT} = 1) & T1 (mô phỏng ngưỡng) \\ \hline
 Chạm giới hạn vùng bay & RTL; hàng rào độ cao 30 m và bán kính 100 m cho giai đoạn bay thử (\texttt{FENCE\_TYPE} = 3) & T6 \\ \hline
 Quay về điểm cất cánh & Bay lên 25 m (\texttt{RTL\_ALT} = 2500 cm) trước khi quay về, cao hơn cây và vật cản, thấp hơn trần 30 m & T6 \\ \hline
-Mất kết nối trạm mặt đất & Không áp dụng, vì không dùng telemetry (\texttt{FS\_GCS\_ENABLE} = 0) & T1 \\ \hline
+Mất kết nối trạm mặt đất & Không kích hoạt failsafe: telemetry WiFi chỉ để giám sát, điều khiển chỉ qua ELRS (\texttt{FS\_GCS\_ENABLE} = 0) & T1 \\ \hline
 Mất GPS & Không vào chế độ phụ thuộc GPS; người lái chuyển AltHold & T6 \\ \hline
 \end{tabular}
 \end{table}

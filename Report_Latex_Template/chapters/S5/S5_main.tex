@@ -39,7 +39,7 @@ Nguồn được đấu theo thiết kế ở Hình~\ref{fig:S3_wiring}. Trướ
     \item Nối dây tín hiệu ESC 1--4 vào FC theo đúng thứ tự trên Hình~\ref{fig:S3_wiring}.
 \end{enumerate}
 
-\subsection{FC, GPS và máy thu}
+\subsection{FC, GPS, máy thu và cầu WiFi}
 
 Các khối được cắm vào FC theo việc gán cổng ở Mục~\ref{sec:S3_dien}.
 
@@ -47,7 +47,9 @@ Các khối được cắm vào FC theo việc gán cổng ở Mục~\ref{sec:S3
     \item Gắn FC ở tâm tấm trên bằng băng xốp, mũi tên hướng về phía trước (\texttt{AHRS\_ORIENTATION} = 0).
     \item Lắp cột GPS, mũi tên GPS cùng hướng với FC.
     \item Nối SuperD vào FC, chéo TX -- RX. Đặt hai anten vuông góc, tránh vật dẫn carbon.
-    \item Cắm cáp 6 chân từ PM02 V3 vào FC; cổng TELEM1 để trống.
+    \item Cắm cáp 6 chân từ PM02 V3 vào cổng POWER1 của FC.
+    \item Nạp firmware DroneBridge cho ESP32 khi chưa nối với FC. Trên trang cấu hình của DroneBridge, đặt UART TX là GPIO4, RX là GPIO5, tốc độ 115200 baud, giao thức MAVLink, và đổi mật khẩu WiFi mặc định.
+    \item Nối cầu WiFi XIAO ESP32-C3 vào TELEM1 bằng sợi cáp JST-GH 6 chân đi kèm FC, cắt một đầu và hàn thẳng vào chân bo: chân 2 (TX của FC) vào D3 (GPIO5, RX của ESP32), chân 3 (RX của FC) vào D2 (GPIO4, TX của ESP32), chân 6 vào GND; CTS và RTS bỏ trống. Khi thử trên bàn, ESP32 được cấp nguồn USB riêng và chưa nối chân 5V. Khi bay, chân 1 (5V) nối vào chân 5V của XIAO qua diode Schottky SS54, vạch cathode quay về phía XIAO. Ăng-ten U.FL dựng đứng, đặt xa ăng-ten RX và dây nguồn.
 \end{enumerate}
 
 \section{Nạp và cấu hình firmware}
@@ -66,6 +68,8 @@ Firmware được nạp bằng Mission Planner qua USB (Setup, Install Firmware,
 \texttt{FRAME\_CLASS}, \texttt{FRAME\_TYPE} & 1, 1 & Quad, dạng X \\ \hline
 \texttt{BRD\_SAFETY\_DEFLT} & 0 & Tắt an toàn phần cứng vì GPS M10 không có nút an toàn \\ \hline
 \texttt{SERIAL2\_PROTOCOL} & 23 & Nhận RC trên TELEM2 \\ \hline
+\texttt{SERIAL1\_PROTOCOL}, \texttt{SERIAL1\_BAUD} & 2; 115 & MAVLink2 ở TELEM1 cho cầu WiFi ESP32, 115200 baud \\ \hline
+\texttt{FS\_GCS\_ENABLE} & 0 & Mất kết nối trạm mặt đất không kích hoạt failsafe \\ \hline
 \texttt{RSSI\_TYPE} & 3 & Lấy RSSI từ giao thức RC \\ \hline
 \texttt{RC\_OPTIONS} (bit 13) & Bật & Tốc độ baud 420k cho ELRS \\ \hline
 \texttt{MOT\_PWM\_TYPE} & 0 & PWM chuẩn (FC mặc định xuất DShot300) \\ \hline
@@ -109,7 +113,7 @@ Thực hiện theo thứ tự sau, tháo cánh ở tất cả các bước. Danh
 \section{Lỗi gặp khi lắp ráp, cấu hình và cách xử lý}
 \label{sec:S5_loi}
 
-Bảng~\ref{tab:S5_loi} tổng hợp các lỗi chính ghi được trong nhật ký lắp ráp của nhóm từ ngày 21/11 đến 2/12/2026. Ngày 26/11 nhóm test động cơ bằng Mission Planner và arm từ tay điều khiển thành công; ngày 27/11 test đủ bốn động cơ sau khi hàn ESC vào PDB.
+Bảng~\ref{tab:S5_loi} tổng hợp các lỗi chính ghi được trong nhật ký lắp ráp của nhóm từ ngày 21/11 đến 2/12/2026, và hai lỗi khi tích hợp cầu WiFi ngày 18/12/2026 (hai dòng cuối). Ngày 26/11 nhóm test động cơ bằng Mission Planner và arm từ tay điều khiển thành công; ngày 27/11 test đủ bốn động cơ sau khi hàn ESC vào PDB.
 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{4.9cm}|}
 \caption{Các lỗi gặp khi lắp ráp, cấu hình và cách xử lý.}
@@ -131,11 +135,13 @@ Cả bốn động cơ cần 14\% ga mới quay, chỉ ESC 2 học được dả
 ESC bíp liên tục khi cắm pin & ESC chưa vào chế độ hiệu chuẩn vì tín hiệu ga cao đến muộn & Cấp nguồn FC bằng USB, đẩy ga cao nhất rồi mới cắm pin \\ \hline
 Mất sóng ELRS, FC vào failsafe rồi Land trong nhà & Liên kết ELRS bị gián đoạn; trong nhà không có GPS nên RTL chuyển thành Land & Kiểm tra đèn RX, đưa anten xa dây nguồn; Packet Rate 150 Hz, Telemetry Ratio 1:16 \\ \hline
 Tay điều khiển gửi sẵn lệnh nghiêng & Nút trim trên tay Pocket bị lệch & Đưa trim về giữa, hiệu chuẩn lại tay điều khiển \\ \hline
+Trạm chuyển tiếp không mở được cổng UDP 14550 (lỗi WinError 10013) & Mission Planner đang mở đã tự giữ cổng UDP 14550 & Tắt Mission Planner, chạy trạm trước, sau đó mở Mission Planner và nối TCP cổng 5780 \\ \hline
+Script đo nhận 18 tham số lạ thay vì 1025 tham số của FC & ESP32 chạy DroneBridge cũng gửi heartbeat và có bộ tham số riêng (component 68) & Script chỉ làm việc với component 1 của FC, bỏ qua gói của ESP32 \\ \hline
 \end{longtable}
 
 \section{Tinh chỉnh bộ điều khiển}
 
-Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. Log bay cho thấy rung thấp và thân giữ thăng bằng tốt ở PID mặc định (Mục~\ref{sec:S6_bay_thu}), nên nhóm giữ bộ PID này trong giai đoạn bay không tải. Trình tự tinh chỉnh tiếp theo:
+Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. Log bay cho thấy rung thấp và thân giữ thăng bằng tốt ở PID mặc định (Mục~\ref{sec:S7_bay_thu}), nên nhóm giữ bộ PID này trong giai đoạn bay không tải. Trình tự tinh chỉnh tiếp theo:
 \begin{enumerate}
     \item Bay AltHold không tải để FC học ga treo (\texttt{MOT\_HOVER\_LEARN} = 2), kiểm tra rung trên log.
     \item Đặt notch dựa trên phổ rung, chạy lại kiểm tra.
@@ -145,9 +151,4 @@ Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. L
 
 \section{Ghi và phân tích dữ liệu}
 
-Dữ liệu bay được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu.
-
-\section{Khả năng mở rộng phần mềm}
-\label{sec:S5_mo_rong}
-
-Để đáp ứng yêu cầu FC lập trình được, nhóm có ba mức can thiệp: tham số, script Lua trên FC và sửa mã C++ của ArduPilot. Drone giai đoạn 1 dùng mức tham số. Ở mức script Lua, nhóm đã viết \texttt{tha\_tai.lua} (tự thả tải tại waypoint chỉ định rồi tự RTL, thả tay bằng công tắc RC 7) và \texttt{canh\_bao.lua} (cảnh báo ga treo cao và điện áp pin thấp khi có tải); hai script đã được kiểm thử trên SITL ở Mục~\ref{sec:S4_lua} và dùng được trên FC thật khi chép vào thẻ nhớ với \texttt{SCR\_ENABLE} = 1. Điều khiển nhiệm vụ từ ROS 2 cũng đã được kiểm chứng trong mô phỏng ở Chương~\ref{chap:mo_phong}, làm nền cho các chức năng tự hành ở giai đoạn sau.
+Dữ liệu bay được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu. Ngoài log trên thẻ nhớ, telemetry nhận qua cầu WiFi được lưu ở laptop dưới dạng file \texttt{.tlog} của Mission Planner và file CSV của node ROS 2 (Mục~\ref{sec:S6_telemetry}).

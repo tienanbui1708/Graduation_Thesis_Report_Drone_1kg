@@ -9,13 +9,13 @@ Sai số bám được tính từ cặp tín hiệu mong muốn $y_k^{*}$ và th
 Các chỉ số khác gồm: độ vọt lố và thời gian xác lập của đáp ứng góc, mức ga treo, dòng và công suất treo, rung trên ba trục, số lần clipping, thời lượng bay, năng lượng tiêu thụ trên mỗi phút và tỷ lệ hoàn thành nhiệm vụ.
 
 \section{Kế hoạch đo và thử nghiệm tiếp theo}
-\label{sec:S6_ke_hoach_do}
+\label{sec:S7_ke_hoach_do}
 
-Các bảng số đo khối lượng, lực đẩy, tăng tải, chất lượng điều khiển, failsafe và nhiệm vụ chưa có số liệu thật nên không được trình bày dưới dạng bảng trống. Bảng~\ref{tab:S6_ke_hoach_do} liệt kê các phép đo còn lại theo thứ tự thực hiện. Hai phép đo trên mặt đất (cân và T0) không cần cất cánh nên được làm ngay; các bài bay chờ giấy phép bay. Mỗi bài chỉ bắt đầu khi bài trước đạt, và số liệu chỉ được tính từ log gốc.
+Các bảng số đo khối lượng, lực đẩy, tăng tải, chất lượng điều khiển, failsafe và nhiệm vụ chưa có số liệu thật nên không được trình bày dưới dạng bảng trống. Bảng~\ref{tab:S7_ke_hoach_do} liệt kê các phép đo còn lại theo thứ tự thực hiện. Hai phép đo trên mặt đất (cân và T0) không cần cất cánh nên được làm ngay; các bài bay chờ giấy phép bay. Mỗi bài chỉ bắt đầu khi bài trước đạt, và số liệu chỉ được tính từ log gốc.
 
 \begin{longtable}{|p{1.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.0cm}|}
 \caption{Các phép đo và bài thử còn lại của giai đoạn 1.}
-\label{tab:S6_ke_hoach_do} \\
+\label{tab:S7_ke_hoach_do} \\
 \hline
 \textbf{Bài} & \textbf{Đại lượng đo} & \textbf{Tiêu chí đạt hoặc đối chiếu} & \textbf{Điều kiện thực hiện} \\ \hline
 \endfirsthead
@@ -25,19 +25,19 @@ Các bảng số đo khối lượng, lực đẩy, tăng tải, chất lượng
 Cân & Khối lượng từng cụm, drone có pin không tải, drone với tải 1 kg & Không tải tối đa 2,9 kg, đầy tải tối đa 3,9 kg (Bảng~\ref{tab:S3_mass}) & Trên mặt đất, làm ngay \\ \hline
 T0 & Lực đẩy, áp, dòng, công suất, g/W, nhiệt ở ga 25, 50, 75, 100\% của một động cơ với cánh 15$\times$5,5 & Lực đẩy tối đa từ 1950 g, lệch bảng hãng không quá 10\%; tính lại TWR thật & Trên giá thử có gá chắc, làm ngay \\ \hline
 T3, T4 & Ga treo không tải, rung, RMSE roll, pitch, độ cao, vị trí Loiter; PID sau AutoTune & Rung dưới 30 m/s$^2$, giữ độ cao và vị trí ổn định & Ngoài trời, sau khi có giấy phép bay \\ \hline
-T5 & Ga treo, dòng, công suất, áp cell thấp nhất, nhiệt, thời gian bay ở các bậc tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg & Tiêu chí dừng thử ở Mục~\ref{sec:S6_tieu_chi_dung}; ga treo đầy tải 0,35--0,45 & Sau T4 \\ \hline
+T5 & Ga treo, dòng, công suất, áp cell thấp nhất, nhiệt, thời gian bay ở các bậc tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg & Tiêu chí dừng thử ở Mục~\ref{sec:S7_tieu_chi_dung}; ga treo đầy tải 0,35--0,45 & Sau T4 \\ \hline
 T6 & Hành vi khi mất sóng, pin yếu, chạm fence; sai số điểm hạ RTL & Đúng Bảng~\ref{tab:S3_failsafe} & Sau T5 \\ \hline
 T7, T8 & Thời gian nhiệm vụ 300 m, pin còn lại, tỷ lệ hoàn thành; phản ứng khi thả tải & Không quá 8 phút, pin còn từ 20\%; không mất ổn định & Sau T6 \\ \hline
 \end{longtable}
 
 \section{Đánh giá so với yêu cầu}
 
-Bảng~\ref{tab:S6_doichieu} cho biết mỗi chỉ số hiện được kiểm chứng đến đâu. Chỉ ga treo không tải đã có số đo; các chỉ số còn lại là tính toán và mô phỏng.
+Bảng~\ref{tab:S7_doichieu} cho biết mỗi chỉ số hiện được kiểm chứng đến đâu. Chỉ ga treo không tải đã có số đo; các chỉ số còn lại là tính toán và mô phỏng.
 
 \begin{table}[H]
 \centering
 \caption{Đối chiếu tính toán, mục tiêu và mức kiểm chứng hiện tại.}
-\label{tab:S6_doichieu}
+\label{tab:S7_doichieu}
 \renewcommand{\arraystretch}{1.2}
 \small
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.6cm}|c|c|>{\raggedright\arraybackslash}p{4.6cm}|}
