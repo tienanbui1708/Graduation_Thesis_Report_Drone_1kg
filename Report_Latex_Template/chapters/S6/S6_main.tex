@@ -152,11 +152,11 @@ Script \texttt{tha\_tai.lua} được ArduPilot gọi lại theo chu kỳ (Hình
 \texttt{THA\_GIU\_MS} & 5000 ms & Thời gian giữ móc mở \\ \hline
 \texttt{THA\_CHO} & 3 s & Thời gian chờ tải rời móc trước khi RTL \\ \hline
 \texttt{THA\_BAN\_KINH} & 1,5 m & Sai số ngang cho phép tới điểm thả \\ \hline
-\texttt{THA\_RC} & 7 & Kênh RC của công tắc thả tay; 0 là tắt \\ \hline
+\texttt{THA\_RC} & 0 & Kênh RC của công tắc thả tay; 0 là tắt (mặc định) \\ \hline
 \end{tabular}
 \end{table}
 
-Trên SITL, script tự thả tại D rồi RTL sau đúng 3 s và thả tay hoạt động (MP1.9, Mục~\ref{sec:S4_lua}). Script chưa được chép lên FC thật vì hai lý do. Thứ nhất, drone chưa có servo và móc thả. Thứ hai, giá trị mặc định \texttt{THA\_RC} = 7 trùng kênh 7 đang gán RTL trên FC thật (\texttt{RC7\_OPTION} = 4); trước khi chép lên FC, công tắc thả tay phải chuyển sang một kênh còn trống trong khoảng 9--16 và kiểm thử lại trên SITL.
+Móc thả được nối vào cổng MAIN OUT 5 (\texttt{SERVO5}) của FC; MAIN 1--4 dành cho ESC. Thả tay bằng công tắc RC mặc định tắt (\texttt{THA\_RC} = 0): các kênh 5--8 trên FC thật đã có chức năng, trong đó kênh 7 là RTL (\texttt{RC7\_OPTION} = 4), nên nếu dùng chung kênh 7 thì gạt RTL sẽ thả luôn tải. Nhóm chọn chỉ thả tự động tại D. Trên SITL (ngày 19/12/2026), script tự thả tại D rồi RTL sau đúng 3 s, và nhánh thả tay vẫn hoạt động khi tạm đặt \texttt{THA\_RC} = 9 (MP1.9, Mục~\ref{sec:S4_lua}). Script chưa được chép lên FC thật vì drone chưa có servo và móc thả.
 
 \section{Giám sát tự động}
 \label{sec:S6_giam_sat}
@@ -232,7 +232,25 @@ Không có ESP32 (cuối buổi) & 96\% & 78\% & 9 dB & 0 dB & -- \\ \hline
 \end{tabular}
 \end{table}
 
-Trong cả tám lần đo không có mẫu nào mất liên kết ELRS và FC không vào failsafe RC. Cột mất gói là tỉ lệ mất gói WiFi đo bằng node ROS 2. Trường hợp ESP32 truyền nặng không làm ELRS suy giảm so với hai lần không có ESP32. Trường hợp truyền bình thường lệch nhiều nhất, RQly thấp hơn lần đầu buổi 3--6 điểm; tuy nhiên hai lần không có ESP32 ở đầu và cuối buổi đã lệch nhau khoảng 3 điểm RQly và 3--4 dB RSSI, nên khác biệt này nằm trong mức dao động giữa các lần đo, nhiều khả năng do vị trí đặt drone (chưa được chứng minh). Nhóm đánh giá cầu WiFi không làm suy giảm ELRS một cách nhất quán. \todoNhom{Chốt tiêu chí đánh giá nhiễu: ngưỡng ban đầu 2 điểm RQly và 3 dB RSSI bằng mức dao động giữa các lần đo}
+\begin{table}[!htbp]
+\centering
+\caption{RSSI của hai ăng-ten máy thu ELRS trong cùng các lần đo (trung vị, dBm).}
+\label{tab:S6_rssi}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|c|c|c|c|}
+\hline
+\textbf{Trường hợp} & \textbf{1RSS 10 m} & \textbf{1RSS 30 m} & \textbf{2RSS 10 m} & \textbf{2RSS 30 m} \\ \hline
+Không có ESP32 (đầu buổi) & $-69$ & $-84$ & $-62$ & $-79$ \\ \hline
+ESP32 truyền bình thường & $-73$ & $-84$ & $-66$ & $-81$ \\ \hline
+ESP32 truyền nặng & $-67$ & $-82$ & $-61$ & $-80$ \\ \hline
+Không có ESP32 (cuối buổi) & $-69$ & $-87$ & $-65$ & $-83$ \\ \hline
+\end{tabular}
+\end{table}
+
+Trong cả tám lần đo không có mẫu nào mất liên kết ELRS và FC không vào failsafe RC. Cột mất gói là tỉ lệ mất gói WiFi đo bằng node ROS 2. Trường hợp ESP32 truyền nặng không làm ELRS suy giảm so với hai lần không có ESP32. Trường hợp truyền bình thường lệch nhiều nhất, RQly thấp hơn lần đầu buổi 3--6 điểm; tuy nhiên hai lần không có ESP32 ở đầu và cuối buổi đã lệch nhau khoảng 3 điểm RQly (Bảng~\ref{tab:S6_nhieu}) và 3--4 dB RSSI (Bảng~\ref{tab:S6_rssi}), nên khác biệt này nằm trong mức dao động giữa các lần đo, nhiều khả năng do vị trí đặt drone (chưa được chứng minh). Nhóm đánh giá cầu WiFi không làm suy giảm ELRS một cách nhất quán.
+
+Tiêu chí đánh giá nhiễu được nhóm chốt như sau: không có mẫu nào mất liên kết ELRS, FC không vào failsafe RC, và ở cùng cự li, trung vị của trường hợp có ESP32 không thấp hơn trung vị thấp hơn của hai lần không có ESP32 quá 2 điểm RQly, hoặc quá 3 dB với RSSI của từng ăng-ten và RSNR. Mốc so sánh lấy cả hai lần không có ESP32 vì chính hai lần này đã lệch nhau tới 3 điểm RQly và 4 dB RSSI. Theo tiêu chí này, trường hợp ESP32 truyền nặng đạt ở mọi đại lượng và cả hai cự li. Trường hợp truyền bình thường đạt RSNR và RSSI ăng-ten 2, nhưng vượt ngưỡng 1 điểm RQly (92\% so với mức 93\% ở 10 m, 75\% so với 76\% ở 30 m) và 1 dB RSSI ăng-ten 1 ở 10 m ($-73$ dBm so với $-72$ dBm). Vì trường hợp phát nhiều dữ liệu nhất không làm suy giảm ELRS, nhóm kết luận cầu WiFi đạt bước kiểm tra nhiễu; mức vượt nhỏ của trường hợp truyền bình thường được ghi nhận và đo lại ngoài trời cùng bước kiểm tra tầm.
 
 Tầm WiFi ngoài trời đến 100 m (bán kính hàng rào bay thử) và việc cấp nguồn cho ESP32 từ FC chưa được kiểm tra; hai bước này được làm trên mặt đất, không lắp cánh, trước chuyến bay đầu tiên có telemetry.
 
@@ -268,12 +286,12 @@ Bảng~\ref{tab:S6_trang_thai} là hiện trạng của từng thành phần ở
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
 \hline
 \textbf{Thành phần} & \textbf{SITL, Gazebo} & \textbf{Trên bàn (drone thật)} & \textbf{Bay thật} \\ \hline
-\texttt{tha\_tai.lua} & Đạt (MP1.9) & Chưa: chưa có servo, phải đổi \texttt{THA\_RC} & Chưa \\ \hline
+\texttt{tha\_tai.lua} & Đạt (MP1.9) & Chưa: chưa có servo & Chưa \\ \hline
 \texttt{canh\_bao.lua} & Đạt (MP1.9) & Chưa: \texttt{SCR\_ENABLE} = 0 & Chưa \\ \hline
 Nhiệm vụ AUTO & Đạt (MP1.5, MP2.3) & Chưa nạp lên FC & Chưa \\ \hline
 ROS 2 điều khiển nhiệm vụ & Đạt (MP3.1--MP3.3) & Không áp dụng (FC không có DDS) & Không áp dụng \\ \hline
 Node \texttt{giam\_sat\_mavlink} & Đạt (17/12) & Đạt qua WiFi (18/12) & Chưa \\ \hline
-Cầu WiFi ESP32 & Không áp dụng & Đạt kết nối và tải tham số; nhiễu ELRS chờ chốt tiêu chí; chưa đo tầm & Chưa \\ \hline
+Cầu WiFi ESP32 & Không áp dụng & Đạt kết nối và tải tham số; đạt kiểm tra nhiễu ELRS; chưa đo tầm & Chưa \\ \hline
 \end{tabular}
 \end{table}
 

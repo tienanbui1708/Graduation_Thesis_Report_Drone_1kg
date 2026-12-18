@@ -75,7 +75,7 @@ Trước khi chọn từng linh kiện, nhóm so sánh các hướng làm ở m�
 \begin{tabular}{|p{2.9cm}|p{4.5cm}|p{4.4cm}|p{2.4cm}|}
 \hline
 \textbf{Hướng} & \textbf{Nội dung chính} & \textbf{Đánh giá} & \textbf{Kết luận} \\ \hline
-Drone tải 40--50 kg, X8 đồng trục & 8 rotor, 14S, MTOW thiết kế 120 kg, pin 4 $\times$ Tattu Pro 14S 22 Ah & Đúng mục tiêu dài hạn nhưng chi phí và rủi ro quá lớn khi nhóm chưa có kinh nghiệm lắp và thử & Để dành cho giai đoạn 2 \\ \hline
+Drone tải 40--50 kg, X8 đồng trục & 8 rotor, 14S, MTOW thiết kế 100 kg, pin 3 $\times$ Tattu Pro 14S 22 Ah ghép song song & Đúng mục tiêu dài hạn nhưng chi phí và rủi ro quá lớn khi nhóm chưa có kinh nghiệm lắp và thử & Để dành cho giai đoạn 2 \\ \hline
 Drone tải 2 kg & MTOW 4,8--5,2 kg; FC SpeedyBee F7 V3; động cơ T-Motor MN4014 400KV; cánh T-Motor 15$\times$5 CF; pin Tattu 6S 8000 mAh 25C & Động cơ MN4014 giá cao so với X4112S cùng KV; FC hướng FPV & Loại, giảm tải xuống 1 kg để giảm rủi ro \\ \hline
 Drone nhỏ ESP32 + MPU6050 & ESP32, MPU6050, động cơ và ESC mua theo bộ, cánh 9450, pin 3S & Không có GPS; cánh và pin quá nhỏ cho tải 1 kg; mua trọn bộ một nguồn & Loại, chỉ tham khảo cách tự lập trình FC \\ \hline
 \textbf{Drone tải 1 kg, Tarot 650} & Pixhawk 6C Mini + ArduPilot, X4112S 400KV, cánh 15 inch, pin 6S & Đủ dự trữ lực, FC mở, BOM đa nguồn, rủi ro và chi phí chấp nhận được & \textbf{Chọn} \\ \hline
@@ -180,7 +180,7 @@ Tải & 1000 & Yêu cầu \\ \hline
 \end{tabular}
 \end{table}
 
-Tải chiếm khoảng 26\% MTOW, nằm trong khoảng 25--35\% thường gặp ở multirotor chở hàng; pin chiếm khoảng 21\%. Khoảng dư so với MTOW là 146 g để bù sai số ước tính. Hãng động cơ khuyên khối lượng cất cánh không quá 1000 g mỗi trục, tức 4,0 kg cho quad. Nếu khối lượng cân thực tế vượt mức này thì giảm tải xuống 0,8--0,9 kg.
+Tải chiếm khoảng 26\% MTOW, nằm trong khoảng 25--35\% thường gặp ở multirotor chở hàng; pin chiếm khoảng 21\%. Khoảng dư so với MTOW là 146 g để bù sai số ước tính. Hãng động cơ khuyên khối lượng cất cánh không quá 1000 g mỗi trục, tức 4,0 kg cho quad. Báo cáo dùng ba mức khối lượng: ước tính theo bảng trên là 3,75 kg khi mang tải và khoảng 2,75 kg khi không tải; giá trị thiết kế dùng cho mọi tính toán và mô phỏng là 3,9 kg và 2,9 kg (đã cộng dự phòng); giới hạn của hãng là 4,0 kg. Nếu khối lượng cân thực tế vượt mức này thì giảm tải xuống 0,8--0,9 kg.
 
 \subsection{Lực đẩy cần thiết và tỷ số TWR}
 

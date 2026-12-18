@@ -7,7 +7,7 @@ Các bài T1 và T2 đã đạt sau khi xử lý các lỗi ở Mục~\ref{sec:S
 
 \subsection{Diễn biến các lần bay thử}
 
-\textbf{Điều kiện bay thử.} Các lần bay thử ngày 27/11, 1/12, 2/12 và 3/12/2026 đều được thực hiện trong nhà và ở sân, không mang tải, độ cao không quá khoảng 2 m, do người lái điều khiển tay, không bay theo điểm GPS. Đến thời điểm nộp báo cáo, nhóm \textbf{chưa có giấy phép bay}; vì vậy nhóm chưa bay ngoài trời, chưa bay ở độ cao nhiệm vụ và chưa bay mang tải. Các bài này được chuyển sang kế hoạch ở Mục~\ref{sec:S7_ke_hoach_do}.
+\textbf{Điều kiện bay thử.} Các lần bay thử ngày 27/11, 1/12, 2/12 và 3/12/2026 đều được thực hiện trong nhà và ở một sân trong nhà, không thuộc khuôn viên Trường Đại học Bách khoa, không có gió, không mang tải, độ cao không quá khoảng 2 m, do người lái điều khiển tay, không bay theo điểm GPS. Đến thời điểm nộp báo cáo, nhóm \textbf{chưa có giấy phép bay}; vì vậy nhóm chưa bay ngoài trời, chưa bay ở độ cao nhiệm vụ và chưa bay mang tải. Các bài này được chuyển sang kế hoạch ở Mục~\ref{sec:S7_ke_hoach_do}.
 
 Bảng~\ref{tab:S7_bay_thu} tóm tắt diễn biến các lần bay thử trước khi phân tích log.
 
@@ -59,13 +59,13 @@ Tính từ số liệu hãng, điện áp danh định 22,2 V & khoảng 0,27 \\
 \end{tabular}
 \end{table}
 
-Số đo thấp hơn mô phỏng khoảng 12--16\% và gần với ước lượng ở pin đầy, thấp hơn nhiều so với ước lượng ở điện áp danh định. Ga treo là đại lượng chuẩn hóa nên so được giữa mô phỏng và drone thật dù dải PWM và \texttt{MOT\_SPIN\_MIN} khác nhau (Mục~\ref{sec:S4_han_che}). Điều này cho thấy hệ động lực ít nhất đạt số liệu hãng, và tính toán TWR ở Chương~\ref{chap:thiet_ke} là thận trọng. Số đo mới lấy từ các lần bay ngắn sát mặt đất, chưa biết chính xác điện áp pin lúc bay và có thể chịu hiệu ứng mặt đất, nên chỉ dùng để định hướng; ga treo chính thức được đo ở bài T4 và T5 khi FC đã học \texttt{MOT\_HOVER\_LEARN}. Riêng hiện tượng mất cân bằng yaw phù hợp với nhận xét ở Chương~\ref{chap:mo_phong} rằng mô-men xoay phụ thuộc mô hình và phải đo trên drone thật.
+Số đo thấp hơn mô phỏng khoảng 12--16\% và gần với ước lượng ở pin đầy, thấp hơn nhiều so với ước lượng ở điện áp danh định. Ga treo là đại lượng chuẩn hóa nên so được giữa mô phỏng và drone thật dù dải PWM và \texttt{MOT\_SPIN\_MIN} khác nhau (Mục~\ref{sec:S4_han_che}). Số đo gần với mô phỏng nhưng chưa xác nhận được tính toán TWR ở Chương~\ref{chap:thiet_ke}. Số đo mới lấy từ các lần bay ngắn sát mặt đất, chưa biết chính xác điện áp pin lúc bay và có thể chịu hiệu ứng mặt đất, nên chỉ dùng để định hướng; ga treo chính thức được đo ở bài T4 và T5 khi FC đã học \texttt{MOT\_HOVER\_LEARN}. Riêng hiện tượng mất cân bằng yaw phù hợp với nhận xét ở Chương~\ref{chap:mo_phong} rằng mô-men xoay phụ thuộc mô hình và phải đo trên drone thật.
 
 \subsection{Việc cần làm trước lần bay tiếp theo}
 
 \begin{enumerate}
     \item Cất cánh và hạ cánh ở AltHold, hạ thẳng đứng, không để drone trôi ngang lúc chạm đất; nếu bay Stabilize thì hạ ga từ từ, không kéo ga sâu khi đang gạt roll.
     \item Kiểm tra từng động cơ có thẳng đứng không, tay gập có bị xoay trong kẹp không, và bốn cánh cùng loại 15$\times$5,5 để xử lý mất cân bằng yaw.
-    \item Thay đầu XT60 phía IN của PM02 V3 bằng XT90, đặt \texttt{MOT\_BAT\_CURR\_MAX} = 60.
+    \item Giai đoạn 1 giữ đầu chuyển XT60 phía IN của PM02 V3 và \texttt{MOT\_BAT\_CURR\_MAX} = 60; sờ kiểm tra nhiệt đầu nối sau mỗi chuyến bay có tải. Đầu XT90 được thay ở giai đoạn 2.
     \item Hiệu chuẩn la bàn ngoài trời, nhập vị trí GPS (\texttt{GPS1\_POS\_X/Y/Z}), lưu file \texttt{.param}.
 \end{enumerate}

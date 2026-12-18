@@ -386,13 +386,13 @@ Bài MP1.8 đo tần số và kích thước của từng loại bản tin MAVLi
 ArduPilot cho phép chạy script Lua trực tiếp trên FC mà không cần build lại firmware \cite{ardupilot_lua}: chép file vào thư mục \texttt{APM/scripts} trên thẻ nhớ, đặt \texttt{SCR\_ENABLE} = 1 rồi khởi động lại FC. Đây là mức lập trình thứ hai sau tham số (Mục~\ref{sec:S6_kien_truc}), đáp ứng yêu cầu FC lập trình được. Nhóm viết hai script:
 
 \begin{itemize}
-    \item \textbf{\texttt{tha\_tai.lua}:} khi drone đang ở AUTO và đã tới waypoint số \texttt{THA\_WP} (cách điểm không quá \texttt{THA\_BAN\_KINH} = 1,5 m, lệch độ cao không quá 0,5 m, vận tốc đứng dưới 0,3 m/s), script mở servo kênh \texttt{THA\_SERVO} = 5 lên 1900 $\mu$s, chờ \texttt{THA\_CHO} = 3 s cho tải rời móc rồi chuyển RTL. Script cũng cho thả tay bằng công tắc kênh RC 7: gạt lên trên 1700 $\mu$s thì mở móc 5 s. Nhờ vậy nhiệm vụ không cần lệnh \texttt{DO\_SET\_SERVO}.
+    \item \textbf{\texttt{tha\_tai.lua}:} khi drone đang ở AUTO và đã tới waypoint số \texttt{THA\_WP} (cách điểm không quá \texttt{THA\_BAN\_KINH} = 1,5 m, lệch độ cao không quá 0,5 m, vận tốc đứng dưới 0,3 m/s), script mở servo kênh \texttt{THA\_SERVO} = 5 lên 1900 $\mu$s, chờ \texttt{THA\_CHO} = 3 s cho tải rời móc rồi chuyển RTL. Script có thêm chức năng thả tay bằng công tắc RC, mặc định tắt (\texttt{THA\_RC} = 0) vì các kênh 5--8 trên FC thật đã có chức năng, trong đó kênh 7 là RTL; khi đặt \texttt{THA\_RC} bằng một kênh trống, gạt công tắc lên trên 1700 $\mu$s thì móc mở 5 s. Nhờ vậy nhiệm vụ không cần lệnh \texttt{DO\_SET\_SERVO}.
     \item \textbf{\texttt{canh\_bao.lua}:} gửi cảnh báo lên trạm mặt đất khi ga treo học được \texttt{MOT\_THST\_HOVER} vượt \texttt{CBAO\_GA\_MAX} = 0,6 (dấu hiệu quá tải), hoặc khi đang bay với dòng từ 5 A trở lên mà điện áp dưới \texttt{CBAO\_PIN\_V} = 21,6 V; cảnh báo lặp lại mỗi 30 s.
 \end{itemize}
 
 Các tham số \texttt{THA\_*}, \texttt{CBAO\_*} do script tự tạo nên chỉnh được trong Mission Planner như tham số thường. \texttt{THA\_WP} mặc định bằng 0 (tắt) để script không tự thả hay RTL khi bay nhiệm vụ khác. Ngưỡng 21,6 V (3,6 V/cell) là đề xuất để báo sớm trước failsafe pin yếu 21,0 V, cần chỉnh lại theo điện áp có tải đo được khi bay thật.
 
-Bài MP1.9 nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 nhưng ở D chỉ treo 20 s ở 4 m, không có lệnh thả tải. Kết quả (Bảng~\ref{tab:S4_lua}, Hình~\ref{fig:S4_lua}): cả hai script nạp được, thả tay bằng công tắc RC 7 hoạt động, cảnh báo ga treo xuất hiện sau 0,5 s và cảnh báo pin sau 0,2 s, script tự thả tải tại D rồi tự RTL sau đúng 3 s, và nhiệm vụ vẫn đạt 7/7 tiêu chí của MP1.5 (3,58 phút, pin còn 82\%, sai số thả 0,03 m ở độ cao 3,99 m).
+Bài MP1.9 (chạy lại ngày 19/12/2026 sau khi tắt thả tay mặc định) nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 nhưng ở D chỉ treo 20 s ở 4 m, không có lệnh thả tải. Kết quả (Bảng~\ref{tab:S4_lua}, Hình~\ref{fig:S4_lua}): cả hai script nạp được, thả tay mặc định tắt và hoạt động khi tạm đặt \texttt{THA\_RC} = 9 trong mô phỏng, cảnh báo ga treo và cảnh báo pin cùng xuất hiện sau 0,5 s, script tự thả tải tại D rồi tự RTL sau đúng 3 s, và nhiệm vụ vẫn đạt 7/7 tiêu chí của MP1.5 (3,58 phút, pin còn 82\%, sai số thả 0,03 m ở độ cao 3,99 m).
 
 \begin{table}[!htbp]
 \centering
@@ -405,10 +405,11 @@ Bài MP1.9 nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 n
 \textbf{Kiểm tra} & \textbf{Đo được} & \textbf{Yêu cầu} & \textbf{Đánh giá} \\ \hline
 Hai script nạp trên FC & Có / có & Cả hai báo sẵn sàng & Đạt \\ \hline
 Cảnh báo ga treo khi đặt tạm \texttt{MOT\_THST\_HOVER} = 0,65 & 0,5 s & $\le$ 5 s & Đạt \\ \hline
-Cảnh báo pin khi điện áp có tải dưới ngưỡng & 0,2 s & $\le$ 3 s & Đạt \\ \hline
+Cảnh báo pin khi điện áp có tải dưới ngưỡng & 0,5 s & $\le$ 3 s & Đạt \\ \hline
 Tự thả tải tại D & Có & Có & Đạt \\ \hline
 Tự RTL sau khi thả & 3,0 s & 3 $\pm$ 1 s & Đạt \\ \hline
-Thả tay bằng công tắc RC 7 & 0,4 s & Có thông báo, servo 1900 $\mu$s & Đạt \\ \hline
+\texttt{THA\_RC} mặc định (thả tay tắt) & 0 & 0 & Đạt \\ \hline
+Thả tay khi tạm đặt \texttt{THA\_RC} = 9 & 0,5 s & Có thông báo, servo 1900 $\mu$s & Đạt \\ \hline
 \end{tabular}
 \end{table}
 

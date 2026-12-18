@@ -24,7 +24,7 @@ Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng l
 Nguồn được đấu theo thiết kế ở Hình~\ref{fig:S3_wiring}. Trước khi cắt dây, nhóm lắp thử khung, tay và động cơ, đặt thử ESC, PM02 V3 và pin lên khung rồi mới đo chiều dài từng đoạn, chừa 1--2 cm để dây không bị căng khi gập tay.
 
 \begin{enumerate}
-    \item \textbf{PM02 V3:} phía OUT cắt bỏ đầu XT60, hàn thẳng hai dây 12AWG có sẵn vào pad đầu vào của PDB. Phía IN thay đầu XT60 bằng XT90 khớp với pin. Trong các lần thử trên bàn và trong nhà, nhóm nối pin qua đầu chuyển XT90 sang XT60 và đặt tạm \texttt{MOT\_BAT\_CURR\_MAX} = 30; đầu XT90 phải được hàn xong trước khi bay có tải ngoài trời.
+    \item \textbf{PM02 V3:} phía OUT cắt bỏ đầu XT60, hàn thẳng hai dây 12AWG có sẵn vào pad đầu vào của PDB. Phía IN vẫn là đầu XT60; nhóm nối pin qua đầu chuyển XT90 sang XT60 và giữ cách nối này trong giai đoạn 1. Nhóm giữ \texttt{MOT\_BAT\_CURR\_MAX} = 60 (đọc từ FC ngày 13/12 và 18/12/2026) trong giai đoạn 1; dòng treo đầy tải ước lượng khoảng 18--20 A, thấp hơn nhiều mức này. Đầu XT90 phía IN được thay ở giai đoạn 2.
     \item \textbf{Mạch chia nguồn PDB-HEX:} đặt giữa tấm trên và tấm dưới của khung, cách điện với tấm carbon. Tụ 63 V 390 $\mu$F đi kèm được hàn vào cặp pad nguồn, đúng cực.
     \item \textbf{Nối PDB với ESC:} ngày 27/11/2026 nhóm hàn dây 16AWG của bốn ESC vào bốn cặp pad hướng ra bốn tay (đỏ vào $+$, đen vào $-$). Cáp JST-SH 8 chân của PDB không nối vào FC, jumper BEC giữ nguyên và các pad tín hiệu bỏ trống, vì dây tín hiệu ESC đi thẳng về FC.
     \item Xoắn từng cặp dây nguồn đỏ -- đen, bọc co nhiệt, bó dây bằng dây rút, tránh xa cánh và GPS.
@@ -80,7 +80,7 @@ Firmware được nạp bằng Mission Planner qua USB (Setup, Install Firmware,
 \texttt{BATT\_VOLT\_MULT} & 18,182 & Hệ số đo áp PM02 V3 \\ \hline
 \texttt{BATT\_AMP\_PERVLT} & 36,364 & Hệ số đo dòng PM02 V3 \\ \hline
 \texttt{BATT\_CAPACITY} & 6000 & Dung lượng pin (mAh) \\ \hline
-\texttt{MOT\_BAT\_CURR\_MAX} & 60 & Giới hạn dòng theo PM02 V3; đặt 30 khi còn dùng đầu chuyển XT60 \\ \hline
+\texttt{MOT\_BAT\_CURR\_MAX} & 60 & Giới hạn dòng theo PM02 V3; giữ trong giai đoạn 1 dù còn đầu chuyển XT60 \\ \hline
 \texttt{MOT\_BAT\_VOLT\_MAX} & 25,2 & 4,2 V/cell \\ \hline
 \texttt{MOT\_BAT\_VOLT\_MIN} & 19,8 & 3,3 V/cell \cite{ardupilot_tuning_setup} \\ \hline
 \texttt{BATT\_LOW\_VOLT}, \texttt{BATT\_LOW\_MAH} & 21,0; 1500 & 3,5 V/cell dưới tải hoặc còn 25\% dung lượng \\ \hline

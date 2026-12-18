@@ -48,7 +48,7 @@ T8 & Thả tải (tùy chọn) & Thả ở độ cao thấp, kiểm tra phản �
 \subsection{Tiêu chí dừng thử}
 \label{sec:S7_tieu_chi_dung}
 
-Dừng bài thử và không tăng tải khi xảy ra một trong các điều kiện: ga treo đọc trên log (đầu ra \texttt{RCOU}) vượt 60--65\%, trong khi \texttt{MOT\_THST\_HOVER} kỳ vọng 0,35--0,45 ở tải 1 kg; sụt áp mạnh hoặc áp cell dưới tải dưới 3,5 V; động cơ, ESC hoặc pin quá nóng; rung cao hoặc có clipping trên log; drone dao động hoặc khó điều khiển.
+Dừng bài thử và không tăng tải khi xảy ra một trong các điều kiện: ga treo học được \texttt{MOT\_THST\_HOVER} vượt 0,50 thì dừng tăng tải, vượt 0,60 thì hạ cánh ngay (như Mục~\ref{sec:S3_tinhtoan}; kỳ vọng 0,35--0,45 ở tải 1 kg); sụt áp mạnh hoặc áp cell dưới tải dưới 3,5 V; động cơ, ESC hoặc pin quá nóng; rung cao hoặc có clipping trên log; drone dao động hoặc khó điều khiển.
 
 Tải được tăng theo bậc 0,25 kg (0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg) theo phạm vi đã chốt; chỉ lên bậc sau khi bậc trước ổn định và đã xem log.
 

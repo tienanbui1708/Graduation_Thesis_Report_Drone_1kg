@@ -22,8 +22,8 @@ Các bảng số đo khối lượng, lực đẩy, tăng tải, chất lượng
 \hline
 \textbf{Bài} & \textbf{Đại lượng đo} & \textbf{Tiêu chí đạt hoặc đối chiếu} & \textbf{Điều kiện thực hiện} \\ \hline
 \endhead
-Cân & Khối lượng từng cụm, drone có pin không tải, drone với tải 1 kg & Không tải tối đa 2,9 kg, đầy tải tối đa 3,9 kg (Bảng~\ref{tab:S3_mass}) & Trên mặt đất, làm ngay \\ \hline
-T0 & Lực đẩy, áp, dòng, công suất, g/W, nhiệt ở ga 25, 50, 75, 100\% của một động cơ với cánh 15$\times$5,5 & Lực đẩy tối đa từ 1950 g, lệch bảng hãng không quá 10\%; tính lại TWR thật & Trên giá thử có gá chắc, làm ngay \\ \hline
+Cân & Khối lượng từng cụm, drone có pin không tải, drone với tải 1 kg & Không tải tối đa 2,9 kg, đầy tải tối đa 3,9 kg (Bảng~\ref{tab:S3_mass}) & Trên mặt đất; dự kiến 25/12/2026--05/01/2027 \\ \hline
+T0 & Lực đẩy, áp, dòng, công suất, g/W, nhiệt ở ga 25, 50, 75, 100\% của một động cơ với cánh 15$\times$5,5 & Lực đẩy tối đa từ 1950 g, lệch bảng hãng không quá 10\%; tính lại TWR thật & Trên giá thử có gá chắc; dự kiến 25/12/2026--05/01/2027 \\ \hline
 T3, T4 & Ga treo không tải, rung, RMSE roll, pitch, độ cao, vị trí Loiter; PID sau AutoTune & Rung dưới 30 m/s$^2$, giữ độ cao và vị trí ổn định & Ngoài trời, sau khi có giấy phép bay \\ \hline
 T5 & Ga treo, dòng, công suất, áp cell thấp nhất, nhiệt, thời gian bay ở các bậc tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg & Tiêu chí dừng thử ở Mục~\ref{sec:S7_tieu_chi_dung}; ga treo đầy tải 0,35--0,45 & Sau T4 \\ \hline
 T6 & Hành vi khi mất sóng, pin yếu, chạm fence; sai số điểm hạ RTL & Đúng Bảng~\ref{tab:S3_failsafe} & Sau T5 \\ \hline
@@ -54,4 +54,4 @@ Thời gian bay không tải (phút) & 22 & Từ 15 & Chờ T4 \\ \hline
 
 \section{Thảo luận}
 
-Kết quả đến thời điểm này cho thấy phần cứng và cấu hình cơ bản đã đạt: drone lắp ráp xong, các bài kiểm tra không cánh đạt, log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$ và rung thấp ở PID mặc định. Ga treo không tải khoảng 0,20 gần với mô phỏng và thấp hơn ước lượng thận trọng ở điện áp danh định, nên dự trữ lực đẩy cho tải 1 kg nhiều khả năng đạt yêu cầu TWR từ 2,0. Các vấn đề còn lại thuộc về vận hành và tinh chỉnh: học ga treo, xử lý mất cân bằng yaw, kỹ thuật hạ cánh và hoàn thiện đầu nối XT90. Bài học chính cho giai đoạn 2 là phải phân tích log ngay sau mỗi lần bay thay vì đoán nguyên nhân bằng quan sát: hiện tượng ``động cơ bên phải quay nhanh hơn'' tưởng là lỗi roll nhưng thực chất là mất cân bằng yaw.
+Kết quả đến thời điểm này cho thấy phần cứng và cấu hình cơ bản đã đạt: drone lắp ráp xong, các bài kiểm tra không cánh đạt, log bay thử cho thấy tư thế ổn định trong khoảng $\pm$1--2$^\circ$ và rung thấp ở PID mặc định. Ga treo không tải khoảng 0,20 gần với mô phỏng; số này đo sát mặt đất, chưa biết điện áp pin và có thể chịu hiệu ứng mặt đất, nên chỉ để định hướng, chưa đủ để kết luận về TWR. TWR 2,2 ở Bảng~\ref{tab:S7_doichieu} tính với giới hạn dòng 60 A; khi giới hạn dòng thấp hơn, TWR hiệu dụng giảm theo, và TWR thật chỉ được xác nhận sau bài T0. Các vấn đề còn lại thuộc về vận hành và tinh chỉnh: học ga treo, xử lý mất cân bằng yaw, kỹ thuật hạ cánh và theo dõi nhiệt đầu chuyển XT60. Bài học chính cho giai đoạn 2 là phải phân tích log ngay sau mỗi lần bay thay vì đoán nguyên nhân bằng quan sát: hiện tượng ``động cơ bên phải quay nhanh hơn'' tưởng là lỗi roll nhưng thực chất là mất cân bằng yaw.
