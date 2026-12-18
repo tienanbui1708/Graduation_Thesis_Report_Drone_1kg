@@ -541,7 +541,7 @@ Mất sóng điều khiển & RTL, không có GPS thì hạ cánh (\texttt{FS\_T
 Pin yếu & RTL khi dưới 21,0 V hoặc còn 1500 mAh (25\%) (\texttt{BATT\_FS\_LOW\_ACT} = 2) & T6 \\ \hline
 Pin rất yếu & Hạ cánh tại chỗ khi dưới 20,4 V hoặc còn 900 mAh (15\%) (\texttt{BATT\_FS\_CRT\_ACT} = 1) & T1 (mô phỏng ngưỡng) \\ \hline
 Chạm giới hạn vùng bay & RTL; hàng rào độ cao 30 m và bán kính 100 m cho giai đoạn bay thử (\texttt{FENCE\_TYPE} = 3) & T6 \\ \hline
-Quay về điểm cất cánh & Bay lên 25 m (\texttt{RTL\_ALT} = 2500 cm) trước khi quay về, cao hơn cây và vật cản, thấp hơn trần 30 m & T6 \\ \hline
+Quay về điểm cất cánh & Bay lên độ cao RTL trước khi quay về: 15 m ở giai đoạn bay thử ban đầu, 25 m khi bay nhiệm vụ (\texttt{RTL\_ALT\_M}), cao hơn cây và vật cản, thấp hơn trần 30 m & T6 \\ \hline
 Mất kết nối trạm mặt đất & Không kích hoạt failsafe: telemetry WiFi chỉ để giám sát, điều khiển chỉ qua ELRS (\texttt{FS\_GCS\_ENABLE} = 0) & T1 \\ \hline
 Mất GPS & Không vào chế độ phụ thuộc GPS; người lái chuyển AltHold & T6 \\ \hline
 \end{tabular}

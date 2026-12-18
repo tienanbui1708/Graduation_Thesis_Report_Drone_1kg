@@ -45,7 +45,7 @@ Môi trường mô phỏng gồm ba tầng; mỗi tầng giữ nguyên firmware 
   \node[b,fill=blue!8] (ps) at (0,-1.2) {Script PowerShell\\chạy bài, phân tích log};
   \node[b,fill=blue!8] (relay) at (5.0,2.2) {Trạm chuyển tiếp\\cổng 5780};
   % WSL
-  \node[b,fill=orange!15,minimum height=16mm] (sitl) at (11.0,2.2) {\textbf{ArduPilot SITL}\\Copter-4.6.3\\+ bộ tham số Tarot 650\\+ script Lua};
+  \node[b,fill=orange!15,minimum height=16mm] (sitl) at (11.0,2.2) {\textbf{ArduPilot SITL}\\Copter-4.7.2\\+ bộ tham số Tarot 650\\+ script Lua};
   \node[b,fill=green!10] (phys1) at (9.2,-1.2) {Tầng 1: vật lý SITL\\mô hình JSON, có pin};
   \node[b,fill=green!10] (gz) at (14.2,-1.2) {Tầng 2: Gazebo Harmonic\\+ plugin ardupilot\_gazebo};
   \node[b,fill=gray!15] (agent) at (18.4,2.2) {micro-ROS Agent\\(UDP 2019)};
@@ -83,15 +83,15 @@ Bảng~\ref{tab:S4_cong_cu} liệt kê các công cụ được dùng. Mô phỏ
 \hline
 \textbf{Công cụ} & \textbf{Phiên bản, cấu hình} & \textbf{Vai trò} \\ \hline
 WSL & Ubuntu 24.04 & Môi trường Linux chạy SITL, Gazebo và ROS 2 \\ \hline
-ArduPilot SITL & ArduCopter bản ổn định \texttt{Copter-4.6.3}, build tại máy kèm DDS; Python \texttt{pymavlink}, \texttt{matplotlib} & Chạy firmware thật trên máy tính; script dùng pymavlink để ra lệnh, đọc log và vẽ hình \\ \hline
+ArduPilot SITL & ArduCopter \texttt{Copter-4.7.2} (fb773567), cùng bản với FC thật, build tại máy kèm DDS; Python \texttt{pymavlink}, \texttt{matplotlib} & Chạy firmware thật trên máy tính; script dùng pymavlink để ra lệnh, đọc log và vẽ hình \\ \hline
 Mission Planner & Bản Windows & Quan sát, bay tay, nạp nhiệm vụ; nối TCP cổng 5760 (bay tay) hoặc 5780 (xem bài tự động qua trạm chuyển tiếp, chỉ quan sát) \\ \hline
 Gazebo & Harmonic, plugin \texttt{ardupilot\_gazebo} & Vật lý vật rắn, cánh quạt LiftDrag, gió và lực cản thân (WindEffects), tải rời bằng khớp DetachableJoint \\ \hline
-ROS 2 & Jazzy, micro-ROS Agent, Micro-XRCE-DDS-Gen v4.5.1 & Điều khiển nhiệm vụ từ bên ngoài FC bằng package \texttt{drone\_gd1} \\ \hline
+ROS 2 & Jazzy, micro-ROS Agent, Micro-XRCE-DDS-Gen v4.7.1 & Điều khiển nhiệm vụ từ bên ngoài FC bằng package \texttt{drone\_gd1} \\ \hline
 Script tự động & PowerShell gọi bash trong WSL, mã Python trong thư mục \texttt{sim/} & Mỗi bài một lệnh (ví dụ \texttt{run\_t11.ps1}): mở mô phỏng, bay, lấy log, phân tích, vẽ hình, ghi \texttt{ket\_qua.md} rồi tắt mô phỏng \\ \hline
 \end{tabular}
 \end{table}
 
-SITL được ghim ở bản ổn định \texttt{Copter-4.6.3} thay vì bản phát triển mới nhất, vì bản phát triển đã đổi tên nhiều tham số (ví dụ \texttt{WPNAV\_SPEED} thành \texttt{WP\_SPD}, \texttt{RTL\_ALT} thành \texttt{RTL\_ALT\_M}) và bỏ qua tên cũ mà không báo lỗi, khiến bộ tham số của nhóm mất tác dụng. FC thật chạy ArduCopter V4.7.2 (Chương~\ref{chap:hien_thuc}); hai bản dùng cùng tên cho mọi tham số trong Bảng~\ref{tab:S4_param}.
+SITL được ghim đúng bản firmware của FC thật, ArduCopter V4.7.2 (fb773567) (Chương~\ref{chap:hien_thuc}). Ban đầu nhóm dùng bản ổn định 4.6.3, vì bản phát triển đổi tên một số tham số và bỏ qua tên cũ mà không báo lỗi, khiến bộ tham số mất tác dụng. Ngày 16/12/2026, sau khi FC thật được nạp 4.7.2, môi trường mô phỏng chuyển sang cùng bản này. Đối chiếu mã nguồn cho thấy chỉ hai tham số trong bộ tham số của nhóm đổi tên (\texttt{WPNAV\_SPEED} 400 cm/s thành \texttt{WP\_SPD} 4 m/s, \texttt{RTL\_ALT} 2500 cm thành \texttt{RTL\_ALT\_M} 25 m); giao diện Lua, mô hình SITL và các topic DDS vẫn tương thích. Toàn bộ bài được chạy lại trên 4.7.2 ngày 16--17/12/2026 và đều đạt; số liệu và hình trong chương lấy từ các lần chạy này. So với lần chạy trên 4.6.3, kết quả gần như không đổi, lệch lớn nhất ở luồng MAVLink của MP1.8 (Mục~\ref{sec:S4_mavlink}).
 
 Mỗi lần chạy tạo một thư mục kết quả riêng theo ngày giờ, gồm log nhị phân \texttt{.BIN} của ArduPilot, bảng kết quả và hình. Một lần chạy chỉ được xem là hợp lệ khi mọi lần bay trong bài kết thúc với mã thoát \texttt{SCRIPT\_RC=0} và có file \texttt{.BIN}; có trường hợp script vẫn sinh bảng kết quả dù drone không Arm được, nên điều kiện này là bắt buộc khi lấy số liệu cho báo cáo. Chỉ chạy một bài mỗi lúc, vì lệnh khởi động sẽ tắt mọi phiên mô phỏng đang chạy.
 
@@ -156,8 +156,8 @@ Bán kính rào 300 m chỉ dùng trong mô phỏng để chạy được kịch
 \texttt{FENCE\_RADIUS} & 300 m & Bán kính rào & Bán kính danh định của nhiệm vụ \\ \hline
 \texttt{FENCE\_ALT\_MAX} & 30 m & Trần độ cao & Độ cao nhiệm vụ không quá 30 m AGL \\ \hline
 \texttt{FENCE\_ACTION} & 1 & Chạm rào thì RTL, hoặc LAND nếu không RTL được & Bảng~\ref{tab:S3_failsafe} \\ \hline
-\texttt{WPNAV\_SPEED} & 400 cm/s & Tốc độ ngang khi bay theo điểm & Tốc độ hành trình 3--5 m/s \\ \hline
-\texttt{RTL\_ALT} & 2500 cm & Độ cao bay về khi RTL & 25 m, thấp hơn trần 30 m \\ \hline
+\texttt{WP\_SPD} & 4 m/s & Tốc độ ngang khi bay theo điểm & Tốc độ hành trình 3--5 m/s \\ \hline
+\texttt{RTL\_ALT\_M} & 25 m & Độ cao bay về khi RTL & Độ cao bay nhiệm vụ, thấp hơn trần 30 m \\ \hline
 \texttt{SCR\_ENABLE} & 1 & Bật script Lua & Dùng cho script thả tải và cảnh báo (Mục~\ref{sec:S4_lua}) \\ \hline
 \end{longtable}
 
@@ -197,14 +197,14 @@ MP3.3 & ROS 2 và failsafe & MP3.2, gây mất RC hoặc pin yếu giữa đư�
 
 \subsection{Treo ở MTOW (MP1.1)}
 
-Ở MTOW 3,9 kg, drone treo ổn định ở 10 m, độ lệch chuẩn độ cao chỉ khoảng 1 mm. ArduPilot học được \texttt{MOT\_THST\_HOVER} = 0,306, PWM bốn động cơ bằng nhau ở 1537 $\mu$s, dòng 18,0 A ở 24,7 V, tức công suất treo 444 W (Hình~\ref{fig:S4_treo}).
+Ở MTOW 3,9 kg, drone treo ổn định ở 10 m, độ lệch chuẩn độ cao chỉ khoảng 1 mm. ArduPilot học được \texttt{MOT\_THST\_HOVER} = 0,306, PWM bốn động cơ gần bằng nhau ở 1536--1537 $\mu$s, dòng 18,0 A ở 24,7 V, tức công suất treo 444 W (Hình~\ref{fig:S4_treo}).
 
 \textbf{Đối chiếu với lý thuyết.} PWM được suy ra từ phần lực đẩy chuẩn hóa $t$ qua đường cong \eqref{eq:S2_thst_expo} rồi ánh xạ vào dải quay của động cơ. Với \texttt{MOT\_SPIN\_MIN} = 0,15, \texttt{MOT\_SPIN\_MAX} = 0,95 và dải PWM 1000--2000 $\mu$s của mô phỏng:
 \begin{equation}
     \mathrm{PWM} = 1000 + 1000\,\bigl[0{,}15 + 0{,}8\,a(t)\bigr]\ \mu\text{s}
     \label{eq:S4_pwm}
 \end{equation}
-PWM 1537 $\mu$s cho $a = 0{,}484$; thay vào nghịch đảo của \eqref{eq:S2_thst_expo} là $t = e\,a^2 + (1-e)\,a$ với $e = 0{,}7$ được $t \approx 0{,}309$, lệch dưới 1\% so với ga treo SITL học được. Chuỗi tuyến tính hóa lực đẩy trong \texttt{AP\_Motors} vì vậy hoạt động đúng như mô tả ở Chương~\ref{chap:co_so_ly_thuyet}. Ga treo học được cao hơn giá trị lý thuyết $3{,}9/(4\times3{,}29) = 0{,}296$ khoảng 3\%, phù hợp với việc pin khi treo chỉ còn 24,7 V, thấp hơn mốc 25,2 V mà mô hình dùng cho lực đẩy tối đa. Công suất treo 444 W khớp với 445 W tính ở Mục~\ref{sec:S3_congsuat}.
+PWM trung bình 1536 $\mu$s cho $a = 0{,}483$; thay vào nghịch đảo của \eqref{eq:S2_thst_expo} là $t = e\,a^2 + (1-e)\,a$ với $e = 0{,}7$ được $t \approx 0{,}308$, lệch dưới 1\% so với ga treo SITL học được. Chuỗi tuyến tính hóa lực đẩy trong \texttt{AP\_Motors} vì vậy hoạt động đúng như mô tả ở Chương~\ref{chap:co_so_ly_thuyet}. Ga treo học được cao hơn giá trị lý thuyết $3{,}9/(4\times3{,}29) = 0{,}296$ khoảng 3\%, phù hợp với việc pin khi treo chỉ còn 24,7 V, thấp hơn mốc 25,2 V mà mô hình dùng cho lực đẩy tối đa. Công suất treo 444 W khớp với 445 W tính ở Mục~\ref{sec:S3_congsuat}.
 
 \textbf{Khác biệt với tính toán thiết kế.} Theo Mục~\ref{sec:S3_tinhtoan}, ở điện áp danh định 22,2 V mỗi động cơ cho tối đa 2650 g, TWR khoảng 2,7, nên khi treo đầy tải mỗi động cơ cần khoảng $975/2650 \approx 0{,}37$ lực tối đa. Mô hình dùng lực đẩy ở pin đầy (TWR khoảng 3,37) nên ga treo 0,31 là cận lạc quan về dự trữ lực. Khi pin xuống điện áp danh định, drone thật có thể cần ga treo đầy tải gần 0,37; số đo ở bài tăng tải T5 mới là căn cứ cuối cùng.
 
@@ -227,9 +227,9 @@ Thời gian bay 16,0 phút khi đầy tải dài hơn 14,4 phút tính ở Chư�
 \textbf{Tải} & \textbf{$m$} & \textbf{Ga} & \textbf{Lý} & \textbf{PWM} & \textbf{Dòng} & \textbf{Công} & \textbf{Thời gian} \\
 \textbf{(kg)} & \textbf{(kg)} & \textbf{treo} & \textbf{thuyết} & \textbf{($\mu$s)} & \textbf{(A)} & \textbf{suất (W)} & \textbf{bay (phút)} \\ \hline
 0 & 2,90 & 0,227 & 0,220 & 1465 & 11,4 & 285 & 25,2 \\ \hline
-0,25 & 3,15 & 0,246 & 0,239 & 1483 & 13,0 & 322 & 22,2 \\ \hline
-0,5 & 3,40 & 0,266 & 0,258 & 1502 & 14,6 & 361 & 19,8 \\ \hline
-0,75 & 3,65 & 0,286 & 0,277 & 1520 & 16,2 & 402 & 17,7 \\ \hline
+0,25 & 3,15 & 0,247 & 0,239 & 1483 & 13,0 & 322 & 22,2 \\ \hline
+0,5 & 3,40 & 0,266 & 0,258 & 1501 & 14,6 & 361 & 19,8 \\ \hline
+0,75 & 3,65 & 0,286 & 0,277 & 1519 & 16,2 & 402 & 17,7 \\ \hline
 1,0 & 3,90 & 0,306 & 0,296 & 1537 & 18,0 & 444 & 16,0 \\ \hline
 \end{tabular}
 \end{table}
@@ -255,7 +255,7 @@ CCW $-$ CW & $(M_1+M_2)/2 - (M_3+M_4)/2$ & Xoay mũi sang phải \\ \hline
 \end{tabular}
 \end{table}
 
-Dấu của hiệu số chính đúng trong cả tám động tác trên cả SITL và Gazebo (Bảng~\ref{tab:S4_pwm_dong_tac}, Hình~\ref{fig:S4_dong_tac}), xác nhận bộ trộn \eqref{eq:S2_mixer} và quy ước đánh số động cơ của khung Quad X. Khi xoay, hiệu số CCW $-$ CW lên tới khoảng 185 $\mu$s lúc tăng tốc và 55 $\mu$s lúc xoay đều, lớn hơn nhiều các trục khác, vì mô-men phản lực của cánh quạt nhỏ so với mô-men mà chênh lệch lực đẩy tạo ra quanh trục nghiêng. Các hiệu số tiến, lùi, ngang chỉ vài micro giây vì drone cần rất ít mô-men để bắt đầu nghiêng.
+Dấu của hiệu số chính đúng trong cả tám động tác trên cả SITL và Gazebo (Bảng~\ref{tab:S4_pwm_dong_tac}, Hình~\ref{fig:S4_dong_tac}), xác nhận bộ trộn \eqref{eq:S2_mixer} và quy ước đánh số động cơ của khung Quad X. Khi xoay, hiệu số CCW $-$ CW lên tới khoảng 184 $\mu$s lúc tăng tốc và 55 $\mu$s lúc xoay đều, lớn hơn nhiều các trục khác, vì mô-men phản lực của cánh quạt nhỏ so với mô-men mà chênh lệch lực đẩy tạo ra quanh trục nghiêng. Các hiệu số tiến, lùi, ngang chỉ vài micro giây vì drone cần rất ít mô-men để bắt đầu nghiêng.
 
 \begin{table}[!htbp]
 \centering
@@ -267,10 +267,10 @@ Dấu của hiệu số chính đúng trong cả tám động tác trên cả SI
 \begin{tabular}{|l|c|c|c|}
 \hline
 \textbf{Động tác} & \textbf{Hiệu số chính} & \textbf{SITL} & \textbf{Gazebo} \\ \hline
-Lên / xuống & Tổng ga & $+34/+4$ ; $-34/-7$ & $+50/+20$ ; $-54/-27$ \\ \hline
-Tiến / lùi & Sau $-$ trước & $+2/0$ ; $-3/0$ & $+11/+16$ ; $-10/-16$ \\ \hline
-Ngang phải / trái & Trái $-$ phải & $+2/0$ ; $-3/0$ & $+12/+16$ ; $-10/-16$ \\ \hline
-Xoay phải / trái & CCW $-$ CW & $+185/+55$ ; $-183/-54$ & $+100/+59$ ; $-83/-28$ \\ \hline
+Lên / xuống & Tổng ga & $+34/+3$ ; $-34/-8$ & $+51/+17$ ; $-54/-27$ \\ \hline
+Tiến / lùi & Sau $-$ trước & $+3/0$ ; $-2/0$ & $+7/+16$ ; $-8/-16$ \\ \hline
+Ngang phải / trái & Trái $-$ phải & $+3/0$ ; $-3/0$ & $+8/+16$ ; $-8/-16$ \\ \hline
+Xoay phải / trái & CCW $-$ CW & $+184/+55$ ; $-183/-53$ & $+100/+58$ ; $-84/-28$ \\ \hline
 \end{tabular}}
 \end{table}
 
@@ -278,7 +278,7 @@ Xoay phải / trái & CCW $-$ CW & $+185/+55$ ; $-183/-54$ & $+100/+59$ ; $-83/-
 
 \subsection{Nghiêng giữ độ cao (MP1.3)}
 
-Drone giữ nghiêng 10$^\circ$, 20$^\circ$ và 30$^\circ$ mà không mất độ cao; lực đẩy được tính ngược từ PWM và chia cho lực đẩy lúc treo (Bảng~\ref{tab:S4_nghieng}, Hình~\ref{fig:S4_nghieng}). Lực đẩy đo trong SITL bám $1/\cos\theta$ suy ra từ \eqref{eq:S2_newton} với sai lệch $-0{,}2\%$, $-2{,}7\%$ và $-3{,}3\%$, dưới ngưỡng 5\%. Lực đo được thấp hơn lý thuyết một chút khi bay nhanh, vì mô hình SITL tính lực cản thân theo từng trục thân kể cả trục $z$, nên khi chúi mũi bay nhanh, lực cản trên trục $z$ đỡ một phần trọng lượng.
+Drone giữ nghiêng 10$^\circ$, 20$^\circ$ và 30$^\circ$ mà không mất độ cao; lực đẩy được tính ngược từ PWM và chia cho lực đẩy lúc treo (Bảng~\ref{tab:S4_nghieng}, Hình~\ref{fig:S4_nghieng}). Lực đẩy đo trong SITL bám $1/\cos\theta$ suy ra từ \eqref{eq:S2_newton} với sai lệch $-0{,}1\%$, $-2{,}5\%$ và $-3{,}3\%$, dưới ngưỡng 5\%. Lực đo được thấp hơn lý thuyết một chút khi bay nhanh, vì mô hình SITL tính lực cản thân theo từng trục thân kể cả trục $z$, nên khi chúi mũi bay nhanh, lực cản trên trục $z$ đỡ một phần trọng lượng.
 
 Ở 30$^\circ$, giới hạn \texttt{ATC\_ANGLE\_MAX} của nhóm, drone cần thêm khoảng 15\% lực đẩy so với khi treo. Với ga treo 0,31--0,37, mức lực đẩy cần ở 30$^\circ$ là 0,36--0,43, vẫn còn xa mức tối đa.
 
@@ -292,9 +292,9 @@ Drone giữ nghiêng 10$^\circ$, 20$^\circ$ và 30$^\circ$ mà không mất đ�
 \hline
 \textbf{Góc lệnh} & \textbf{$1/\cos\theta$} & \multicolumn{2}{c|}{\textbf{SITL}} & \multicolumn{3}{c|}{\textbf{Gazebo}} \\ \cline{3-7}
  & & \textbf{Lực đẩy} & \textbf{Lệch} & \textbf{Góc đo} & \textbf{Lực đẩy} & \textbf{Lệch} \\ \hline
-10$^\circ$ & 1,015 & 1,013 & $-0{,}2\%$ & 9,6$^\circ$ & 1,027 & $+1{,}3\%$ \\ \hline
-20$^\circ$ & 1,064 & 1,036 & $-2{,}7\%$ & 19,0$^\circ$ & 1,105 & $+4{,}4\%$ \\ \hline
-30$^\circ$ & 1,155 & 1,116 & $-3{,}3\%$ & 28,5$^\circ$ & 1,249 & $+9{,}8\%$ \\ \hline
+10$^\circ$ & 1,015 & 1,014 & $-0{,}1\%$ & 9,5$^\circ$ & 1,026 & $+1{,}2\%$ \\ \hline
+20$^\circ$ & 1,064 & 1,037 & $-2{,}5\%$ & 19,0$^\circ$ & 1,105 & $+4{,}4\%$ \\ \hline
+30$^\circ$ & 1,155 & 1,117 & $-3{,}3\%$ & 28,5$^\circ$ & 1,248 & $+9{,}7\%$ \\ \hline
 \end{tabular}
 \end{table}
 
@@ -313,17 +313,17 @@ Nhiệm vụ được nạp vào FC và bay ở chế độ AUTO theo trình t�
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.0cm}|c|c|c|}
 \hline
 \textbf{Tiêu chí} & \textbf{Đo được} & \textbf{Yêu cầu} & \textbf{Đánh giá} \\ \hline
-Thời gian nhiệm vụ & 3,67 phút & $\le$ 8 phút & Đạt \\ \hline
+Thời gian nhiệm vụ & 3,65 phút & $\le$ 8 phút & Đạt \\ \hline
 Pin còn lại & 81\% & $\ge$ 20\% & Đạt \\ \hline
 Sai số vị trí lúc thả so với D & 0,03 m & $\le$ 2 m & Đạt \\ \hline
 Độ cao lúc thả & 3,98 m & 4 $\pm$ 0,5 m & Đạt \\ \hline
 Tốc độ hành trình & 4,00 m/s & 3--5 m/s & Đạt \\ \hline
 Độ cao lớn nhất & 25,0 m & $\le$ 30 m & Đạt \\ \hline
-Hạ cánh cách H & 0,02 m & $\le$ 2 m & Đạt \\ \hline
+Hạ cánh cách H & 0,03 m & $\le$ 2 m & Đạt \\ \hline
 \end{tabular}
 \end{table}
 
-\textbf{Đối chiếu với lý thuyết.} Nhiệm vụ dùng 1087 mAh trong 3,67 phút, tức dòng trung bình khoảng 17,8 A, gần dòng treo đầy tải 18,0 A ở MP1.4: phần năng lượng tăng thêm khi leo và bay ngang được bù bởi nửa sau nhiệm vụ bay không tải. Ước lượng thuần động học (bay 500 m ở 4 m/s, hạ và lên 21 m, chờ 3 s) cho khoảng 2,9 phút; thời gian thật dài hơn do các pha tăng tốc, giảm tốc và cất, hạ cánh. Thời gian 3,67 phút nằm trong giới hạn 8 phút của Bảng~\ref{tab:S1_thong_so_nhiem_vu}. Mô hình pin của SITL không tính đủ nội trở, nhiệt và suy giảm dung lượng, nên mức pin còn lại trên drone thật sẽ thấp hơn.
+\textbf{Đối chiếu với lý thuyết.} Nhiệm vụ dùng 1083 mAh trong 3,65 phút, tức dòng trung bình khoảng 17,8 A, gần dòng treo đầy tải 18,0 A ở MP1.4: phần năng lượng tăng thêm khi leo và bay ngang được bù bởi nửa sau nhiệm vụ bay không tải. Ước lượng thuần động học (bay 500 m ở 4 m/s, hạ và lên 21 m, chờ 3 s) cho khoảng 2,9 phút; thời gian thật dài hơn do các pha tăng tốc, giảm tốc và cất, hạ cánh. Thời gian 3,65 phút nằm trong giới hạn 8 phút của Bảng~\ref{tab:S1_thong_so_nhiem_vu}. Mô hình pin của SITL không tính đủ nội trở, nhiệt và suy giảm dung lượng, nên mức pin còn lại trên drone thật sẽ thấp hơn.
 
 \hinhMoPhong{mp15_mission.png}{Quỹ đạo và độ cao của nhiệm vụ chuẩn H $\rightarrow$ D $\rightarrow$ thả tải $\rightarrow$ RTL (MP1.5).}{fig:S4_mission}
 
@@ -341,11 +341,11 @@ Mỗi chuyến trong bài MP1.6 ở chế độ GUIDED, cất cánh lên 20 m, b
 \hline
 \textbf{Sự cố gây ra} & \textbf{FC báo} & \textbf{Phản ứng} & \textbf{Trễ (s)} & \textbf{Kết quả} \\ \hline
 Mất sóng điều khiển & Radio Failsafe & RTL & 1,0 & Hạ cánh tại H \\ \hline
-Pin yếu (ngưỡng 21,0 V) & Battery low & RTL & 8,3 & Hạ cánh tại H \\ \hline
-Pin cạn (ngưỡng 20,4 V) & Battery critical & LAND & 10,1 & Hạ cánh tại chỗ, cách H 145 m \\ \hline
-Ra ngoài bán kính rào & Circle fence breached & RTL & 0,0 & Hạ cánh tại H \\ \hline
-Vượt trần rào & Max Alt fence breached & RTL & 0,0 & Hạ cánh tại H \\ \hline
-Bay thẳng vào rào 60 m & -- & Giữ GUIDED & -- & Dừng ở 58,2 m như gặp tường; sau 40 s vẫn không vượt rào \\ \hline
+Pin yếu (ngưỡng 21,0 V) & Battery low & RTL & 10,2 & Hạ cánh tại H \\ \hline
+Pin cạn (ngưỡng 20,4 V) & Battery critical & LAND & 10,2 & Hạ cánh tại chỗ, cách H 146 m \\ \hline
+Ra ngoài bán kính rào & Circle fence breached & RTL & 0,1 & Hạ cánh tại H \\ \hline
+Vượt trần rào & Max Alt fence breached & RTL & 0,1 & Hạ cánh tại H \\ \hline
+Bay thẳng vào rào 60 m & -- & Giữ GUIDED & -- & Dừng ở 58,1 m như gặp tường; sau 40 s vẫn không vượt rào \\ \hline
 \end{tabular}
 \end{table}
 
@@ -366,18 +366,19 @@ Gió được bật sau khi cất cánh và tắt trước khi hạ cánh: nếu
 \multirow{2}{*}{\textbf{Điều kiện}} & \multicolumn{2}{c|}{\textbf{SITL}} & \multicolumn{2}{c|}{\textbf{Gazebo}} \\ \cline{2-5}
  & \textbf{Treo} & \textbf{Ngược gió} & \textbf{Treo} & \textbf{Ngược gió} \\ \hline
 Lặng gió & 0,2$^\circ$ & 8,4$^\circ$, 3,99 m/s & 0,1$^\circ$ & 8,6$^\circ$, 3,98 m/s \\ \hline
-Gió 5 m/s có giật & 12,5$^\circ$ & 29,5$^\circ$, 3,75 m/s & 11,2$^\circ$ & 19,4$^\circ$, 3,98 m/s \\ \hline
-Gió 7 m/s đều & 19,1$^\circ$ & 30,0$^\circ$, 2,14 m/s & 14,9$^\circ$ & 22,9$^\circ$, 3,98 m/s \\ \hline
+Gió 5 m/s có giật & 12,5$^\circ$ & 29,3$^\circ$, 3,84 m/s & 10,2$^\circ$ & 20,2$^\circ$, 3,94 m/s \\ \hline
+Gió 7 m/s đều & 20,9$^\circ$ & 30,0$^\circ$, 2,14 m/s & 14,9$^\circ$ & 22,9$^\circ$, 3,98 m/s \\ \hline
 \end{tabular}
 \end{table}
 
-Khi treo, cả hai tầng đều cần nghiêng khoảng 11--12$^\circ$ trong gió 5 m/s, còn xa giới hạn 30$^\circ$, và dao động vị trí chỉ vài cm. Khác biệt lớn nằm ở bay ngược gió: trên SITL, gió 5 m/s đã đẩy góc nghiêng gần 30$^\circ$, còn gió 7 m/s làm drone chạm giới hạn 30$^\circ$ và chỉ đạt 2,1 m/s; trên Gazebo drone vẫn giữ 4 m/s với góc dưới 23$^\circ$. Nguyên nhân là lực cản của SITL tăng theo bình phương vận tốc tương đối với không khí và được hiệu chỉnh theo một điểm duy nhất (4 m/s lặng gió), nên ở tốc độ khí 11 m/s lực cản bị ngoại suy lên rất lớn. Nhóm lấy SITL làm trường hợp xấu nhất. Kết quả ủng hộ giới hạn gió vận hành không quá 5 m/s, giật không quá 7 m/s ở NFR6, và cho thấy khi gió vượt 5 m/s không nên bay ngược gió ở tốc độ hành trình.
+Khi treo, hai tầng cần nghiêng khoảng 10--13$^\circ$ trong gió 5 m/s, còn xa giới hạn 30$^\circ$, và dao động vị trí chỉ vài cm. Khác biệt lớn nằm ở bay ngược gió: trên SITL, gió 5 m/s đã đẩy góc nghiêng gần 30$^\circ$, còn gió 7 m/s làm drone chạm giới hạn 30$^\circ$ và chỉ đạt 2,1 m/s; khi treo trong gió 7 m/s, SITL cần nghiêng 20,9$^\circ$ so với 14,9$^\circ$ của Gazebo; trên Gazebo drone vẫn giữ 4 m/s với góc dưới 23$^\circ$. Nguyên nhân là lực cản của SITL tăng theo bình phương vận tốc tương đối với không khí và được hiệu chỉnh theo một điểm duy nhất (4 m/s lặng gió), nên ở tốc độ khí 11 m/s lực cản bị ngoại suy lên rất lớn. Nhóm lấy SITL làm trường hợp xấu nhất. Kết quả ủng hộ giới hạn gió vận hành không quá 5 m/s, giật không quá 7 m/s ở NFR6, và cho thấy khi gió vượt 5 m/s không nên bay ngược gió ở tốc độ hành trình.
 
 \hinhMoPhong{mp17_gio.png}{Góc nghiêng khi treo và khi bay ngược gió theo điều kiện gió (MP1.7, SITL).}{fig:S4_gio}
 
 \subsection{Băng thông MAVLink (MP1.8)}
+\label{sec:S4_mavlink}
 
-Bài MP1.8 đo tần số và kích thước của từng loại bản tin MAVLink trên một cổng nối tiếp của SITL trong lúc treo, mỗi cấu hình 20 s. Với cấu hình tần số mặc định của Mission Planner, luồng dữ liệu là 2649 byte/s, chiếm 46,0\% băng thông của một đường radio 57600 baud (5760 byte/s); với cấu hình tiết kiệm (giảm tần số các nhóm cảm biến thô, kênh RC và vị trí) chỉ còn 1234 byte/s, tức 21,4\%. Drone thật dùng cầu WiFi ESP32 ở TELEM1 với UART 115200 baud (11\,520 byte/s, Mục~\ref{sec:S6_telemetry}); theo số mô phỏng, cấu hình mặc định chỉ chiếm khoảng 23\% dung lượng này, nên không cần dùng cấu hình tiết kiệm.
+Bài MP1.8 đo tần số và kích thước của từng loại bản tin MAVLink trên một cổng nối tiếp của SITL trong lúc treo, mỗi cấu hình 20 s. Với cấu hình tần số mặc định của Mission Planner, luồng dữ liệu là 2858 byte/s, chiếm 49,6\% băng thông của một đường radio 57600 baud (5760 byte/s); với cấu hình tiết kiệm (giảm tần số các nhóm cảm biến thô, kênh RC và vị trí) chỉ còn 1158 byte/s, tức 20,1\%. Drone thật dùng cầu WiFi ESP32 ở TELEM1 với UART 115200 baud (11\,520 byte/s, Mục~\ref{sec:S6_telemetry}); theo số mô phỏng, cấu hình mặc định chỉ chiếm khoảng 25\% dung lượng này, nên không cần dùng cấu hình tiết kiệm.
 
 \section{Script Lua trên FC (MP1.9)}
 \label{sec:S4_lua}
@@ -391,7 +392,7 @@ ArduPilot cho phép chạy script Lua trực tiếp trên FC mà không cần bu
 
 Các tham số \texttt{THA\_*}, \texttt{CBAO\_*} do script tự tạo nên chỉnh được trong Mission Planner như tham số thường. \texttt{THA\_WP} mặc định bằng 0 (tắt) để script không tự thả hay RTL khi bay nhiệm vụ khác. Ngưỡng 21,6 V (3,6 V/cell) là đề xuất để báo sớm trước failsafe pin yếu 21,0 V, cần chỉnh lại theo điện áp có tải đo được khi bay thật.
 
-Bài MP1.9 nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 nhưng ở D chỉ treo 20 s ở 4 m, không có lệnh thả tải. Kết quả (Bảng~\ref{tab:S4_lua}, Hình~\ref{fig:S4_lua}): cả hai script nạp được, thả tay bằng công tắc RC 7 hoạt động, cảnh báo xuất hiện sau 0,5 s, script tự thả tải tại D rồi tự RTL sau đúng 3 s, và nhiệm vụ vẫn đạt 7/7 tiêu chí của MP1.5 (3,56 phút, pin còn 82\%, sai số thả 0,03 m ở độ cao 4,00 m).
+Bài MP1.9 nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 nhưng ở D chỉ treo 20 s ở 4 m, không có lệnh thả tải. Kết quả (Bảng~\ref{tab:S4_lua}, Hình~\ref{fig:S4_lua}): cả hai script nạp được, thả tay bằng công tắc RC 7 hoạt động, cảnh báo ga treo xuất hiện sau 0,5 s và cảnh báo pin sau 0,2 s, script tự thả tải tại D rồi tự RTL sau đúng 3 s, và nhiệm vụ vẫn đạt 7/7 tiêu chí của MP1.5 (3,58 phút, pin còn 82\%, sai số thả 0,03 m ở độ cao 3,99 m).
 
 \begin{table}[!htbp]
 \centering
@@ -404,10 +405,10 @@ Bài MP1.9 nạp hai script vào SITL và bay một nhiệm vụ giống MP1.5 n
 \textbf{Kiểm tra} & \textbf{Đo được} & \textbf{Yêu cầu} & \textbf{Đánh giá} \\ \hline
 Hai script nạp trên FC & Có / có & Cả hai báo sẵn sàng & Đạt \\ \hline
 Cảnh báo ga treo khi đặt tạm \texttt{MOT\_THST\_HOVER} = 0,65 & 0,5 s & $\le$ 5 s & Đạt \\ \hline
-Cảnh báo pin khi điện áp có tải dưới ngưỡng & 0,5 s & $\le$ 3 s & Đạt \\ \hline
+Cảnh báo pin khi điện áp có tải dưới ngưỡng & 0,2 s & $\le$ 3 s & Đạt \\ \hline
 Tự thả tải tại D & Có & Có & Đạt \\ \hline
 Tự RTL sau khi thả & 3,0 s & 3 $\pm$ 1 s & Đạt \\ \hline
-Thả tay bằng công tắc RC 7 & Tức thì & Có thông báo, servo 1900 $\mu$s & Đạt \\ \hline
+Thả tay bằng công tắc RC 7 & 0,4 s & Có thông báo, servo 1900 $\mu$s & Đạt \\ \hline
 \end{tabular}
 \end{table}
 
@@ -428,15 +429,15 @@ Gazebo không mô phỏng pin, nên bài treo theo tải được đánh giá b�
 \begin{tabular}{|c|c|c|c|c|c|}
 \hline
 \textbf{Tải (kg)} & \textbf{$m$ (kg)} & \textbf{Ga treo} & \textbf{PWM Gazebo ($\mu$s)} & \textbf{Dự đoán ($\mu$s)} & \textbf{Chênh ($\mu$s)} \\ \hline
-0 & 2,90 & 0,237 & 1473 & 1469 & $+4$ \\ \hline
+0 & 2,90 & 0,238 & 1473 & 1469 & $+4$ \\ \hline
 0,25 & 3,15 & 0,260 & 1493 & 1489 & $+4$ \\ \hline
-0,5 & 3,40 & 0,281 & 1512 & 1508 & $+4$ \\ \hline
+0,5 & 3,40 & 0,282 & 1513 & 1508 & $+5$ \\ \hline
 0,75 & 3,65 & 0,303 & 1531 & 1527 & $+4$ \\ \hline
-1,0 & 3,90 & 0,324 & 1549 & 1544 & $+5$ \\ \hline
+1,0 & 3,90 & 0,325 & 1549 & 1544 & $+5$ \\ \hline
 \end{tabular}
 \end{table}
 
-Ga treo trên Gazebo cao hơn SITL khoảng 6\% (0,324 so với 0,306 ở 3,9 kg), còn PWM chênh 12 $\mu$s. Lý do là hai tầng dùng hai quan hệ lực đẩy -- PWM khác nhau: SITL dùng chính đường cong \eqref{eq:S2_thst_expo} với $e = 0{,}7$, còn Gazebo cho lực đẩy tỉ lệ bình phương tốc độ cánh. Ga treo chuẩn hóa vì vậy không so trực tiếp được giữa hai tầng; đại lượng so được là tỉ lệ theo khối lượng: trên Gazebo, $0{,}324/0{,}237 = 1{,}367$, lệch 1,6\% so với tỉ số khối lượng 1,345.
+Ga treo trên Gazebo cao hơn SITL khoảng 6\% (0,325 so với 0,306 ở 3,9 kg), còn PWM chênh 12 $\mu$s. Lý do là hai tầng dùng hai quan hệ lực đẩy -- PWM khác nhau: SITL dùng chính đường cong \eqref{eq:S2_thst_expo} với $e = 0{,}7$, còn Gazebo cho lực đẩy tỉ lệ bình phương tốc độ cánh. Ga treo chuẩn hóa vì vậy không so trực tiếp được giữa hai tầng; đại lượng so được là tỉ lệ theo khối lượng: trên Gazebo, $0{,}325/0{,}238 = 1{,}366$, lệch 1,6\% so với tỉ số khối lượng 1,345.
 
 Ngoài bài treo, ba bài MP1.2, MP1.3 và MP1.7 được chạy lại trên Gazebo để kiểm chéo (Bảng~\ref{tab:S4_kiem_cheo}; số liệu chi tiết ở các Bảng~\ref{tab:S4_pwm_dong_tac}, \ref{tab:S4_nghieng} và \ref{tab:S4_gio}).
 
@@ -449,20 +450,20 @@ Ngoài bài treo, ba bài MP1.2, MP1.3 và MP1.7 được chạy lại trên Gaz
 \begin{tabular}{|p{1.4cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{4.6cm}|}
 \hline
 \textbf{Bài} & \textbf{Tầng 1 (SITL)} & \textbf{Tầng 2 (Gazebo)} & \textbf{Đánh giá} \\ \hline
-MP1.2 & Dấu đúng 8/8; xoay $\pm$185 $\mu$s lúc tăng tốc & Dấu đúng 8/8; xoay $+100$/$-83$ $\mu$s & Bộ trộn đúng; độ lớn phụ thuộc mô hình, cần đo thật \\ \hline
-MP1.3 & Lệch $-0{,}2$ đến $-3{,}3\%$ & Lệch $+1{,}3$ đến $+9{,}8\%$ & Hai mô hình lệch về hai phía; cánh thật dự đoán nằm giữa \\ \hline
-MP1.4 & Ga treo 0,227 $\rightarrow$ 0,306 & Ga treo 0,237 $\rightarrow$ 0,324 & Cùng tỉ lệ theo khối lượng \\ \hline
-MP1.7 & Gió 5 m/s treo 12,5$^\circ$; ngược gió 7 m/s chạm 30$^\circ$, 2,1 m/s & Gió 5 m/s treo 11,2$^\circ$; ngược gió 7 m/s 22,9$^\circ$, 4 m/s & Treo khớp; bay ngược gió mạnh: SITL là trường hợp xấu nhất \\ \hline
+MP1.2 & Dấu đúng 8/8; xoay $+184$/$-183$ $\mu$s lúc tăng tốc & Dấu đúng 8/8; xoay $+100$/$-84$ $\mu$s & Bộ trộn đúng; độ lớn phụ thuộc mô hình, cần đo thật \\ \hline
+MP1.3 & Lệch $-0{,}1$ đến $-3{,}3\%$ & Lệch $+1{,}2$ đến $+9{,}7\%$ & Hai mô hình lệch về hai phía; cánh thật dự đoán nằm giữa \\ \hline
+MP1.4 & Ga treo 0,227 $\rightarrow$ 0,306 & Ga treo 0,238 $\rightarrow$ 0,325 & Cùng tỉ lệ theo khối lượng \\ \hline
+MP1.7 & Gió 5 m/s treo 12,5$^\circ$; ngược gió 7 m/s chạm 30$^\circ$, 2,1 m/s & Gió 5 m/s treo 10,2$^\circ$; ngược gió 7 m/s 22,9$^\circ$, 4 m/s & Treo khớp; bay ngược gió mạnh: SITL là trường hợp xấu nhất \\ \hline
 \end{tabular}
 \end{table}
 
-\textbf{Lực đẩy khi nghiêng trên Gazebo.} Trên Gazebo, lực đẩy đo được cao hơn $1/\cos\theta$, ngược với SITL. Khi drone chúi mũi bay tới, không khí thổi dọc trục qua đĩa cánh làm góc tấn của lá cánh giảm, nên mỗi vòng quay sinh ít lực hơn và các động cơ phải quay nhanh hơn. Cánh thật cũng có hiện tượng này: mô hình khớp từ dữ liệu UIUC dự đoán cho cánh 15$\times$5,5 lực cần tăng thêm khoảng 0\% ở 10$^\circ$, 2\% ở 20$^\circ$ và 9--15\% ở 30$^\circ$ so với $1/\cos\theta$. Số đo Gazebo sau hiệu chỉnh (Hình~\ref{fig:S4_nghieng_gz}: $+1{,}3\%$, $+4{,}4\%$, $+9{,}8\%$) gần với dự đoán này; trước khi hiệu chỉnh ($a_0 = 0{,}3$), Gazebo lệch tới $+9\%$ ở 20$^\circ$ và $+22\%$ ở 30$^\circ$. Tiêu chí đạt riêng cho Gazebo là lệch dưới 5\% đến 20$^\circ$, và ở 30$^\circ$ lệch dương dưới 15\%. Hệ quả cho thiết kế là ở góc nghiêng lớn, drone thật cần nhiều lực hơn công thức $1/\cos\theta$ một chút, nhưng vẫn trong dự trữ TWR.
+\textbf{Lực đẩy khi nghiêng trên Gazebo.} Trên Gazebo, lực đẩy đo được cao hơn $1/\cos\theta$, ngược với SITL. Khi drone chúi mũi bay tới, không khí thổi dọc trục qua đĩa cánh làm góc tấn của lá cánh giảm, nên mỗi vòng quay sinh ít lực hơn và các động cơ phải quay nhanh hơn. Cánh thật cũng có hiện tượng này: mô hình khớp từ dữ liệu UIUC dự đoán cho cánh 15$\times$5,5 lực cần tăng thêm khoảng 0\% ở 10$^\circ$, 2\% ở 20$^\circ$ và 9--15\% ở 30$^\circ$ so với $1/\cos\theta$. Số đo Gazebo sau hiệu chỉnh (Hình~\ref{fig:S4_nghieng_gz}: $+1{,}2\%$, $+4{,}4\%$, $+9{,}7\%$) gần với dự đoán này; trước khi hiệu chỉnh ($a_0 = 0{,}3$), Gazebo lệch tới $+9\%$ ở 20$^\circ$ và $+22\%$ ở 30$^\circ$. Tiêu chí đạt riêng cho Gazebo là lệch dưới 5\% đến 20$^\circ$, và ở 30$^\circ$ lệch dương dưới 15\%. Hệ quả cho thiết kế là ở góc nghiêng lớn, drone thật cần nhiều lực hơn công thức $1/\cos\theta$ một chút, nhưng vẫn trong dự trữ TWR.
 
 \hinhMoPhong{mp21_luc_day_theo_goc_gazebo.png}{Lực đẩy khi giữ nghiêng trên Gazebo so với đường $1/\cos\theta$ (MP2.1).}{fig:S4_nghieng_gz}
 
 \subsection{Tải lệch tâm (MP2.2)}
 
-Tải 1 kg được đặt lệch khỏi tâm theo năm vị trí (trước, phải) = (0, 0), (1, 0), (2, 0), (0, 2) và (2, 2) cm. Theo cân bằng mô-men, khi trọng tâm dịch về một phía một đoạn $D = 1\,\text{kg}\times\text{độ lệch}/3{,}9\,\text{kg}$, tỉ số lực đẩy giữa cặp động cơ gần và cặp xa trọng tâm bằng $(a+D)/(a-D)$, với $a = 0{,}2298$ m là nửa cạnh hình vuông nối bốn động cơ của khung 650 mm. Tỉ số đo được khớp lý thuyết đến bốn chữ số có nghĩa (Bảng~\ref{tab:S4_lech_tam}, Hình~\ref{fig:S4_lech_tam}), trong khi roll và pitch khi treo vẫn bằng 0.
+Tải 1 kg được đặt lệch khỏi tâm theo năm vị trí (trước, phải) = (0, 0), (1, 0), (2, 0), (0, 2) và (2, 2) cm. Theo cân bằng mô-men, khi trọng tâm dịch về một phía một đoạn $D = 1\,\text{kg}\times\text{độ lệch}/3{,}9\,\text{kg}$, tỉ số lực đẩy giữa cặp động cơ gần và cặp xa trọng tâm bằng $(a+D)/(a-D)$, với $a = 0{,}2298$ m là nửa cạnh hình vuông nối bốn động cơ của khung 650 mm. Tỉ số đo được khớp lý thuyết trong 0,0003 (Bảng~\ref{tab:S4_lech_tam}, Hình~\ref{fig:S4_lech_tam}), trong khi roll và pitch khi treo vẫn bằng 0.
 
 Với tải lệch chéo 2 cm, động cơ M1 (trước phải) tăng 12 $\mu$s và M2 (sau trái) giảm 12 $\mu$s, chưa tới 1\% dải PWM. Sai lệch đặt tải 1--2 cm vì vậy chỉ tốn một phần rất nhỏ dự trữ điều khiển; đây là căn cứ để nhóm không đo trọng tâm riêng khi pin và khay tải đã được gá cố định ở tâm (Mục~\ref{sec:S3_co_khi}).
 
@@ -477,10 +478,10 @@ Với tải lệch chéo 2 cm, động cơ M1 (trước phải) tăng 12 $\mu$s 
 \hline
 \textbf{Lệch (trước, phải)} & \textbf{PWM M1/M2/M3/M4 ($\mu$s)} & \textbf{Chênh so với giữa} & \textbf{Tỉ số trước/sau} & \textbf{Tỉ số phải/trái} \\
  & & \textbf{($\mu$s)} & \textbf{đo / lý thuyết} & \textbf{đo / lý thuyết} \\ \hline
-(0, 0) cm & 1549 / 1549 / 1549 / 1549 & 0 / 0 / 0 / 0 & 1,0000 / 1,0000 & 1,0000 / 1,0000 \\ \hline
-(1, 0) cm & 1552 / 1546 / 1552 / 1546 & $+3$ / $-3$ / $+3$ / $-3$ & 1,0228 / 1,0226 & 1,0000 / 1,0000 \\ \hline
-(2, 0) cm & 1555 / 1543 / 1555 / 1543 & $+6$ / $-6$ / $+6$ / $-6$ & 1,0454 / 1,0456 & 1,0000 / 1,0000 \\ \hline
-(0, 2) cm & 1555 / 1543 / 1543 / 1555 & $+6$ / $-6$ / $-6$ / $+6$ & 1,0000 / 1,0000 & 1,0457 / 1,0456 \\ \hline
+(0, 0) cm & 1549 / 1549 / 1549 / 1549 & 0 / 0 / 0 / 0 & 0,9999 / 1,0000 & 1,0002 / 1,0000 \\ \hline
+(1, 0) cm & 1552 / 1546 / 1552 / 1546 & $+3$ / $-3$ / $+3$ / $-3$ & 1,0226 / 1,0226 & 1,0002 / 1,0000 \\ \hline
+(2, 0) cm & 1555 / 1543 / 1555 / 1543 & $+6$ / $-6$ / $+6$ / $-6$ & 1,0455 / 1,0456 & 0,9998 / 1,0000 \\ \hline
+(0, 2) cm & 1555 / 1543 / 1543 / 1555 & $+6$ / $-6$ / $-6$ / $+6$ & 1,0000 / 1,0000 & 1,0459 / 1,0456 \\ \hline
 (2, 2) cm & 1561 / 1537 / 1549 / 1549 & $+12$ / $-12$ / 0 / 0 & 1,0456 / 1,0456 & 1,0456 / 1,0456 \\ \hline
 \end{tabular}}
 \end{table}
@@ -489,9 +490,9 @@ Với tải lệch chéo 2 cm, động cơ M1 (trước phải) tăng 12 $\mu$s 
 
 \subsection{Thả tải thật (MP2.3)}
 
-Ở bài MP2.3, drone bay đúng nhiệm vụ MP1.5 nhưng khối tải 1 kg rời khỏi drone thật sự tại D. Lúc thả, khối lượng giảm đột ngột 26\%: drone nhích lên khoảng 11 cm rồi giữ lại độ cao, PWM trung bình giảm từ 1555 về 1474 $\mu$s, đúng mức treo không tải ở Bảng~\ref{tab:S4_pwm_tai} (Hình~\ref{fig:S4_tha_tai}). Drone sau đó lên lại 25 m, RTL và hạ cánh cách H 0,02 m; nhiệm vụ đạt cả 6 tiêu chí áp dụng được (tiêu chí pin không áp dụng trên Gazebo), với thời gian 3,67 phút, sai số thả 0,01 m ở độ cao 4,26 m.
+Ở bài MP2.3, drone bay đúng nhiệm vụ MP1.5 nhưng khối tải 1 kg rời khỏi drone thật sự tại D. Lúc thả, khối lượng giảm đột ngột 26\%: drone nhích lên khoảng 11 cm rồi giữ lại độ cao, PWM trung bình giảm từ 1555 về 1474 $\mu$s, đúng mức treo không tải ở Bảng~\ref{tab:S4_pwm_tai} (Hình~\ref{fig:S4_tha_tai}). Drone sau đó lên lại 25 m, RTL và hạ cánh cách H 0,02 m; nhiệm vụ đạt cả 6 tiêu chí áp dụng được (tiêu chí pin không áp dụng trên Gazebo), với thời gian 3,66 phút, sai số thả 0,01 m ở độ cao 4,26 m.
 
-Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,324 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,237 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu. Hiện tượng tương tự xuất hiện trên drone thật, khi ga treo trên FC còn ở 0,35 trong khi ga treo thực tế chỉ khoảng 0,20 (Mục~\ref{sec:S7_bay_thu}).
+Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,325 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,238 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu. Hiện tượng tương tự xuất hiện trên drone thật, khi ga treo trên FC còn ở 0,35 trong khi ga treo thực tế chỉ khoảng 0,20 (Mục~\ref{sec:S7_bay_thu}).
 
 \hinhMoPhong{mp23_tha_tai.png}{Độ cao, PWM và ga treo học được quanh thời điểm thả tải 1 kg trên Gazebo (MP2.3).}{fig:S4_tha_tai}
 
@@ -507,11 +508,11 @@ ArduPilot SITL được build kèm DDS và nối với micro-ROS Agent qua UDP c
     \item \textbf{monitor\_node:} theo dõi pin, ga treo, độ cao và trạng thái nhiệm vụ, phát telemetry 1 Hz và cảnh báo trên topic \path{/drone_gd1/warning} (pin dưới 30\%, ga treo trên 0,50 hoặc 0,60, vượt trần 30 m), ghi số liệu vào \texttt{monitor.csv}.
 \end{itemize}
 
-Topic trạng thái FC \texttt{/ap/status} (chế độ bay, trạng thái Arm) chỉ có từ ArduPilot 4.7, chưa có trong bản 4.6.3 dùng cho mô phỏng. Vì vậy payload\_node đọc bản tin HEARTBEAT trên kết nối MAVLink sẵn có (chỉ đọc) và phát lại trên \path{/drone_gd1/ap_status}; mọi lệnh bay vẫn đi qua ROS 2. Khi dùng firmware 4.7.2 như trên FC thật, các node dùng trực tiếp \texttt{/ap/status}.
+Trạng thái FC (chế độ bay, trạng thái Arm) được đọc từ topic \texttt{/ap/status}, có từ ArduPilot 4.7. Để package vẫn chạy được với firmware 4.6, payload\_node còn đọc bản tin HEARTBEAT trên kết nối MAVLink sẵn có (chỉ đọc) và phát lại trên \path{/drone_gd1/ap_status}; các node nhận trạng thái từ nguồn nào tới trước. Mọi lệnh bay vẫn đi qua ROS 2.
 
 \subsection{Nhiệm vụ do ROS 2 điều khiển (MP3.1, MP3.2)}
 
-Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi chế độ, Arm, cất cánh đi qua dịch vụ ROS 2; bài đạt trên cả SITL và Gazebo. Bài MP3.2 chạy lại nhiệm vụ chuẩn với ba node: trên SITL đạt 7/7 tiêu chí của MP1.5 (3,63 phút, pin còn 82\%, thả cách D 0,60 m ở độ cao 4,05 m), trên Gazebo đạt 6/6 tiêu chí áp dụng được (3,64 phút, thả cách D 0,64 m ở 4,34 m). Sai số thả khoảng 0,6 m lớn hơn ở MP1.5 vì mission\_node coi là đã tới D khi cách dưới 1 m, theo tham số trong \texttt{mission.yaml}, nhưng vẫn trong yêu cầu 2 m. Máy trạng thái của mission\_node đi qua các bước chờ dữ liệu, kiểm tra, GUIDED, Arm, cất cánh, bay tới D, hạ xuống, thả tải, chờ, lên lại, RTL và chờ hạ cánh; trình tự thời gian ở Bảng~\ref{tab:S4_trang_thai} và quỹ đạo ở Hình~\ref{fig:S4_ros2}.
+Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi chế độ, Arm, cất cánh đi qua dịch vụ ROS 2; bài đạt trên cả SITL và Gazebo. Bài MP3.2 chạy lại nhiệm vụ chuẩn với ba node: trên SITL đạt 7/7 tiêu chí của MP1.5 (3,62 phút, pin còn 82\%, thả cách D 0,61 m ở độ cao 4,01 m), trên Gazebo đạt 6/6 tiêu chí áp dụng được (3,63 phút, thả cách D 0,61 m ở 4,34 m). Sai số thả khoảng 0,6 m lớn hơn ở MP1.5 vì mission\_node coi là đã tới D khi cách dưới 1 m, theo tham số trong \texttt{mission.yaml}, nhưng vẫn trong yêu cầu 2 m. Máy trạng thái của mission\_node đi qua các bước chờ dữ liệu, kiểm tra, GUIDED, Arm, cất cánh, bay tới D, hạ xuống, thả tải, chờ, lên lại, RTL và chờ hạ cánh; trình tự thời gian ở Bảng~\ref{tab:S4_trang_thai} và quỹ đạo ở Hình~\ref{fig:S4_ros2}.
 
 \begin{table}[!htbp]
 \centering
@@ -522,15 +523,15 @@ Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi 
 \begin{tabular}{|p{4.4cm}|p{1.6cm}|p{7.6cm}|}
 \hline
 \textbf{Trạng thái} & \textbf{Thời điểm (s)} & \textbf{Hoạt động} \\ \hline
-\texttt{CHO\_DU\_LIEU}, \texttt{KIEM\_TRA} & 0,1--1,1 & Chờ dữ liệu vị trí và pin, kiểm tra trước khi bay \\ \hline
-\texttt{GUIDED}, \texttt{ARM} & 1,3--1,7 & Vào chế độ GUIDED, chờ Arm, ghi lại điểm H \\ \hline
+\texttt{CHO\_DU\_LIEU}, \texttt{KIEM\_TRA} & 0,4--0,9 & Chờ dữ liệu vị trí và pin, kiểm tra trước khi bay \\ \hline
+\texttt{GUIDED}, \texttt{ARM} & 1,1--1,5 & Vào chế độ GUIDED, chờ Arm, ghi lại điểm H \\ \hline
 \texttt{CAT\_CANH} & 30,1 & Lên 20 m \\ \hline
-\texttt{BAY\_TOI\_D} & 43,3 & Bay 250 m, lên dần tới 25 m \\ \hline
-\texttt{HA\_XUONG} & 109,1 & Tới D, hạ xuống 4 m \\ \hline
-\texttt{THA\_TAI}, \texttt{CHO} & 125,3--125,6 & payload\_node thả tải, chờ 3 s \\ \hline
-\texttt{LEN\_LAI} & 128,7 & Lên lại 25 m \\ \hline
-\texttt{RTL}, \texttt{CHO\_HA\_CANH} & 140,1--140,5 & ArduPilot tự bay về H và hạ cánh \\ \hline
-\texttt{XONG} & 248,1 & Đã hạ cánh \\ \hline
+\texttt{BAY\_TOI\_D} & 42,7 & Bay 250 m, lên dần tới 25 m \\ \hline
+\texttt{HA\_XUONG} & 108,3 & Tới D, hạ xuống 4 m \\ \hline
+\texttt{THA\_TAI}, \texttt{CHO} & 124,5--124,7 & payload\_node thả tải, chờ 3 s \\ \hline
+\texttt{LEN\_LAI} & 127,9 & Lên lại 25 m \\ \hline
+\texttt{RTL}, \texttt{CHO\_HA\_CANH} & 139,3--139,7 & ArduPilot tự bay về H và hạ cánh \\ \hline
+\texttt{XONG} & 247,1 & Đã hạ cánh \\ \hline
 \texttt{NHUONG\_QUYEN} & -- & Khi có failsafe hoặc người lái đổi chế độ: node ngừng ra lệnh \\ \hline
 \texttt{HUY} & -- & Nhiệm vụ kết thúc không hoàn thành \\ \hline
 \end{tabular}
@@ -540,7 +541,7 @@ Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi 
 
 \subsection{Phối hợp với failsafe (MP3.3)}
 
-Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự chuyển từ GUIDED sang RTL. mission\_node phát hiện chế độ bay không còn là GUIDED, chuyển sang \texttt{NHUONG\_QUYEN} (ở giây 72,8 với mất RC và 73,7 với pin yếu) và ngừng ra lệnh; drone về hạ cánh cách H 0,02--0,03 m. Hai tiêu chí liên quan tới thả tải được ghi là không đạt, đúng với kịch bản vì drone quay về trước khi tới D. Nguyên tắc thiết kế ở đây là phần mềm bên ngoài không bao giờ giành quyền với failsafe của FC: an toàn bay vẫn nằm ở ArduPilot, còn ROS 2 chỉ điều phối nhiệm vụ.
+Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự chuyển từ GUIDED sang RTL. mission\_node phát hiện chế độ bay không còn là GUIDED, chuyển sang \texttt{NHUONG\_QUYEN} (ở giây 72,0 với mất RC và 81,1 với pin yếu) và ngừng ra lệnh; drone về hạ cánh cách H 0,02 m. Hai tiêu chí liên quan tới thả tải được ghi là không đạt, đúng với kịch bản vì drone quay về trước khi tới D. Nguyên tắc thiết kế ở đây là phần mềm bên ngoài không bao giờ giành quyền với failsafe của FC: an toàn bay vẫn nằm ở ArduPilot, còn ROS 2 chỉ điều phối nhiệm vụ.
 
 \section{Hạn chế của mô phỏng}
 \label{sec:S4_han_che}
@@ -552,7 +553,7 @@ Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự 
     \item \textbf{Thông số giả định:} mô-men quán tính và nội trở pin chưa được đo; lực cản của SITL được hiệu chỉnh theo một điểm (4 m/s lặng gió) nên ngoại suy kém ở tốc độ khí lớn (Mục~\ref{sec:S4_tang1}, bài MP1.7).
     \item \textbf{Mô-men xoay phụ thuộc mô hình:} hiệu số PWM khi xoay chênh gần hai lần giữa SITL và Gazebo; giá trị thật phải đo trên drone và chỉnh bằng AutoTune.
     \item \textbf{Ga treo tự học chậm:} \texttt{MOT\_THST\_HOVER} cần thời gian treo để hội tụ, nên cảnh báo quá tải dựa trên đại lượng này (monitor\_node, \texttt{canh\_bao.lua}) chỉ mang tính tham khảo khi đang chở tải; ga treo có tải lấy từ bài treo MP1.1 hoặc MP2.1.
-    \item \textbf{Phiên bản firmware:} SITL chạy 4.6.3, FC thật chạy 4.7.2. Các tham số trong Bảng~\ref{tab:S4_param} giữ nguyên tên giữa hai bản, nhưng khi nâng firmware phải kiểm tra lại tên tham số và topic ROS 2.
+    \item \textbf{Phiên bản firmware và DDS:} SITL và FC thật cùng chạy ArduCopter 4.7.2 (fb773567), nhưng bản nạp trên FC thật không có DDS. Vì vậy Tầng 3 chỉ chạy trên SITL; với drone thật, ROS 2 chỉ giám sát qua MAVLink (Mục~\ref{sec:S6_giam_sat}). Khi đổi bản firmware phải kiểm tra lại tên tham số và topic ROS 2.
     \item \textbf{Tốc độ mô phỏng:} khi bật cửa sổ 3D của Gazebo, mô phỏng chạy chậm hơn thời gian thực; số liệu cho báo cáo được lấy từ các lần chạy không có cửa sổ.
 \end{itemize}
 
@@ -562,9 +563,9 @@ Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự 
 Các lỗi sau được phát hiện và sửa trong quá trình xây dựng môi trường mô phỏng; số liệu trong chương lấy từ các lần chạy sau khi đã sửa.
 
 \begin{itemize}
-    \item \textbf{Tham số mất tác dụng trên bản phát triển của ArduPilot:} bản phát triển đổi tên tham số và bỏ qua tên cũ mà không báo lỗi; đã ghim SITL ở \texttt{Copter-4.6.3}.
+    \item \textbf{Tham số mất tác dụng khi đổi bản ArduPilot:} từ bản 4.7, \texttt{WPNAV\_SPEED} và \texttt{RTL\_ALT} được đổi tên thành \texttt{WP\_SPD} và \texttt{RTL\_ALT\_M} (đơn vị m/s và m), tên cũ bị bỏ qua mà không báo lỗi. Ban đầu SITL được ghim ở 4.6.3; khi chuyển sang 4.7.2, bộ tham số được đổi sang tên mới và SITL được ghim đúng bản của FC thật.
     \item \textbf{Drone nhẹ dao động:} do SITL tự giảm mô-men quán tính theo khối lượng; đã cố định quán tính cho mọi mức tải.
-    \item \textbf{GUIDED vượt tốc độ hành trình:} từ bản 4.6, GUIDED không giới hạn theo \texttt{WPNAV\_SPEED}; đã đặt \texttt{GUID\_OPTIONS} = 64.
+    \item \textbf{GUIDED vượt tốc độ hành trình:} từ bản 4.6, GUIDED không giới hạn theo tốc độ hành trình (\texttt{WP\_SPD}, trước bản 4.7 là \texttt{WPNAV\_SPEED}); đã đặt \texttt{GUID\_OPTIONS} = 64.
     \item \textbf{Chấm nhầm bài MP1.2:} cách chấm cũ lấy đỉnh trong 1,5 s đầu nên đôi khi bắt nhầm xung hãm ngược dấu; đã đổi sang trung bình trong pha tăng tốc góc và chạy lại đạt trên cả SITL và Gazebo.
     \item \textbf{Node ROS 2 bị bỏ sót:} khi một lần chạy bị ngắt giữa chừng, node cũ vẫn trả lời dịch vụ thả tải và ghi đè số liệu của lần sau; script Tầng 3 nay dọn node, Agent, SITL và Gazebo cũ trước mỗi lần chạy.
     \item \textbf{Xung đột cổng:} chạy bài tự động khi phiên bay tay còn mở làm SITL mới nối nhầm sang phiên cũ; các bài Tầng 1 nay dùng cổng riêng (5770--5773), Mission Planner xem bài tự động qua trạm chuyển tiếp cổng 5780.
@@ -573,4 +574,4 @@ Các lỗi sau được phát hiện và sửa trong quá trình xây dựng mô
 
 \section{Tiểu kết}
 
-Mô phỏng ba tầng đã kiểm chứng bộ tham số, logic điều khiển và phần mềm của drone Tarot 650 trước khi bay mang tải. Về vật lý, ga treo tỉ lệ với khối lượng (lệch 0,2\% trên SITL), PWM treo trên Gazebo khớp dự đoán độc lập từ số liệu hãng trong 5 $\mu$s, lực đẩy khi nghiêng bám $1/\cos\theta$ trong 5\% đến 20$^\circ$, bộ trộn động cơ đúng dấu ở cả tám động tác, và tải lệch 2 cm chỉ làm động cơ chênh 12 $\mu$s. Về vận hành, nhiệm vụ giao hàng 250 m hoàn thành trong 3,67 phút với 81\% pin còn lại, cả sáu tình huống failsafe phản ứng đúng, thả tải 1 kg không gây mất ổn định, script Lua tự thả tải và tự RTL đúng thiết kế, và nhiệm vụ điều khiển từ ROS 2 nhường quyền đúng cho failsafe của FC. Các giới hạn quan trọng nhất là mô hình dùng lực đẩy ở pin đầy, mô hình pin đơn giản và lực cản ngoại suy kém trong gió mạnh, nên các con số về dự trữ lực, dòng, thời gian bay và khả năng bay ngược gió phải được xác nhận bằng các bài thử thực tế ở Chương~\ref{chap:thuc_nghiem}.
+Mô phỏng ba tầng, chạy trên đúng bản ArduCopter 4.7.2 của FC thật, đã kiểm chứng bộ tham số, logic điều khiển và phần mềm của drone Tarot 650 trước khi bay mang tải. Về vật lý, ga treo tỉ lệ với khối lượng (lệch 0,2\% trên SITL), PWM treo trên Gazebo khớp dự đoán độc lập từ số liệu hãng trong 5 $\mu$s, lực đẩy khi nghiêng bám $1/\cos\theta$ trong 5\% đến 20$^\circ$, bộ trộn động cơ đúng dấu ở cả tám động tác, và tải lệch 2 cm chỉ làm động cơ chênh 12 $\mu$s. Về vận hành, nhiệm vụ giao hàng 250 m hoàn thành trong 3,65 phút với 81\% pin còn lại, cả sáu tình huống failsafe phản ứng đúng, thả tải 1 kg không gây mất ổn định, script Lua tự thả tải và tự RTL đúng thiết kế, và nhiệm vụ điều khiển từ ROS 2 nhường quyền đúng cho failsafe của FC. Các giới hạn quan trọng nhất là mô hình dùng lực đẩy ở pin đầy, mô hình pin đơn giản và lực cản ngoại suy kém trong gió mạnh, nên các con số về dự trữ lực, dòng, thời gian bay và khả năng bay ngược gió phải được xác nhận bằng các bài thử thực tế ở Chương~\ref{chap:thuc_nghiem}.

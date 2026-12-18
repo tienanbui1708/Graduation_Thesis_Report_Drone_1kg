@@ -91,10 +91,10 @@ Firmware được nạp bằng Mission Planner qua USB (Setup, Install Firmware,
 \texttt{FENCE\_ENABLE}, \texttt{FENCE\_TYPE} & 1, 3 & Bật giới hạn độ cao và bán kính \\ \hline
 \texttt{FENCE\_ALT\_MAX} & 30 & Trần 30 m \\ \hline
 \texttt{FENCE\_RADIUS} & 100 & Bán kính 100 m cho giai đoạn bay thử \\ \hline
-\texttt{RTL\_ALT} & 2500 & Độ cao quay về 25 m, thấp hơn trần 30 m, như cấu hình mô phỏng \\ \hline
+\texttt{RTL\_ALT\_M} & 15 & Độ cao quay về 15 m cho giai đoạn bay thử ban đầu; đặt 25 m khi bay nhiệm vụ AUTO như mô phỏng. Từ bản 4.7 tham số này thay \texttt{RTL\_ALT} và tính bằng mét \\ \hline
 \end{longtable}
 
-Do ESC không có telemetry RPM, bộ lọc notch được đặt theo ga (\texttt{INS\_HNTCH\_MODE} = 1) dựa trên phân tích log rung.
+Do ESC không có telemetry RPM, bộ lọc notch sẽ được đặt theo ga (\texttt{INS\_HNTCH\_MODE} = 1). Đến ngày 18/12/2026 notch chưa được bật (\texttt{INS\_HNTCH\_ENABLE} = 0): cần bật ghi dữ liệu IMU tốc độ cao (\texttt{INS\_LOG\_BAT\_MASK} = 1) và bay treo để có phổ rung trước khi chọn tần số.
 
 \section{Hiệu chuẩn}
 
