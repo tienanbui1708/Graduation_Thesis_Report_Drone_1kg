@@ -540,6 +540,45 @@ Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi 
 
 \hinhMoPhong{mp32_mission_ros2.png}{Quỹ đạo và độ cao của nhiệm vụ do ba node ROS 2 điều khiển (MP3.2, SITL).}{fig:S4_ros2}
 
+Để minh họa một lần chạy đầy đủ cả ba tầng, bài MP3.2 trên Gazebo được chạy lại ngày 19/12/2026 với cửa sổ 3D bật: ArduPilot SITL 4.7.2 tính điều khiển, Gazebo tính vật lý và khối tải 1 kg rời thật, và ba node ROS 2 điều khiển nhiệm vụ qua DDS. Đây là bài tập hợp nhiều chức năng nhất: cất cánh bằng lệnh ROS 2, bay theo điểm, hạ độ cao, thả tải qua servo kênh 5, lên lại, RTL và hạ cánh do ArduPilot tự thực hiện. Lần chạy đạt 6/6 tiêu chí áp dụng được (3,59 phút, thả cách D 0,63 m ở độ cao 4,41 m, hạ cánh cách H 0,02 m). Hình~\ref{fig:S4_gz_mp32} là ảnh chụp cửa sổ Gazebo ở bốn thời điểm, Hình~\ref{fig:S4_ros2_log} là log của các node trong cùng lần chạy. Thời điểm trong log tính theo đồng hồ máy; khi bật cửa sổ 3D, mô phỏng chạy chậm hơn thời gian thực nên các mốc dài hơn ở Bảng~\ref{tab:S4_trang_thai}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\linewidth]{figures/chuong4/mp32_gz_cat_canh.png}\caption{Cất cánh tại H}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\linewidth]{figures/chuong4/mp32_gz_tha_tai.png}\caption{Tải rời móc tại D}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\linewidth]{figures/chuong4/mp32_gz_len_lai.png}\caption{Lên lại 25 m}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.24\textwidth}\centering\includegraphics[width=\linewidth]{figures/chuong4/mp32_gz_ha_canh.png}\caption{Hạ cánh tại H}\end{subfigure}
+\caption[Cửa sổ Gazebo trong bài MP3.2.]{Cửa sổ Gazebo trong bài MP3.2 ngày 19/12/2026. Vòng xanh là điểm cất cánh H, vòng vàng là điểm giao D; ở (b) và (c), khối tải 1 kg đã nằm trên mặt đất trong vòng D.}
+\label{fig:S4_gz_mp32}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.92\textwidth}
+\begin{lstlisting}[style=plain,numbers=none,basicstyle=\ttfamily\scriptsize]
+[mission_node] TRANG_THAI CHO_DU_LIEU t=0.2
+[mission_node] TRANG_THAI KIEM_TRA t=1.8
+[mission_node] Pin nan%, toc do hanh trinh 4.0 m/s (WP_SPD), D cach H 250 m Bac / 0 m Dong
+[mission_node] TRANG_THAI GUIDED t=2.0
+[mission_node] TRANG_THAI ARM t=2.4
+[mission_node] Diem H: 10.7726002, 106.6598053
+[mission_node] TRANG_THAI CAT_CANH t=34.2
+[mission_node] Takeoff 20.0 m: True
+[mission_node] TRANG_THAI BAY_TOI_D t=57.2
+[mission_node] TRANG_THAI HA_XUONG t=181.0
+[mission_node] TRANG_THAI THA_TAI t=210.8
+[payload_node] THA TAI: gazebo=OK, servo5=OK (0.65 s)
+[mission_node] TRANG_THAI CHO t=211.7
+[mission_node] TRANG_THAI LEN_LAI t=214.8
+[mission_node] TRANG_THAI RTL t=237.8
+[mission_node] TRANG_THAI CHO_HA_CANH t=238.2
+[mission_node] TRANG_THAI XONG t=441.8
+\end{lstlisting}
+\end{minipage}
+\caption[Log ROS 2 của bài MP3.2 trên Gazebo.]{Log của mission\_node và payload\_node khi chạy MP3.2 trên Gazebo ngày 19/12/2026 (lược bỏ dấu thời gian ROS và các dòng báo khoảng cách tới D; \texttt{t} tính bằng giây theo đồng hồ máy; \texttt{Pin nan\%} vì Gazebo không mô phỏng pin).}
+\label{fig:S4_ros2_log}
+\end{figure}
+
 \subsection{Phối hợp với failsafe (MP3.3)}
 
 Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự chuyển từ GUIDED sang RTL. mission\_node phát hiện chế độ bay không còn là GUIDED, chuyển sang \texttt{NHUONG\_QUYEN} (ở giây 72,0 với mất RC và 81,1 với pin yếu) và ngừng ra lệnh; drone về hạ cánh cách H 0,02 m. Hai tiêu chí liên quan tới thả tải được ghi là không đạt, đúng với kịch bản vì drone quay về trước khi tới D. Nguyên tắc thiết kế ở đây là phần mềm bên ngoài không bao giờ giành quyền với failsafe của FC: an toàn bay vẫn nằm ở ArduPilot, còn ROS 2 chỉ điều phối nhiệm vụ.
