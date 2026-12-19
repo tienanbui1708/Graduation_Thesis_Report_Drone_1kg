@@ -493,7 +493,7 @@ Với tải lệch chéo 2 cm, động cơ M1 (trước phải) tăng 12 $\mu$s 
 
 Ở bài MP2.3, drone bay đúng nhiệm vụ MP1.5 nhưng khối tải 1 kg rời khỏi drone thật sự tại D. Lúc thả, khối lượng giảm đột ngột 26\%: drone nhích lên khoảng 11 cm rồi giữ lại độ cao, PWM trung bình giảm từ 1555 về 1474 $\mu$s, đúng mức treo không tải ở Bảng~\ref{tab:S4_pwm_tai} (Hình~\ref{fig:S4_tha_tai}). Drone sau đó lên lại 25 m, RTL và hạ cánh cách H 0,02 m; nhiệm vụ đạt cả 6 tiêu chí áp dụng được (tiêu chí pin không áp dụng trên Gazebo), với thời gian 3,66 phút, sai số thả 0,01 m ở độ cao 4,26 m.
 
-Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,325 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,238 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu. Hiện tượng tương tự xuất hiện trên drone thật, khi ga treo trên FC còn ở 0,35 trong khi ga treo thực tế chỉ khoảng 0,20 (Mục~\ref{sec:S7_bay_thu}).
+Bài này cũng cho thấy ga treo do ArduPilot tự học thay đổi chậm: \texttt{MOT\_THST\_HOVER} là 0,377 trước khi thả (chưa hội tụ về 0,325 của 3,9 kg) và chỉ giảm về 0,285 khi kết thúc chuyến, chưa tới 0,238 của trạng thái không tải. Bộ điều khiển độ cao vẫn giữ drone ổn định vì ga treo chỉ là giá trị khởi đầu cho vòng điều khiển, nhưng mọi chức năng đọc \texttt{MOT\_THST\_HOVER} để suy ra tải (như cảnh báo quá tải ở Mục~\ref{sec:S4_lua}) chỉ đáng tin sau khi drone treo đủ lâu.
 
 \hinhMoPhong{mp23_tha_tai.png}{Độ cao, PWM và ga treo học được quanh thời điểm thả tải 1 kg trên Gazebo (MP2.3).}{fig:S4_tha_tai}
 
@@ -588,7 +588,7 @@ Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự 
 
 \begin{itemize}
     \item \textbf{Mô hình lạc quan về lực đẩy:} hai mô hình đều dùng lực đẩy tối đa ở pin đầy (3,29 kgf, TWR khoảng 3,37), cao hơn TWR 2,7 ở điện áp danh định. Dự trữ lực thật phải lấy từ bài đo lực đẩy T0 và bài tăng tải T5.
-    \item \textbf{Khác biệt cấu hình động cơ với FC thật:} mô phỏng dùng dải PWM 1000--2000 $\mu$s, \texttt{MOT\_SPIN\_MIN} 0,15 và \texttt{MOT\_SPIN\_MAX} 0,95, còn drone thật dùng 1100--1940 $\mu$s và \texttt{MOT\_SPIN\_MIN} 0,11 (Bảng~\ref{tab:S5_params}). Vì vậy chỉ so được ga chuẩn hóa giữa mô phỏng và log bay thật, không so trực tiếp PWM.
+    \item \textbf{Khác biệt cấu hình động cơ với FC thật:} mô phỏng dùng dải PWM 1000--2000 $\mu$s, \texttt{MOT\_SPIN\_MIN} 0,15 và \texttt{MOT\_SPIN\_MAX} 0,95, còn drone thật dùng 1100--1940 $\mu$s và \texttt{MOT\_SPIN\_MIN} 0,11 (Bảng~\ref{tab:S5_params}). Vì vậy khi có log bay thử sau này, chỉ so được ga chuẩn hóa giữa mô phỏng và drone thật, không so trực tiếp PWM.
     \item \textbf{Pin:} Gazebo không mô phỏng pin (dòng và công suất bằng 0, pin luôn 100\%), nên dòng, công suất và mức pin chỉ có ở SITL. Nội trở pin 0,01 $\Omega$ của SITL là giả định; mô hình không có nhiệt và suy giảm dung lượng như pin LiPo thật.
     \item \textbf{Thông số giả định:} mô-men quán tính và nội trở pin chưa được đo; lực cản của SITL được hiệu chỉnh theo một điểm (4 m/s lặng gió) nên ngoại suy kém ở tốc độ khí lớn (Mục~\ref{sec:S4_tang1}, bài MP1.7).
     \item \textbf{Mô-men xoay phụ thuộc mô hình:} hiệu số PWM khi xoay chênh gần hai lần giữa SITL và Gazebo; giá trị thật phải đo trên drone và chỉnh bằng AutoTune.

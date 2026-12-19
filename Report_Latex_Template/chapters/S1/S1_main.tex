@@ -54,18 +54,18 @@
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.6\textwidth]{figures/chuong1/DroneGiamSatCongTrinhTrenCao.jpg}
-    \caption[Drone giám sát công trình xây dựng trên cao.]{Drone giám sát công trình xây dựng trên cao (nguồn ảnh: \cite{bluebeam_drones_construction}).}
+    \caption[Drone giám sát công trình xây dựng trên cao.]{Drone giám sát công trình xây dựng trên cao (nguồn ảnh: \cite{bluebeam_eye_sky}).}
     \label{fig:drone_giam_sat}
 \end{figure}
 
 \textbf{Thách thức khi làm drone tải nặng: }Drone tải trên 40 kg có khối lượng cất cánh lớn, dùng động cơ và pin công suất cao, chi phí linh kiện đắt. Một sai sót trong tính toán, lắp ráp, cấu hình bộ điều khiển bay hay kiểm thử đều có thể làm drone rơi, gây hư hỏng thiết bị đắt tiền và nguy hiểm cho người xung quanh. Nhóm chưa có kinh nghiệm thực tế với drone mang tải, nên việc bắt tay ngay vào drone cỡ lớn có rủi ro cao về chi phí lẫn an toàn.
 
-\textbf{Giai đoạn 1 -- drone mang tải 1 kg: }Trong khuôn khổ đồ án chuyên ngành Kỹ thuật Máy tính, nhóm tập trung nghiên cứu, thiết kế, lắp ráp, lập trình, mô phỏng và kiểm thử bay một drone mang tải 1 kg (Hình~\ref{fig:drone_1kg_cua_nhom}). Drone nhỏ có chi phí thấp, hư hỏng khi thử nghiệm dễ khắc phục, nhưng vẫn đi qua đủ các bước của một drone mang tải. Qua giai đoạn này, nhóm hướng đến:
+\textbf{Giai đoạn 1 -- drone mang tải 1 kg: }Trong khuôn khổ Đồ án chuyên ngành Kỹ thuật Máy tính, nhóm tập trung nghiên cứu, thiết kế, lắp ráp, lập trình, mô phỏng và kiểm thử từng module của một drone thử nghiệm mang tải 1 kg (Hình~\ref{fig:drone_1kg_cua_nhom}). Drone nhỏ có chi phí thấp, hư hỏng khi thử nghiệm dễ khắc phục, nhưng vẫn đi qua đủ các bước thiết kế, lắp ráp và kiểm tra của một drone mang tải. Qua giai đoạn này, nhóm hướng đến:
 \begin{itemize}
     \item Nắm được chức năng của từng linh kiện, cách các linh kiện tương tác với nhau và phương pháp tính toán để chọn cấu hình phù hợp với tải.
-    \item Làm quen với quy trình lắp ráp, đi dây và kiểm tra trước khi bay, tích lũy kinh nghiệm thực tế trước khi làm drone lớn.
+    \item Làm quen với quy trình lắp ráp, đi dây và kiểm tra từng module trước khi bay, tích lũy kinh nghiệm thực tế trước khi làm drone lớn.
     \item Nghiên cứu mã nguồn mở của bộ điều khiển bay, các vòng điều khiển cân bằng và cách cấu hình, tinh chỉnh tham số.
-    \item Xây dựng quy trình mô phỏng và kiểm thử bay tăng tải dần, đặt các tình huống sự cố giả định và hướng xử lý.
+    \item Xây dựng quy trình mô phỏng, kiểm thử từng module và kịch bản bay thử tăng tải dần, đặt các tình huống sự cố giả định và hướng xử lý.
     \item Hạn chế tối đa những thiệt hại có thể xảy ra khi nghiên cứu và hiện thực drone tải trên 40 kg ở giai đoạn sau.
 \end{itemize}
 \begin{figure}[H]
@@ -81,15 +81,15 @@
 
 Đề tài được chia thành hai giai đoạn với hai mục tiêu nối tiếp nhau:
 \begin{itemize}
-    \item \textbf{Mục tiêu dài hạn của đề tài:} nghiên cứu, thiết kế và lắp ráp một hệ thống drone đa cánh quạt có khả năng mang tải trên 40 kg, đúng với tên đề tài. Mục tiêu này được thực hiện ở giai đoạn 2.
-    \item \textbf{Mục tiêu của giai đoạn 1:} thiết kế, lắp ráp, lập trình và kiểm thử một quadcopter cấu hình X cỡ 650 mm, bay chậm và ổn định bằng GPS, mang được tải tối đa 1 kg, dùng bộ điều khiển bay mã nguồn mở ArduPilot. Giai đoạn này là bước đệm để nhóm làm chủ quy trình tính toán, chọn linh kiện, lắp ráp, cấu hình và kiểm thử với chi phí và rủi ro thấp trước khi chuyển sang drone tải lớn.
+    \item \textbf{Mục tiêu dài hạn của đề tài (Đồ án tốt nghiệp, giai đoạn 2):} nghiên cứu, thiết kế và lắp ráp một hệ thống drone đa cánh quạt có khả năng mang tải trên 40 kg, đúng với tên đề tài.
+    \item \textbf{Mục tiêu Đồ án chuyên ngành (giai đoạn 1):} nghiên cứu, thiết kế và lắp ráp một quadcopter thử nghiệm cấu hình X cỡ 650 mm, bay chậm và ổn định bằng GPS, mang được tải tối đa 1 kg, dùng bộ điều khiển bay mã nguồn mở ArduPilot, dựa trên cơ sở lý thuyết và các công trình nghiên cứu liên quan, để đánh giá tính khả thi của việc nghiên cứu, thiết kế và lắp ráp drone đa cánh quạt có khả năng mang tải trên 40 kg cho Đồ án tốt nghiệp (giai đoạn 2). Giai đoạn này là bước đệm để nhóm làm chủ quy trình tính toán, chọn linh kiện, lắp ráp, cấu hình và kiểm thử với chi phí và rủi ro thấp trước khi chuyển sang drone tải lớn.
 \end{itemize}
 
-\textbf{Báo cáo này chỉ trình bày giai đoạn 1.} Kế hoạch cho giai đoạn 2 được trình bày ở Chương~\ref{chap:ket_luan}. Thông số nhiệm vụ bay của giai đoạn 1 được tóm tắt trong Bảng~\ref{tab:S1_thong_so_nhiem_vu}; các giá trị thời gian bay là mục tiêu, kèm giá trị tính lý thuyết, sẽ được kiểm chứng bằng thực nghiệm ở Chương~\ref{chap:thuc_nghiem}.
+\textbf{Báo cáo này chỉ trình bày giai đoạn 1.} Kế hoạch cho giai đoạn 2 được trình bày ở Chương~\ref{chap:ket_luan}. Thông số nhiệm vụ bay thiết kế của giai đoạn 1 được tóm tắt trong Bảng~\ref{tab:S1_thong_so_nhiem_vu}. Các giá trị thời gian bay là mục tiêu thiết kế, kèm giá trị tính lý thuyết; nhóm dùng các giá trị này để tính toán và mô phỏng, còn việc kiểm chứng bằng bay thử chỉ thực hiện sau khi có giấy phép bay (Mục~\ref{sec:S1_pham_vi}).
 
 \begin{table}[H]
     \centering
-    \caption{Thông số nhiệm vụ bay của drone giai đoạn 1.}
+    \caption{Thông số nhiệm vụ bay thiết kế của drone giai đoạn 1.}
     \label{tab:S1_thong_so_nhiem_vu}
     \begin{tabular}{|p{0.38\textwidth}|p{0.52\textwidth}|}
         \hline
@@ -139,26 +139,33 @@
     \item \textbf{Tính toán thiết kế:} Tính lực đẩy, TWR, công suất, dòng điện, khối lượng và thời gian bay; chỉ rõ giả thiết của từng phép tính và đối chiếu với bảng lực đẩy của nhà sản xuất.
     \item \textbf{Chọn cấu hình:} So sánh các phương án động cơ, cánh, ESC, pin, FC, GPS, khung và liên kết điều khiển; kiểm tra tương thích giữa các phân hệ.
     \item \textbf{Tích hợp hệ thống:} Lắp ráp, đi dây, nạp ArduPilot Copter, hiệu chuẩn cảm biến, cấu hình liên kết điều khiển ELRS và failsafe (mất sóng, pin yếu).
-    \item \textbf{Lập trình nhiệm vụ và giám sát:} Xây dựng trên nền ArduPilot hệ thống nhiệm vụ giao hàng có thả tải tự động, cảnh báo và giám sát qua MAVLink và ROS 2, kiểm chứng từ mô phỏng đến drone thật.
-    \item \textbf{Mô phỏng và kiểm thử định lượng:} Chạy thử cấu hình trên mô phỏng trước khi bay thật; đo lực đẩy trên bàn thử, sau đó bay không tải và tăng tải theo các bậc 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg; đánh giá bằng nhật ký bay.
+    \item \textbf{Lập trình nhiệm vụ và giám sát:} Xây dựng trên nền ArduPilot hệ thống nhiệm vụ giao hàng có thả tải tự động, cảnh báo và giám sát qua MAVLink và ROS 2, kiểm chứng trên mô phỏng và kiểm tra trên bàn với drone thật (không lắp cánh).
+    \item \textbf{Mô phỏng và kiểm thử từng module:} Chạy thử cấu hình trên mô phỏng; kiểm tra từng module của drone khi không lắp cánh; đo lực đẩy một động cơ trên giá thử; xây dựng sẵn kịch bản bay không tải và tăng tải theo các bậc 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg để thực hiện khi drone đã được đăng ký và có giấy phép bay.
     \item \textbf{Đúc kết quy trình:} Ghi lại phương pháp tính toán, lắp ráp, kiểm thử và bài học để dùng lại cho drone tải trên 40 kg ở giai đoạn 2.
 \end{enumerate}
 
 \section{Phạm vi của đề tài}
 \label{sec:S1_pham_vi}
 
+\textbf{Phạm vi đề tài cho Đồ án chuyên ngành (giai đoạn 1).} Do hạn chế về tài nguyên, thiết bị và các quy định của pháp luật, phạm vi đồ án được giới hạn như sau:
+\begin{itemize}
+    \item \textbf{Về cấu hình và trọng tải của drone:} do hạn chế về chi phí và thiết bị ở giai đoạn 1, trong Đồ án chuyên ngành nhóm chỉ hiện thực một phiên bản drone thử nghiệm: quadcopter cấu hình X, khung Tarot Iron Man 650, bốn động cơ SunnySky X4112S 400KV, cánh 15$\times$5,5 inch, pin LiPo 6S 6000 mAh, bộ điều khiển bay Pixhawk 6C Mini chạy ArduPilot, tải thiết kế tối đa 1 kg (MTOW thiết kế 3,9 kg).
+    \item \textbf{Về mặt thử nghiệm:} theo Nghị định 288/2025/NĐ-CP của Chính phủ quy định về quản lý tàu bay không người lái và phương tiện bay khác \cite{nd288_2025}, drone trên 250 g chỉ được bay khi đã đăng ký và được cấp phép bay. Drone của nhóm nặng gần 4 kg khi chở đủ tải và chưa được đăng ký, cấp phép, nên sau khi thiết kế và lắp ráp chỉ được thử nghiệm dưới dạng từng module riêng lẻ, đồng thời bảo đảm drone không bay lên hoặc cất cánh trong khi thử nghiệm (cánh quạt được tháo ra).
+\end{itemize}
+
 \textbf{Trong phạm vi:}
 \begin{itemize}
-    \item Một quadcopter cấu hình X, khung 650 mm, bay ngoài trời trong tầm nhìn (VLOS), bán kính danh định không quá 300 m, tối đa 500 m, độ cao không quá 30 m AGL, gió không quá 5 m/s.
+    \item Thiết kế cho nhiệm vụ bay ngoài trời trong tầm nhìn (VLOS), bán kính danh định không quá 300 m, tối đa 500 m, độ cao không quá 30 m AGL, gió không quá 5 m/s; các thông số này dùng cho tính toán, mô phỏng và kịch bản bay thử.
     \item Tải đặt trên khay cứng gắn dưới khung, tối đa 1 kg. Phương thức giao hàng chính là hạ cánh rồi dỡ tải.
-    \item Cấu hình, hiệu chuẩn và tinh chỉnh ArduPilot Copter trên Pixhawk 6C Mini; cấu hình và phân tích log chuyến bay bằng Mission Planner.
+    \item Cấu hình và hiệu chuẩn ArduPilot Copter trên Pixhawk 6C Mini; cấu hình và đọc log của FC bằng Mission Planner.
     \item Lập trình lớp nhiệm vụ trên nền ArduPilot: script Lua thả tải và cảnh báo chạy trên FC, giám sát qua telemetry MAVLink (cầu WiFi ESP32) và ROS 2.
-    \item Failsafe cơ bản: mất sóng điều khiển thì quay về điểm cất cánh (RTL); pin yếu thì quay về hoặc hạ cánh.
-    \item Đo thực nghiệm lực đẩy, dòng, công suất, nhiệt, rung và thời gian bay.
+    \item Failsafe cơ bản: mất sóng điều khiển thì quay về điểm cất cánh (RTL); pin yếu thì quay về hoặc hạ cánh. Trên drone thật, nhóm chỉ kiểm tra failsafe khi drone ở trên mặt đất, không lắp cánh.
+    \item Kiểm tra từng module khi không lắp cánh; đo trên mặt đất lực đẩy, dòng, công suất và nhiệt của một động cơ trên giá thử.
 \end{itemize}
 
 \textbf{Ngoài phạm vi:}
 \begin{itemize}
+    \item Bay thử thực tế (treo, bay không tải, tăng tải, failsafe trên không, bay nhiệm vụ và thả tải): chỉ thực hiện sau khi drone được đăng ký và có giấy phép bay. Nhóm đã chuẩn bị sẵn kịch bản T3--T8 và quy trình an toàn cho các bài này (Chương~\ref{chap:thuc_nghiem}).
     \item Không khẳng định prototype này đạt được tải lớn; kết quả không suy trực tiếp sang drone tải trên 40 kg.
     \item Không tự thiết kế mạch FC và không viết lại từ đầu thuật toán điều khiển bay; nhiệm vụ thiết kế mạch giới hạn ở mạch nguồn và mạch bổ trợ quanh FC, nhiệm vụ thuật toán là tối ưu ArduPilot và xây dựng hệ thống điều khiển nhiệm vụ (Mục~\ref{sec:S1_ly_do}). Không dùng lại cấu hình F450/ESP32/MPU6050 đã khảo sát trước đó.
     \item Camera, máy tính nhúng và pin dự phòng không thuộc cấu hình cơ sở. Telemetry mặt đất chỉ dùng để giám sát, không dùng để điều khiển. Ứng dụng bản đồ 3D chỉ là hướng mở rộng trên cùng drone sau khi hoàn thành các bài kiểm thử mang tải.
@@ -173,10 +180,10 @@ Phiếu đăng ký đề tài đặt mục tiêu một drone tám cánh quạt m
 
 \textbf{Vì sao chưa làm ngay drone 40 kg.} Nhóm cân nhắc bốn yếu tố:
 \begin{itemize}
-    \item \textbf{Kinh nghiệm:} trước đề tài, nhóm chưa từng lắp ráp, cấu hình hay bay một drone mang tải. Các lỗi gặp ở giai đoạn 1 như lắp nhầm chiều cánh, ESC chưa hiệu chuẩn dải ga, FC xuất DShot trong khi ESC chỉ nhận PWM, trọng tâm lệch do gá pin (Mục~\ref{sec:S5_loi}, Mục~\ref{sec:S7_bay_thu}) đều là lỗi của người mới làm. Trên drone 1 kg, các lỗi này chỉ làm gãy cánh; trên drone MTOW khoảng 100 kg, chúng có thể phá hủy cả hệ thống.
+    \item \textbf{Kinh nghiệm:} trước đề tài, nhóm chưa từng lắp ráp, cấu hình hay bay một drone mang tải. Các lỗi nhóm gặp ở giai đoạn 1 như động cơ cấn tấm gá, ESC chưa hiệu chuẩn dải ga, FC xuất DShot trong khi ESC chỉ nhận PWM, nhiễu la bàn do dây nguồn (Mục~\ref{sec:S5_loi}) đều là lỗi của người mới làm. Trên drone 1 kg, các lỗi này chỉ làm hỏng linh kiện rẻ; trên drone MTOW khoảng 100 kg, chúng có thể phá hủy cả hệ thống.
     \item \textbf{Chi phí:} một cụm động lực đồng trục và bộ pin 14S cho drone 40 kg đắt hơn nhiều lần toàn bộ drone giai đoạn 1 (chi phí thực tế ở Mục~\ref{sec:S5_linhkien}). Hư hỏng khi thử drone nhỏ có thể sửa bằng linh kiện thay thế rẻ và sẵn hàng.
     \item \textbf{An toàn:} cánh 15 inch với pin 6S đã đủ gây thương tích; drone 40 kg dùng cánh khoảng 49 inch, hệ 14S và công suất treo khoảng 10 kW, nên chỉ được thử khi đã có quy trình kiểm tra, tiêu chí dừng và kinh nghiệm phân tích log.
-    \item \textbf{Thủ tục bay:} drone trên 250 g phải đăng ký và xin phép bay (Mục~\ref{sec:phaply}); drone tải lớn còn chịu thêm yêu cầu về giấy phép điều khiển hạng cao hơn và địa điểm bay. Làm trước với drone nhỏ giúp nhóm đi qua toàn bộ thủ tục với rủi ro thấp.
+    \item \textbf{Thủ tục bay:} drone trên 250 g phải đăng ký và xin phép bay (Mục~\ref{sec:phaply}); drone tải lớn còn chịu thêm yêu cầu về giấy phép điều khiển hạng cao hơn và địa điểm bay. Ngay cả drone 1 kg của nhóm (gần 4 kg khi chở đủ tải) cũng chưa được bay khi chưa có đăng ký và giấy phép, nên ở giai đoạn 1 nhóm kiểm tra từng module của drone để xác nhận chức năng, không cho drone cất cánh. Làm trước với drone nhỏ giúp nhóm đi qua toàn bộ thủ tục với rủi ro thấp.
 \end{itemize}
 
 \textbf{Phạm vi của nhiệm vụ thiết kế mạch điện tử điều khiển bay.} Nhóm không tự thiết kế mạch FC, ở cả giai đoạn 1 lẫn giai đoạn 2. FC là khối quyết định an toàn của drone: một lỗi ở mạch nguồn, cảm biến quán tính, lọc rung hay firmware đều làm drone rơi, và với drone MTOW khoảng 100 kg thì một lần rơi đồng nghĩa với mất toàn bộ hệ thống cùng nguy hiểm cho người xung quanh. Một FC dùng được cho drone tải lớn đòi hỏi vi điều khiển hiệu năng cao, IMU dự phòng có cách ly rung, khí áp kế, mạch nguồn kép, chuyển và kiểm chứng firmware trên mạch mới, cùng quá trình thử nghiệm bay rất dài; các FC thương mại như Pixhawk là kết quả của nhiều năm phát triển bởi cộng đồng và nhà sản xuất chuyên nghiệp. Nhóm chưa có kinh nghiệm thiết kế mạch FC, chi phí mỗi lần làm lại mạch cao, nên tự thiết kế FC vượt quá khả năng và thời gian của đồ án. Vì vậy nhóm dùng FC theo chuẩn phần cứng mở đã được kiểm chứng (Pixhawk 6C Mini theo chuẩn FMUv6C \cite{holybro_6cmini} ở giai đoạn 1) và giới hạn nhiệm vụ thiết kế mạch ở \textbf{các mạch nguồn và mạch bổ trợ quanh FC}: mạch phân phối và giám sát nguồn cho hệ pin 14S ghép song song, và mạch mở rộng giao tiếp điều khiển cơ cấu thả tải. Phần tích hợp FC (kiến trúc điện, sơ đồ đấu dây, gán cổng, chia nguồn) đã làm ở giai đoạn 1; drone 1 kg là nền để kiểm thử các mạch tự thiết kế trước khi lắp lên drone lớn. Người phụ trách, thời gian và cách kiểm thử ở Bảng~\ref{tab:S8_ke_hoach}.
@@ -223,8 +230,8 @@ Phiếu đăng ký đề tài đặt mục tiêu một drone tám cánh quạt m
 2 & Tính toán và lựa chọn động cơ, cánh quạt, pin và khung sườn cho tải trên 40 kg & Quy trình tính toán, so sánh phương án và kiểm tra tương thích, áp dụng cho drone 1 kg (Chương~\ref{chap:thiet_ke}); phương án sơ bộ A v0.5 cho drone 40 kg (Chương~\ref{chap:ket_luan}) & Chốt cấu hình X8, đo một cụm động lực 25 kgf trên giá thử, lập BOM \\ \hline
 3 & Thiết kế mạch điện tử điều khiển bay và tích hợp bộ điều khiển bay & Tích hợp Pixhawk 6C Mini: kiến trúc điện, sơ đồ đấu dây, gán cổng, chia nguồn (Chương~\ref{chap:thiet_ke}, Chương~\ref{chap:hien_thuc}). Không tự thiết kế mạch FC (lý do ở trên) & Thiết kế mạch nguồn và mạch bổ trợ quanh FC: mạch phân phối, giám sát nguồn 14S và mạch ESP32 điều khiển thả tải, kiểm thử trên drone 1 kg (Bảng~\ref{tab:S8_ke_hoach}, bước 4, 5) \\ \hline
 4 & Lắp ráp khung cơ khí và tích hợp toàn bộ hệ thống điện tử lên drone & Đã lắp ráp drone 1 kg, nạp firmware, hiệu chuẩn, kiểm tra không cánh đạt (Chương~\ref{chap:hien_thuc}, Chương~\ref{chap:thuc_nghiem}) & Lắp ráp drone X8, kiểm tra không cánh \\ \hline
-5 & Xây dựng và tối ưu thuật toán ổn định và điều khiển quỹ đạo bay & Nghiên cứu PID, bộ trộn động cơ và ArduPilot (Chương~\ref{chap:co_so_ly_thuyet}); tối ưu tham số ArduPilot cho drone của nhóm; xây dựng hệ thống điều khiển nhiệm vụ tự động thả tải bằng script Lua và ROS 2, đạt trong mô phỏng (Chương~\ref{chap:mo_phong}, Chương~\ref{chap:lap_trinh}); giám sát drone thật qua cầu WiFi đạt kiểm tra trên bàn. Bay thật đang dùng PID mặc định, chưa AutoTune & AutoTune, tinh chỉnh PID theo tải; chạy hệ thống giám sát, điều khiển nhiệm vụ thả tải trên drone thật rồi chuyển sang drone lớn; đánh giá bằng RMSE bám quỹ đạo \\ \hline
-6 & Thử nghiệm bay có tải và đánh giá tính ổn định, độ an toàn & Mô phỏng tải 0--1 kg, tải lệch tâm và thả tải (Chương~\ref{chap:mo_phong}); bay thật không tải dưới 2 m; quy trình an toàn, sổ rủi ro (Chương~\ref{chap:thuc_nghiem}). \textbf{Chưa bay có tải}, chờ giấy phép bay & Hoàn tất bay tăng tải T5--T8 trên drone 1 kg; bay drone 40 kg tăng tải theo bậc hoặc theo phương án dự phòng (Chương~\ref{chap:ket_luan}) \\ \hline
+5 & Xây dựng và tối ưu thuật toán ổn định và điều khiển quỹ đạo bay & Nghiên cứu PID, bộ trộn động cơ và ArduPilot (Chương~\ref{chap:co_so_ly_thuyet}); tối ưu tham số ArduPilot cho drone của nhóm; xây dựng hệ thống điều khiển nhiệm vụ tự động thả tải bằng script Lua và ROS 2, đạt trong mô phỏng (Chương~\ref{chap:mo_phong}, Chương~\ref{chap:lap_trinh}); giám sát drone thật qua cầu WiFi đạt kiểm tra trên bàn. Drone đang dùng PID mặc định; AutoTune cần bay nên chưa thực hiện & AutoTune, tinh chỉnh PID theo tải; chạy hệ thống giám sát, điều khiển nhiệm vụ thả tải trên drone thật rồi chuyển sang drone lớn; đánh giá bằng RMSE bám quỹ đạo \\ \hline
+6 & Thử nghiệm bay có tải và đánh giá tính ổn định, độ an toàn & Mô phỏng tải 0--1 kg, tải lệch tâm và thả tải (Chương~\ref{chap:mo_phong}); kiểm tra từng module không lắp cánh, kịch bản bay thử T3--T8, quy trình an toàn, sổ rủi ro (Chương~\ref{chap:thuc_nghiem}). \textbf{Chưa bay thử}: drone chưa được đăng ký, chưa có giấy phép bay & Hoàn tất bay tăng tải T5--T8 trên drone 1 kg; bay drone 40 kg tăng tải theo bậc hoặc theo phương án dự phòng (Chương~\ref{chap:ket_luan}) \\ \hline
 \end{longtable}
 
 \section{Cấu trúc của báo cáo}
@@ -233,9 +240,9 @@ Nội dung phần còn lại của báo cáo được tổ chức như sau:
 \begin{itemize}
     \item \textbf{Chương~\ref{chap:co_so_ly_thuyet}. Cơ sở lý thuyết và các thành phần của drone:} Nguyên lý quadcopter, cơ sở vật lý cốt lõi, các thành phần của drone, giao tiếp, PID, ArduPilot và các nghiên cứu liên quan.
     \item \textbf{Chương~\ref{chap:thiet_ke}. Phân tích và thiết kế hệ thống:} Yêu cầu, kiến trúc, tính toán, lựa chọn linh kiện và kiểm tra tương thích.
-    \item \textbf{Chương~\ref{chap:mo_phong}. Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt:} Kiểm chứng cấu hình trên môi trường mô phỏng trước khi bay thật.
+    \item \textbf{Chương~\ref{chap:mo_phong}. Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt:} Kiểm chứng cấu hình trên môi trường mô phỏng trước khi thử trên drone thật.
     \item \textbf{Chương~\ref{chap:hien_thuc}. Hiện thực Drone giai đoạn 1:} Vật tư và chi phí, lắp ráp, cấu hình firmware, hiệu chuẩn, lỗi gặp khi lắp ráp và tinh chỉnh.
     \item \textbf{Chương~\ref{chap:lap_trinh}. Lập trình bay, xây dựng hệ thống nhiệm vụ, thả tải và giám sát tự động:} Kiến trúc phần mềm, quy tắc an toàn, nhiệm vụ giao hàng, script thả tải và cảnh báo, giám sát qua cầu WiFi và ROS 2, quy trình kiểm chứng.
-    \item \textbf{Chương~\ref{chap:thuc_nghiem}. Thực nghiệm, đánh giá và an toàn bay:} Thiết lập kiểm thử, kịch bản, kết quả bay thử ban đầu, chỉ số đánh giá, quy định pháp luật, địa điểm bay, kiểm tra trước chuyến bay và sổ rủi ro.
+    \item \textbf{Chương~\ref{chap:thuc_nghiem}. Thực nghiệm, đánh giá và an toàn bay:} Thiết lập kiểm thử, kịch bản, kết quả kiểm tra từng module, chỉ số đánh giá, quy định pháp luật, địa điểm bay, kiểm tra trước chuyến bay và sổ rủi ro.
     \item \textbf{Chương~\ref{chap:ket_luan}. Kết luận:} Tổng kết, đánh giá mức độ hoàn thành, hạn chế, bài học và kế hoạch giai đoạn 2.
 \end{itemize}

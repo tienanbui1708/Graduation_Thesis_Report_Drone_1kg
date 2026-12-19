@@ -1,14 +1,14 @@
 \chapter{Hiện thực Drone giai đoạn 1}
 \label{chap:hien_thuc}
 
-Chương này trình bày danh mục vật tư, quá trình lắp ráp, cấu hình firmware, hiệu chuẩn và các lỗi đã gặp cùng cách xử lý. Cấu hình được chốt ngày 18/10/2026; nhóm bắt đầu lắp ráp theo kịch bản lắp ráp từ ngày 19/11/2026 và đã hoàn thành lắp ráp, cấu hình và kiểm tra không cánh. Kết quả bay thử ban đầu được trình bày ở Chương~\ref{chap:thuc_nghiem}.
+Chương này trình bày danh mục vật tư, quá trình lắp ráp, cấu hình firmware, hiệu chuẩn và các lỗi đã gặp cùng cách xử lý. Cấu hình được chốt ngày 18/10/2026; nhóm bắt đầu lắp ráp theo kịch bản lắp ráp từ ngày 19/11/2026 và đã hoàn thành lắp ráp, cấu hình và kiểm tra không cánh. Kết quả kiểm tra từng module được trình bày ở Chương~\ref{chap:thuc_nghiem}.
 
 \input{chapters/S5/S5_01_Linh_Kien}
 
 \section{Quy trình lắp ráp}
 \label{sec:S5_lap_rap}
 
-Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng linh kiện trên bàn, hàn và đấu dây nguồn, lắp cơ khí, đấu tín hiệu và cấp điện lần đầu, cấu hình Mission Planner, kiểm tra không cánh, rồi mới lắp cánh và bay thử. Cánh chỉ được lắp ở giai đoạn cuối, sau khi mọi bước kiểm tra không cánh đã đạt.
+Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng linh kiện trên bàn, hàn và đấu dây nguồn, lắp cơ khí, đấu tín hiệu và cấp điện lần đầu, cấu hình Mission Planner, kiểm tra không cánh, rồi mới lắp cánh và bay thử. Cánh chỉ được lắp ở giai đoạn cuối, sau khi mọi bước kiểm tra không cánh đã đạt. Trong Đồ án chuyên ngành, nhóm thực hiện đến giai đoạn kiểm tra không cánh; giai đoạn lắp cánh và bay thử chỉ thực hiện sau khi drone được đăng ký và có giấy phép bay (Mục~\ref{sec:phaply}).
 
 \subsection{Khung và cơ khí}
 
@@ -75,7 +75,7 @@ Firmware được nạp bằng Mission Planner qua USB (Setup, Install Firmware,
 \texttt{MOT\_PWM\_TYPE} & 0 & PWM chuẩn (FC mặc định xuất DShot300) \\ \hline
 \texttt{MOT\_PWM\_MIN}, \texttt{MOT\_PWM\_MAX} & 1100, 1940 $\mu$s & Khớp dải ga mặc định của XRotor 40A \\ \hline
 \texttt{MOT\_SPIN\_ARM}, \texttt{MOT\_SPIN\_MIN} & 0,08; 0,11 & Đo bằng Motor Test với đủ bốn động cơ \\ \hline
-\texttt{MOT\_THST\_HOVER}, \texttt{MOT\_HOVER\_LEARN} & 0,20; 2 & Ga treo khởi đầu theo log bay, FC tự học tiếp \\ \hline
+\texttt{MOT\_HOVER\_LEARN} & 2 & FC tự học ga treo \texttt{MOT\_THST\_HOVER} khi bay \\ \hline
 \texttt{BATT\_MONITOR} & 4 & Đo áp và dòng analog từ PM02 \\ \hline
 \texttt{BATT\_VOLT\_MULT} & 18,182 & Hệ số đo áp PM02 V3 \\ \hline
 \texttt{BATT\_AMP\_PERVLT} & 36,364 & Hệ số đo dòng PM02 V3 \\ \hline
@@ -141,7 +141,7 @@ Script đo nhận 18 tham số lạ thay vì 1025 tham số của FC & ESP32 ch�
 
 \section{Tinh chỉnh bộ điều khiển}
 
-Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. Log bay cho thấy rung thấp và thân giữ thăng bằng tốt ở PID mặc định (Mục~\ref{sec:S7_bay_thu}), nên nhóm giữ bộ PID này trong giai đoạn bay không tải. Trình tự tinh chỉnh tiếp theo:
+Drone đang dùng bộ PID mặc định của ArduCopter V4.7.2. Các bước tinh chỉnh đều cần bay nên nhóm chưa thực hiện trong Đồ án chuyên ngành; trình tự dưới đây được thực hiện sau khi drone được đăng ký và có giấy phép bay:
 \begin{enumerate}
     \item Bay AltHold không tải để FC học ga treo (\texttt{MOT\_HOVER\_LEARN} = 2), kiểm tra rung trên log.
     \item Đặt notch dựa trên phổ rung, chạy lại kiểm tra.
@@ -151,4 +151,4 @@ Các lần bay thử ban đầu dùng bộ PID mặc định của ArduCopter. L
 
 \section{Ghi và phân tích dữ liệu}
 
-Dữ liệu bay được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi chuyến. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu. Ngoài log trên thẻ nhớ, telemetry nhận qua cầu WiFi được lưu ở laptop dưới dạng file \texttt{.tlog} của Mission Planner và file CSV của node ROS 2 (Mục~\ref{sec:S6_telemetry}).
+Dữ liệu được ghi trên thẻ nhớ FC dưới dạng log nhị phân \texttt{.bin} và đọc lại qua Mission Planner sau mỗi lần thử. Các trường dùng để đánh giá gồm \texttt{BAT} (áp, dòng, năng lượng), \texttt{RCIN} và \texttt{RCOU} (lệnh từ tay điều khiển và đầu ra động cơ), \texttt{VIBE} (rung), \texttt{ATT} (tư thế mong muốn và thực tế), \texttt{CTUN} (điều khiển độ cao), \texttt{GPS} và \texttt{MSG} (thông báo của FC). Sau mỗi lần chỉnh tham số, nhóm lưu file \texttt{.param} để đối chiếu. Ngoài log trên thẻ nhớ, telemetry nhận qua cầu WiFi được lưu ở laptop dưới dạng file \texttt{.tlog} của Mission Planner và file CSV của node ROS 2 (Mục~\ref{sec:S6_telemetry}).

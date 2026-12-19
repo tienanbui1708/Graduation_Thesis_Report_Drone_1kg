@@ -514,7 +514,7 @@ Nguyên tắc bố trí là đặt các khối nặng lên trục thẳng đứn
     \item \textbf{Điện tử:} FC ở tâm tấm trên, gắn băng xốp giảm rung \cite{ardupilot_mounting}; mạch chia nguồn giữa hai tấm, bắt ốc nylon vì tấm carbon dẫn điện; GPS trên cột ở tâm khung.
 \end{itemize}
 
-Vì các khối nặng đều được định vị bằng kết cấu, nhóm không thực hiện bước đo trọng tâm riêng. Cách làm này được xác nhận bằng log bay ngày 2--3/12/2026 sau khi lắp lại gá pin đúng tâm: lệnh roll ra động cơ gần bằng 0, thân giữ thăng bằng trong khoảng $\pm$1--2$^\circ$ (Mục~\ref{sec:S7_bay_thu}); và bằng bài mô phỏng MP2.2 (Chương~\ref{chap:mo_phong}): tải 1 kg lệch chéo 2 cm chỉ làm hai động cơ chênh khoảng $\pm$12 $\mu$s, nên sai lệch lắp ráp vài milimét không ảnh hưởng tới dự trữ điều khiển.
+Vì các khối nặng đều được định vị bằng kết cấu, nhóm không thực hiện bước đo trọng tâm riêng. Cách làm này được kiểm tra bằng bài mô phỏng MP2.2 (Chương~\ref{chap:mo_phong}): tải 1 kg lệch chéo 2 cm chỉ làm hai động cơ chênh khoảng $\pm$12 $\mu$s, nên sai lệch lắp ráp vài milimét không ảnh hưởng tới dự trữ điều khiển.
 
 \section{Thiết kế điều khiển và luồng xử lý}
 
@@ -549,7 +549,7 @@ Mất GPS & Không vào chế độ phụ thuộc GPS; người lái chuyển Al
 
 \section{Kế hoạch kiểm thử}
 
-Thiết kế được kiểm chứng theo thứ tự rủi ro tăng dần: đo trên bàn, kiểm tra tháo cánh, đo chập rồi cấp nguồn lần đầu, treo có dây giữ, bay không tải, tăng tải theo các bậc 0,25 kg, thử failsafe rồi mới bay nhiệm vụ. Nhóm dừng tăng tải nếu \texttt{MOT\_THST\_HOVER} vượt 0,50, hạ cánh nếu vượt 0,60, và dừng ngay nếu sụt áp mạnh, động cơ nóng hoặc rung cao. Trước khi thử thật, cấu hình được kiểm tra trong môi trường mô phỏng ở Chương~\ref{chap:mo_phong}. Chi tiết các bài thử ở Chương~\ref{chap:thuc_nghiem}.
+Thiết kế được kiểm chứng theo thứ tự rủi ro tăng dần: đo trên bàn, kiểm tra tháo cánh, đo chập rồi cấp nguồn lần đầu. Trong Đồ án chuyên ngành, nhóm dừng ở các bước này vì drone chưa được đăng ký và chưa có giấy phép bay. Sau khi có giấy phép, nhóm mới tiếp tục treo có dây giữ, bay không tải, tăng tải theo các bậc 0,25 kg, thử failsafe rồi mới bay nhiệm vụ. Nhóm dừng tăng tải nếu \texttt{MOT\_THST\_HOVER} vượt 0,50, hạ cánh nếu vượt 0,60, và dừng ngay nếu sụt áp mạnh, động cơ nóng hoặc rung cao. Trước khi thử thật, cấu hình được kiểm tra trong môi trường mô phỏng ở Chương~\ref{chap:mo_phong}. Chi tiết các bài thử ở Chương~\ref{chap:thuc_nghiem}.
 
 \section{Tiểu kết}
 

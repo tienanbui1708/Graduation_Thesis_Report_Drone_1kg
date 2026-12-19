@@ -1,0 +1,46 @@
+\section{Kết quả kiểm tra từng module}
+\label{sec:S7_kiem_tra_module}
+
+\subsection{Phương pháp kiểm tra}
+
+Theo Nghị định 288/2025/NĐ-CP \cite{nd288_2025}, drone trên 250 g chỉ được bay khi đã đăng ký và được cấp phép bay (Mục~\ref{sec:phaply}). Drone của nhóm nặng gần 4 kg khi chở đủ tải, chưa được đăng ký và chưa có giấy phép bay, nên trong Đồ án chuyên ngành nhóm chỉ kiểm tra drone theo từng module riêng lẻ. Trong mọi bài kiểm tra, cánh quạt được tháo ra, drone đặt trên mặt đất hoặc trên bàn và không cất cánh. Mỗi module được kiểm tra riêng trước, sau đó nhóm kiểm tra lại khi đã tích hợp lên khung; một module chỉ được xem là đạt khi đạt tiêu chí của bài T1 hoặc T2 (Bảng~\ref{tab:S7_kichban}).
+
+\subsection{Kết quả theo module}
+
+Bảng~\ref{tab:S7_module} tổng hợp kết quả kiểm tra từng module, sau khi nhóm xử lý các lỗi ở Mục~\ref{sec:S5_loi}. Tất cả các bài kiểm tra nhóm đã thực hiện đều đạt.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{6.4cm}|>{\raggedright\arraybackslash}p{4.6cm}|}
+\caption{Kết quả kiểm tra từng module của drone (không lắp cánh).}
+\label{tab:S7_module} \\
+\hline
+\textbf{Module} & \textbf{Nội dung kiểm tra} & \textbf{Kết quả} \\ \hline
+\endfirsthead
+\hline
+\textbf{Module} & \textbf{Nội dung kiểm tra} & \textbf{Kết quả} \\ \hline
+\endhead
+Hệ thống nguồn (PM02 V3, PDB-HEX) & Đo chập bằng đồng hồ vạn năng rồi cấp nguồn lần đầu (T2); điện áp 5 V cấp cho FC và GPS & Đạt: không chập, không nóng bất thường, 5 V ổn định \\ \hline
+Bộ điều khiển bay & Nạp ArduCopter V4.7.2, chọn khung Quad X, hiệu chuẩn gia tốc kế và mức ngang & Đạt (26/11/2026); không còn cảnh báo pre-arm \\ \hline
+Liên kết điều khiển ELRS & FC nhận tay điều khiển qua TELEM2, hiệu chuẩn tay điều khiển, gán chế độ bay, arm và disarm từ tay điều khiển & Đạt (26/11/2026) \\ \hline
+Động cơ và ESC & Motor Test từng động cơ: thứ tự và chiều quay; hiệu chuẩn dải ga cả bốn ESC & Đạt: đúng thứ tự và chiều quay (27/11/2026); bốn động cơ cùng khởi động ở 6\% ga sau khi hiệu chuẩn lại ESC (2/12/2026) \\ \hline
+Failsafe và dừng khẩn cấp & Tắt tay phát; gạt công tắc dừng khẩn cấp (kênh 8) & Đạt: FC kích hoạt failsafe mất sóng (27/11/2026); động cơ dừng khi gạt công tắc \\ \hline
+GPS Holybro M10 & Vị trí trên bản đồ Mission Planner & Đạt: vị trí đúng; la bàn chưa hiệu chuẩn ngoài trời \\ \hline
+Cầu WiFi ESP32 (telemetry) & B2: tải tham số và giám sát qua WiFi; B3: ảnh hưởng tới liên kết ELRS ở 10 m và 30 m (Mục~\ref{sec:S6_telemetry}) & Đạt: tải đủ 1025 tham số, mất gói 0,17\%; không làm suy giảm ELRS một cách nhất quán (18/12/2026) \\ \hline
+\end{longtable}
+
+Trong một lần kiểm tra trong nhà, liên kết ELRS bị gián đoạn khoảng 3 phút; FC chuyển sang RTL, rồi do không có GPS trong nhà nên chuyển sang hạ cánh. Hành vi này đúng logic failsafe ở Bảng~\ref{tab:S3_failsafe}. Nhóm xử lý nguyên nhân gián đoạn bằng cách đưa anten ra xa dây nguồn và đặt lại Packet Rate, Telemetry Ratio (Bảng~\ref{tab:S5_loi}).
+
+\subsection{Các bài chưa thực hiện}
+
+Hai phép đo trên mặt đất là cân drone và đo lực đẩy một động cơ trên giá thử (T0) không cần cất cánh. Nhóm chưa thực hiện hai phép đo này và dự kiến làm từ ngày 25/12/2026 đến 05/01/2027 (Mục~\ref{sec:S7_ke_hoach_do}). Kiểm tra tầm của cầu WiFi ngoài trời (B4) cũng được làm trên mặt đất, không lắp cánh.
+
+Các bài cần cất cánh (T3--T8: treo, bay không tải, tăng tải, failsafe trên không, nhiệm vụ và thả tải) nằm ngoài phạm vi Đồ án chuyên ngành. Nhóm chỉ thực hiện các bài này sau khi drone được đăng ký và có giấy phép bay. Vì vậy báo cáo không có số đo về ga treo, rung khi bay, chất lượng bám tư thế, dòng, công suất và thời gian bay; các giá trị này hiện là tính toán và mô phỏng (Bảng~\ref{tab:S7_doichieu}). Drone đang dùng bộ PID mặc định của ArduCopter V4.7.2; AutoTune cần bay nên nhóm cũng chưa thực hiện.
+
+\subsection{Việc cần làm trước lần bay thử đầu tiên}
+
+Khi đã có đăng ký drone và giấy phép bay, nhóm thực hiện các bước sau trên mặt đất, không lắp cánh, rồi mới lắp cánh cho lần bay thử đầu tiên:
+\begin{enumerate}
+    \item Hiệu chuẩn la bàn ngoài trời, nhập vị trí GPS so với FC (\texttt{GPS1\_POS\_X/Y/Z}), lưu file \texttt{.param}.
+    \item Kiểm tra từng động cơ thẳng đứng, tay gập không xoay trong kẹp, bốn cánh cùng loại 15$\times$5,5 và đúng chiều CW, CCW theo vị trí động cơ.
+    \item Đo tầm cầu WiFi ngoài trời (B4), kiểm tra lại failsafe mất sóng và dừng khẩn cấp tại bãi bay.
+    \item Giữ đầu chuyển XT60 phía IN của PM02 V3 và \texttt{MOT\_BAT\_CURR\_MAX} = 60 trong giai đoạn 1; kiểm tra nhiệt đầu nối sau mỗi lần thử. Đầu XT90 được thay ở giai đoạn 2.
+\end{enumerate}
