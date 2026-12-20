@@ -65,7 +65,8 @@ Trường Đại học Bách khoa -- ĐHQG TP.HCM
 \begin{itemize}
     \item Bay được khác với mang tải an toàn: drone cần đủ dự trữ lực đẩy khi gặp gió và khả năng quay về khi có sự cố.
     \item Bộ kit thương mại đã quyết định sẵn mọi lựa chọn; drone tự chế dùng vi điều khiển phổ thông lại quá nhỏ để mang tải 1 kg lặp lại nhiều lần.
-    \item Nhóm cần học trọn quy trình tính toán, đo lực đẩy, tăng tải và đọc log ở quy mô nhỏ trước khi làm drone tải 50 kg ở giai đoạn 2.
+    \item Nhóm cần học trọn quy trình tính toán, lắp ráp, mô phỏng và kiểm thử ở quy mô nhỏ trước khi làm drone tải trên 40 kg ở giai đoạn 2.
+    \item Drone gần 4 kg phải đăng ký và có giấy phép bay (Nghị định 288/2025/NĐ-CP), nên giai đoạn 1 dừng ở lắp ráp và kiểm tra từng module trên mặt đất.
 \end{itemize}
 
 \section{Giải pháp \& Kiến trúc đề xuất}
@@ -82,18 +83,33 @@ Trường Đại học Bách khoa -- ĐHQG TP.HCM
     \item \textbf{Động lực:} Quad X, khung Tarot Iron Man 650, 4 động cơ SunnySky X4112S 400KV, cánh 15$\times$5,5 inch, ESC Hobbywing XRotor 40A.
     \item \textbf{Nguồn:} LiPo 6S 6000 mAh 75C (133,2 Wh), PM02 V3, giới hạn dòng 60 A bằng phần mềm.
     \item \textbf{Điều khiển:} Pixhawk 6C Mini chạy ArduPilot Copter, GPS Holybro M10, ELRS 2,4 GHz, failsafe RTL; telemetry qua cầu WiFi ESP32.
-    \item \textbf{Lập trình bay:} script Lua tự thả tải và cảnh báo trên FC, giám sát qua MAVLink và ROS 2; đạt trên SITL, Gazebo.
-    \item \textbf{Mua lẻ từ nhiều nguồn:} Linh kiện chính khoảng 22,3 triệu đồng, không dùng kit trọn bộ.
+    \item \textbf{Lập trình bay:} script Lua tự thả tải và cảnh báo trên FC, giám sát qua MAVLink và ROS 2; đạt trên SITL, Gazebo; cơ cấu thả tải (tay gắp servo) đang nghiên cứu.
+    \item \textbf{Mua lẻ từ nhiều nguồn:} tự chọn và tích hợp từng linh kiện, không dùng kit trọn bộ.
 \end{itemize}
 
 \subsection{Phương pháp thiết kế}
 \begin{itemize}
     \item Mọi lựa chọn đi theo chuỗi: yêu cầu, phương án, phân tích, kiểm tra tương thích, quyết định, bằng chứng.
-    \item Quy trình thử: bàn lực đẩy, kiểm tra từng module khi tháo cánh (đã đạt); sau khi đăng ký drone và có giấy phép bay mới treo có dây giữ, bay không tải, rồi tăng tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg.
+    \item Quy trình kiểm chứng: mô phỏng ba tầng (SITL, Gazebo, ROS 2) trên đúng firmware ArduCopter V4.7.2 của FC; kiểm tra từng module khi tháo cánh (đã đạt); cân drone và đo lực đẩy một động cơ trên giá thử (dự kiến 25/12/2026 -- 05/01/2027).
+    \item Bay thử chỉ thực hiện sau khi đăng ký drone và có giấy phép bay: bay không tải, rồi tăng tải 0 -- 0,25 -- 0,5 -- 0,75 -- 1,0 kg.
     \item Tiêu chí dừng: \texttt{MOT\_THST\_HOVER} vượt 0,50 thì dừng tăng tải, vượt 0,60 thì hạ cánh; sụt áp, quá nhiệt hoặc rung cao.
 \end{itemize}
 
+\columnbreak
 \section{Kết quả}
+
+\begin{figure}
+\centering
+\includegraphics[height=9cm]{figures/1202_toan_canh.jpg}\hspace{1cm}
+\includegraphics[height=9cm]{figures/1204_cot_gps.jpg}
+\caption{Drone sau khi lắp ráp, chưa lắp cánh (02/12 và 04/12/2026).}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Lắp ráp và cấu hình:} nạp ArduCopter V4.7.2, cấu hình, hiệu chuẩn; kiểm tra 7 module (nguồn, FC, ELRS, động cơ và ESC, failsafe và dừng khẩn cấp, GPS, cầu WiFi) khi không lắp cánh: tất cả đều đạt.
+    \item \textbf{Mô phỏng:} sáu tình huống failsafe phản ứng đúng; nhiệm vụ giao hàng 250 m hoàn thành trong 3,7 phút; script Lua tự thả tải rồi quay về (số liệu mô phỏng).
+    \item \textbf{Cầu WiFi ESP32 (trên bàn, trong nhà):} Mission Planner tải đủ 1025/1025 tham số; node ROS 2 chạy 46 phút, mất gói 0,17\%; bài kiểm tra ảnh hưởng tới liên kết ELRS ở 10 m và 30 m (B3) đạt theo tiêu chí của nhóm.
+\end{itemize}
 
 \begin{table}[H]
 \centering
@@ -113,17 +129,24 @@ Thời gian bay tải nhẹ (phút) & 22 & Từ 15 & \chuaDo \\ \hline
 \end{table}
 
 \begin{itemize}
-    \item Cột Tính toán là ước lượng thiết kế, chưa phải kết quả đo. Cập nhật cột Đo và thêm ảnh drone, biểu đồ log trước khi in.
+    \item Cột Tính toán là ước lượng thiết kế, chưa phải kết quả đo. Cân drone và đo lực đẩy dự kiến làm từ 25/12/2026 đến 05/01/2027; các chỉ số bay đo sau khi có giấy phép bay.
 \end{itemize}
 
 \section{Kết luận \& Hướng phát triển}
-Đề tài xác lập một cấu hình quadcopter mang tải 1 kg có căn cứ tính toán, cùng quy trình lắp ráp, hiệu chuẩn và thử tải có thể dùng lại.
+Giai đoạn 1 xác lập một cấu hình quadcopter mang tải 1 kg có căn cứ tính toán, đã lắp ráp, cấu hình và kiểm tra từng module trên mặt đất đều đạt, cùng lớp phần mềm nhiệm vụ và giám sát đã kiểm chứng trên mô phỏng.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/gantt_gd1.pdf}
+\caption{Tiến độ giai đoạn 1 (thanh gạch chéo: dự kiến).}
+\end{figure}
 
 Hướng phát triển:
 \begin{itemize}
-    \item Hoàn thiện đo lực đẩy và thử tải để kiểm chứng số tính toán.
-    \item Lắp servo thả tải, chạy script Lua trên FC thật, đo tầm telemetry WiFi ngoài trời.
-    \item Chuyển giao phương pháp đo và quy trình thử cho drone tải 50 kg ở giai đoạn 2.
+    \item Cân drone, đo lực đẩy một động cơ để kiểm chứng số tính toán.
+    \item Đăng ký drone, xin phép bay; sau khi có giấy phép mới bay thử và tăng tải đến 1 kg.
+    \item Chốt cơ cấu thả tải, chạy script Lua trên FC thật, đo tầm telemetry WiFi ngoài trời.
+    \item Chuyển giao phương pháp và quy trình thử cho drone tải trên 40 kg ở giai đoạn 2.
 \end{itemize}
 
 %==============================================================================
