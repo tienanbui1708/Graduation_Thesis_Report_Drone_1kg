@@ -1,0 +1,52 @@
+\appendixtitleon
+\appendixtitletocon
+
+\begin{appendices}
+\setcounter{chapter}{2}
+\chapter{Phạm vi sử dụng AI}
+\label{apd:A3}
+
+Trong quá trình thực hiện đồ án, nhóm sử dụng các trợ lý AI dựa trên mô hình ngôn ngữ lớn, gồm ChatGPT và Claude. Ngoài ra, nhóm dùng Gemini ở mức nhỏ để tìm ảnh minh họa trên mạng; nguồn của từng ảnh được trích dẫn trong chú thích hình. Phụ lục này liệt kê các công việc có AI hỗ trợ, cách nhóm kiểm chứng kết quả và cam kết của nhóm.
+
+\section{Các công việc có AI hỗ trợ}
+
+\begin{enumerate}
+    \item \textbf{Tra cứu tài liệu để hỗ trợ nhóm tìm hiểu lý thuyết vật lý:}
+    \begin{itemize}
+        \item Lý thuyết vật lý của drone: lực đẩy, TWR, công suất treo, thời gian bay, PID.
+        \item Kiến thức về ArduPilot, MAVLink, ELRS.
+        \item Nhóm tự đọc nguồn gốc và quyết định nội dung nào đưa vào báo cáo.
+    \end{itemize}
+    \item \textbf{Hướng dẫn lắp ráp và cấu hình:}
+    \begin{itemize}
+        \item Soạn kịch bản lắp ráp và danh sách kiểm tra không lắp cánh.
+        \item Gợi ý tham số và hỗ trợ đọc log của FC để tìm lỗi, ví dụ lỗi FC xuất DShot và ESC lệch dải ga (Mục~\ref{sec:S5_loi}).
+        \item Nhóm tự lắp ráp, đấu dây, nạp firmware và quyết định mọi tham số an toàn.
+    \end{itemize}
+    \item \textbf{Lập trình:}
+    \begin{itemize}
+        \item AI viết một phần code dưới sự chỉ đạo của nhóm: script Lua \texttt{tha\_tai.lua}, \texttt{canh\_bao.lua}; các node ROS 2; trạm chuyển tiếp \texttt{mp\_relay.py}; các bài kiểm thử tự động trên SITL; script đo bước B3 của cầu WiFi.
+        \item Mọi thay đổi được chạy lại trên SITL trước khi nhóm chấp nhận.
+    \end{itemize}
+    \item \textbf{Mô phỏng:} AI hỗ trợ dựng môi trường SITL, Gazebo, ROS 2 và đọc kết quả. Nhóm đặt kịch bản và tiêu chí đạt (Chương~\ref{chap:mo_phong}).
+    \item \textbf{Viết báo cáo và poster:}
+    \begin{itemize}
+        \item Nhóm đưa dàn ý và nội dung, AI soạn bản nháp, nhóm sửa lại nhiều lần.
+        \item Số đo chỉ lấy từ log gốc. Số nào chưa đo được ghi rõ là ``chưa đo'', ``mô phỏng'' hoặc ``ước lượng''.
+    \end{itemize}
+\end{enumerate}
+
+\section{Cách kiểm chứng}
+
+\begin{itemize}
+    \item Mô phỏng ba tầng (SITL, Gazebo, ROS 2) trên đúng bản firmware ArduCopter V4.7.2 của FC (Chương~\ref{chap:mo_phong}).
+    \item Kiểm tra chức năng từng module trên drone thật, không lắp cánh (Mục~\ref{sec:S7_kiem_tra_module}).
+    \item Đo đạc số liệu: kết quả các bước B2, B3 của cầu WiFi được tính từ file log và file CSV gốc (Mục~\ref{sec:S6_telemetry}).
+    \item Đối chiếu từng tài liệu tham khảo với nguồn gốc.
+\end{itemize}
+
+\section{Cam kết}
+
+Nhóm đã đọc và duyệt toàn bộ báo cáo và chịu trách nhiệm về mọi nội dung. Báo cáo không có dữ liệu hay hình ảnh bịa đặt hoặc chỉnh sửa sai lệch.
+
+\end{appendices}
