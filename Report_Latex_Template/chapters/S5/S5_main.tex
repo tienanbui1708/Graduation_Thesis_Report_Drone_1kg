@@ -105,6 +105,16 @@ Các khối được cắm vào FC theo việc gán cổng ở Mục~\ref{sec:S3
     \item Nối cầu WiFi XIAO ESP32-C3 vào TELEM1 bằng sợi cáp JST-GH 6 chân đi kèm FC, cắt một đầu và hàn thẳng vào chân bo: chân 2 (TX của FC) vào D3 (GPIO5, RX của ESP32), chân 3 (RX của FC) vào D2 (GPIO4, TX của ESP32), chân 6 vào GND; CTS và RTS bỏ trống. Khi thử trên bàn, ESP32 được cấp nguồn USB riêng và chưa nối chân 5V. Khi bay, chân 1 (5V) nối vào chân 5V của XIAO qua diode Schottky SS54, vạch cathode quay về phía XIAO. Ăng-ten U.FL dựng đứng, đặt xa ăng-ten RX và dây nguồn.
 \end{enumerate}
 
+Hình~\ref{fig:S5_dieu_khien} là tay điều khiển RadioMaster Pocket khi đã nối với máy thu (màn hình hiện trang telemetry của ELRS) và cầu WiFi XIAO ESP32-C3 gắn trên tấm khung, ăng-ten FPC dán bên cạnh.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.38\textwidth}\centering\includegraphics[height=5.2cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/tay_dieu_khien_pocket.jpg}\caption{Tay điều khiển Pocket ELRS}\label{fig:S5_dk_tx}\end{subfigure}\hspace{0.04\textwidth}
+    \begin{subfigure}[b]{0.50\textwidth}\centering\includegraphics[height=5.2cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/cau_wifi_esp32.jpg}\caption{Cầu WiFi XIAO ESP32-C3 trên khung}\label{fig:S5_dk_esp32}\end{subfigure}
+    \caption{Tay điều khiển và cầu WiFi ESP32.}
+    \label{fig:S5_dieu_khien}
+\end{figure}
+
 Hình~\ref{fig:S5_hoan_thien} là drone sau khi lắp các khối điều khiển, chưa lắp cánh.
 
 \begin{figure}[!htbp]
