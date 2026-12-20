@@ -156,7 +156,16 @@ Script \texttt{tha\_tai.lua} được ArduPilot gọi lại theo chu kỳ (Hình
 \end{tabular}
 \end{table}
 
-Móc thả được nối vào cổng MAIN OUT 5 (\texttt{SERVO5}) của FC; MAIN 1--4 dành cho ESC. Thả tay bằng công tắc RC mặc định tắt (\texttt{THA\_RC} = 0): các kênh 5--8 trên FC thật đã có chức năng, trong đó kênh 7 là RTL (\texttt{RC7\_OPTION} = 4), nên nếu dùng chung kênh 7 thì gạt RTL sẽ thả luôn tải. Nhóm chọn chỉ thả tự động tại D. Trên SITL (ngày 19/12/2026), script tự thả tại D rồi RTL sau đúng 3 s, và nhánh thả tay vẫn hoạt động khi tạm đặt \texttt{THA\_RC} = 9 (MP1.9, Mục~\ref{sec:S4_lua}). Script chưa được chép lên FC thật vì drone chưa có servo và móc thả.
+Móc thả được nối vào cổng MAIN OUT 5 (\texttt{SERVO5}) của FC; MAIN 1--4 dành cho ESC. Thả tay bằng công tắc RC mặc định tắt (\texttt{THA\_RC} = 0): các kênh 5--8 trên FC thật đã có chức năng, trong đó kênh 7 là RTL (\texttt{RC7\_OPTION} = 4), nên nếu dùng chung kênh 7 thì gạt RTL sẽ thả luôn tải. Nhóm chọn chỉ thả tự động tại D. Trên SITL (ngày 19/12/2026), script tự thả tại D rồi RTL sau đúng 3 s, và nhánh thả tay vẫn hoạt động khi tạm đặt \texttt{THA\_RC} = 9 (MP1.9, Mục~\ref{sec:S4_lua}). Script chưa được chép lên FC thật vì drone chưa lắp servo và móc thả.
+
+Về cơ cấu thả tải, nhóm đang nghiên cứu một tay gắp tải dùng servo Waveshare ST3215 (Hình~\ref{fig:S6_tay_gap}, ảnh chụp ngày 18/12/2026). ST3215 là servo bus điều khiển qua cổng nối tiếp, không nhận tín hiệu PWM, nên không cắm trực tiếp vào MAIN OUT 5 như móc thả dùng servo PWM; nếu chọn tay gắp này, nhóm cần thêm mạch điều khiển servo bus và sửa cách script ra lệnh thả. Nhóm chưa chốt cơ cấu thả tải cho drone.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=6cm,keepaspectratio]{figures/chuong6/tay_gap_st3215.jpg}
+    \caption{Tay gắp tải dùng servo Waveshare ST3215 mà nhóm đang nghiên cứu (18/12/2026).}
+    \label{fig:S6_tay_gap}
+\end{figure}
 
 \section{Giám sát tự động}
 \label{sec:S6_giam_sat}

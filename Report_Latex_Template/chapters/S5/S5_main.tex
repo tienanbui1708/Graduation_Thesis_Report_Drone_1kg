@@ -10,6 +10,31 @@ Chương này trình bày danh mục vật tư, quá trình lắp ráp, cấu h�
 
 Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng linh kiện trên bàn, hàn và đấu dây nguồn, lắp cơ khí, đấu tín hiệu và cấp điện lần đầu, cấu hình Mission Planner, kiểm tra không cánh, rồi mới lắp cánh và bay thử. Cánh chỉ được lắp ở giai đoạn cuối, sau khi mọi bước kiểm tra không cánh đã đạt. Trong Đồ án chuyên ngành, nhóm thực hiện đến giai đoạn kiểm tra không cánh; giai đoạn lắp cánh và bay thử chỉ thực hiện sau khi drone được đăng ký và có giấy phép bay (Mục~\ref{sec:phaply}).
 
+Linh kiện về theo nhiều đợt (Hình~\ref{fig:S5_hang_ve}). Khung Tarot 650 về trước, nhóm ráp thử khung ngày 12/11/2026; ngày 14/11/2026 nhóm nhận FC Pixhawk 6C Mini, PM02 V3 và GPS M10; ngày 19/11/2026 nhận động cơ, pin, máy thu SuperD, sạc và cánh. Ở giai đoạn kiểm kê, nhóm mở từng hộp và chụp lại linh kiện khi nhận. Ngày 20/11/2026 nhóm nối thử FC, GPS và máy thu trên bàn trước khi gắn lên khung (Hình~\ref{fig:S5_test_ban}). Ngày ghi trong chú thích các hình của mục này lấy từ thời điểm chụp lưu trong ảnh (EXIF).
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.25\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1112_khung.jpg}\caption{Khung Tarot 650}\label{fig:S5_hv_khung}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.23\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1114_pixhawk.jpg}\caption{Pixhawk 6C Mini}\label{fig:S5_hv_fc}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.25\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1114_gps.jpg}\caption{GPS M10}\label{fig:S5_hv_gps}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.23\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1114_pm02.jpg}\caption{PM02 V3}\label{fig:S5_hv_pm02}\end{subfigure}
+\\[2mm]
+    \begin{subfigure}[b]{0.19\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1119_dongco.jpg}\caption{Động cơ}\label{fig:S5_hv_motor}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.25\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1119_pin.jpg}\caption{Pin 6S 6000 mAh}\label{fig:S5_hv_pin}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.17\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1119_rx.jpg}\caption{Máy thu}\label{fig:S5_hv_rx}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.22\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1119_sac.jpg}\caption{Sạc iMars S100}\label{fig:S5_hv_sac}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.10\textwidth}\centering\includegraphics[height=3.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1119_canh.jpg}\caption{Cánh}\label{fig:S5_hv_canh}\end{subfigure}
+    \caption{Linh kiện khi nhận hàng: (a) khung ráp thử ngày 12/11/2026, (b)--(d) đợt ngày 14/11/2026, (e)--(i) đợt ngày 19/11/2026.}
+    \label{fig:S5_hang_ve}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=5cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1120_test_ban.jpg}
+    \caption{Nối thử FC, GPS và máy thu SuperD trên bàn trước khi gắn lên khung (20/11/2026).}
+    \label{fig:S5_test_ban}
+\end{figure}
+
 \subsection{Khung và cơ khí}
 
 \begin{enumerate}
@@ -18,6 +43,16 @@ Kịch bản lắp ráp gồm tám giai đoạn: kiểm kê, kiểm tra từng l
     \item \textbf{Bộ giữ trục:} vòng chặn, ốc và miếng đệm ở đáy động cơ giữ chuông không bị lực đẩy của cánh kéo bật khỏi stator, nên phải lắp lại đủ trước khi lắp cánh. Mép lỗ vừa khoét được kiểm tra không tách lớp carbon.
     \item Đặt động cơ theo quy ước Hình~\ref{fig:S2_quadx}: M1 và M2 quay CCW, M3 và M4 quay CW.
 \end{enumerate}
+
+Hình~\ref{fig:S5_ga_dongco} là động cơ và tấm gá khi nhóm lắp thử ngày 21/11/2026.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}\centering\includegraphics[height=4.2cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1121_day_dongco.jpg}\caption{Mặt đáy động cơ X4112S}\label{fig:S5_ga_a}\end{subfigure}\hspace{0.05\textwidth}
+    \begin{subfigure}[b]{0.32\textwidth}\centering\includegraphics[height=4.2cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1121_tam_ga.jpg}\caption{Tấm gá động cơ của khung}\label{fig:S5_ga_b}\end{subfigure}
+    \caption{Động cơ và tấm gá động cơ (21/11/2026).}
+    \label{fig:S5_ga_dongco}
+\end{figure}
 
 \subsection{Hệ thống nguồn}
 
@@ -31,6 +66,15 @@ Nguồn được đấu theo thiết kế ở Hình~\ref{fig:S3_wiring}. Trướ
     \item Trước lần cấp nguồn đầu tiên, dùng đồng hồ vạn năng kiểm tra cực dương và cực âm không chập. Lần cấp nguồn đầu (pin, PM02 V3, FC và GPS) đạt: PM02 V3 cấp 5 V cho FC và GPS bình thường.
 \end{enumerate}
 
+Hình~\ref{fig:S5_pdb} là PDB-HEX đặt giữa hai tấm khung sau khi hàn dây nguồn của bốn ESC ngày 27/11/2026.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=5.5cm,keepaspectratio]{figures/chuong5/lap_rap/1127_pdb.jpg}
+    \caption{PDB-HEX giữa hai tấm khung, đã hàn dây nguồn ESC (27/11/2026).}
+    \label{fig:S5_pdb}
+\end{figure}
+
 \subsection{ESC và động cơ}
 
 \begin{enumerate}
@@ -38,6 +82,15 @@ Nguồn được đấu theo thiết kế ở Hình~\ref{fig:S3_wiring}. Trướ
     \item Động cơ có dây ba pha để trần, nên nhóm hàn đầu bullet 3,5 mm rồi nối với ESC. Đảo hai pha bất kỳ nếu chiều quay sai.
     \item Nối dây tín hiệu ESC 1--4 vào FC theo đúng thứ tự trên Hình~\ref{fig:S3_wiring}.
 \end{enumerate}
+
+Hình~\ref{fig:S5_esc} là ESC XRotor 40A sau khi hàn đầu bullet ngày 26/11/2026, cùng ngày nhóm test động cơ bằng Mission Planner.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[height=5cm,keepaspectratio]{figures/chuong5/lap_rap/1126_esc.jpg}
+    \caption{ESC XRotor 40A sau khi hàn đầu bullet (26/11/2026).}
+    \label{fig:S5_esc}
+\end{figure}
 
 \subsection{FC, GPS, máy thu và cầu WiFi}
 
@@ -51,6 +104,17 @@ Các khối được cắm vào FC theo việc gán cổng ở Mục~\ref{sec:S3
     \item Nạp firmware DroneBridge cho ESP32 khi chưa nối với FC. Trên trang cấu hình của DroneBridge, đặt UART TX là GPIO4, RX là GPIO5, tốc độ 115200 baud, giao thức MAVLink, và đổi mật khẩu WiFi mặc định.
     \item Nối cầu WiFi XIAO ESP32-C3 vào TELEM1 bằng sợi cáp JST-GH 6 chân đi kèm FC, cắt một đầu và hàn thẳng vào chân bo: chân 2 (TX của FC) vào D3 (GPIO5, RX của ESP32), chân 3 (RX của FC) vào D2 (GPIO4, TX của ESP32), chân 6 vào GND; CTS và RTS bỏ trống. Khi thử trên bàn, ESP32 được cấp nguồn USB riêng và chưa nối chân 5V. Khi bay, chân 1 (5V) nối vào chân 5V của XIAO qua diode Schottky SS54, vạch cathode quay về phía XIAO. Ăng-ten U.FL dựng đứng, đặt xa ăng-ten RX và dây nguồn.
 \end{enumerate}
+
+Hình~\ref{fig:S5_hoan_thien} là drone sau khi lắp các khối điều khiển, chưa lắp cánh.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.31\textwidth}\centering\includegraphics[height=4.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1130_fc.jpg}\caption{Gắn FC (30/11/2026)}\label{fig:S5_ht_fc}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}\centering\includegraphics[height=4.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1202_toan_canh.jpg}\caption{Toàn cảnh (2/12/2026)}\label{fig:S5_ht_toan}\end{subfigure}\hfill
+    \begin{subfigure}[b]{0.31\textwidth}\centering\includegraphics[height=4.4cm,width=\linewidth,keepaspectratio]{figures/chuong5/lap_rap/1204_cot_gps.jpg}\caption{Cột GPS (4/12/2026)}\label{fig:S5_ht_gps}\end{subfigure}
+    \caption{Drone sau khi lắp ráp, chưa lắp cánh.}
+    \label{fig:S5_hoan_thien}
+\end{figure}
 
 \section{Nạp và cấu hình firmware}
 
