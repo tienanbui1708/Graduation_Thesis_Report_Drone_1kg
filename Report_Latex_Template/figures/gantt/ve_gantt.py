@@ -79,7 +79,7 @@ def chu_giai(fig, them=None):
 def ve_gd1():
     t0 = date(2026, 9, 7)
     d = lambda x: (x - t0).days
-    fig, ax = plt.subplots(figsize=(6.6, 4.4))
+    fig, ax = plt.subplots(figsize=(6.6, 3.7))
     n = len(GD1)
     for i, (ten, a, b, ng, dk) in enumerate(GD1):
         y = n - 1 - i
@@ -108,7 +108,7 @@ def ve_gd1():
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     chu_giai(fig, Patch(facecolor=MAU["N"], alpha=0.45, hatch="///", edgecolor="white", label="Dự kiến"))
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(OUT / "gantt_gd1.pdf")
 
 
@@ -119,8 +119,8 @@ def ve_gd1_chi_tiet():
     g = {r[0]: r for r in GD1}
     t0 = date(2026, 11, 2)
     d = lambda x: (x - t0).days
-    fig = plt.figure(figsize=(6.6, 5.6))
-    ax = fig.add_axes((0.37, 0.47, 0.61, 0.48))
+    fig = plt.figure(figsize=(6.6, 4.9))
+    ax = fig.add_axes((0.37, 0.47, 0.61, 0.50))
     n = len(hang)
     for i, ten in enumerate(hang):
         _, a, b, ng, _ = g[ten]
@@ -159,13 +159,13 @@ def ve_gd1_chi_tiet():
     nua = (len(SU_KIEN) + 1) // 2
     for s, (_, ngay, mo_ta) in enumerate(SU_KIEN):
         cot, dong = divmod(s, nua)
-        fig.text(0.03 + cot * 0.49, 0.355 - dong * 0.040,
+        fig.text(0.03 + cot * 0.49, 0.345 - dong * 0.043,
                  f"{s + 1:>2}.  {ngay:%d/%m}  {mo_ta}", fontsize=7.8, va="top")
     fig.savefig(OUT / "gantt_gd1_chi_tiet.pdf")
 
 
 def ve_gd2():
-    fig, ax = plt.subplots(figsize=(6.6, 3.9))
+    fig, ax = plt.subplots(figsize=(6.6, 3.2))
     n = len(GD2)
     for i, (ten, a, b, ng) in enumerate(GD2):
         y = n - 1 - i

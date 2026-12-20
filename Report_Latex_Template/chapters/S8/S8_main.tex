@@ -3,7 +3,7 @@
 
 \section{Tổng kết kết quả đạt được}
 
-Đồ án chuyên ngành (giai đoạn 1) có mục tiêu nghiên cứu, thiết kế và lắp ráp một quadcopter thử nghiệm cỡ 650 mm mang tải tối đa 1 kg trên nền ArduPilot, làm bước đệm cho drone tải trên 40 kg ở Đồ án tốt nghiệp (giai đoạn 2). Do drone chưa được đăng ký và chưa có giấy phép bay, đồ án dừng ở mức lắp ráp và kiểm tra từng module, drone không cất cánh trong khi thử nghiệm. Đến thời điểm nộp báo cáo, kết quả được chia thành hai nhóm: việc nhóm đã hoàn thành và việc nhóm chưa thực hiện.
+Đồ án chuyên ngành (giai đoạn 1) có mục tiêu nghiên cứu, thiết kế và lắp ráp một quadcopter thử nghiệm cỡ 650 mm mang tải tối đa 1 kg trên nền ArduPilot, làm bước đệm cho drone tải trên 40 kg ở Đồ án tốt nghiệp (giai đoạn 2). Do drone chưa được đăng ký và chưa có giấy phép bay, đồ án dừng ở mức lắp ráp và kiểm tra từng module; các bài kiểm tra trong báo cáo đều thực hiện khi drone ở trên mặt đất. Đến thời điểm nộp báo cáo, kết quả được chia thành hai nhóm: việc nhóm đã hoàn thành và việc nhóm chưa thực hiện.
 
 Trong Đồ án chuyên ngành, \textbf{nhóm đã hoàn thành} các công việc sau:
 \begin{itemize}
@@ -55,7 +55,7 @@ Hạn chế thiệt hại cho giai đoạn 2 & Đạt một phần & Bài học 
     \item Bộ PID đang là mặc định; ga treo và AutoTune cần bay nên chưa được tinh chỉnh.
     \item Phía IN của PM02 V3 vẫn dùng đầu chuyển XT90 sang XT60 trong giai đoạn 1, với \texttt{MOT\_BAT\_CURR\_MAX} = 60; đầu XT90 được thay ở giai đoạn 2.
     \item Quadcopter không có dự phòng khi hỏng một động cơ; ESC dùng PWM, không có telemetry RPM.
-    \item Telemetry qua cầu WiFi có tầm ngắn hơn radio chuyên dụng và chưa được đo ngoài trời; script Lua chưa chạy trên FC thật, thả tải chưa có servo.
+    \item Telemetry qua cầu WiFi có tầm ngắn hơn radio chuyên dụng và chưa được đo ngoài trời; script Lua chưa chạy trên FC thật, chưa lắp cơ cấu thả tải.
 \end{itemize}
 
 \section{Bài học kinh nghiệm}
