@@ -20,7 +20,7 @@ TEN = {"A": "An", "Hi": "Hiển", "Hu": "Hưng", "N": "Cả nhóm"}
 # (hạng mục, bắt đầu, kết thúc, người phụ trách, dự kiến?)
 GD1 = [
     ("Viết báo cáo, poster", date(2026, 10, 14), date(2026, 12, 21), ["N"], False),
-    ("Nghiên cứu lý thuyết vật lý", date(2026, 10, 15), date(2026, 10, 25), ["A"], False),
+    ("Nghiên cứu lý thuyết vật lý", date(2026, 10, 15), date(2026, 10, 25), ["Hi"], False),
     ("Tính toán, chốt cấu hình", date(2026, 10, 15), date(2026, 10, 18), ["A"], False),
     ("Mô phỏng SITL, Gazebo, ROS 2", date(2026, 11, 5), date(2026, 12, 19), ["A"], False),
     ("Đặt và nhận linh kiện", date(2026, 11, 7), date(2026, 11, 27), ["Hi", "Hu"], False),
