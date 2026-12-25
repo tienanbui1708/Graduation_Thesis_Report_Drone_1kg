@@ -69,7 +69,7 @@ Các đường dẫn dưới đây tính từ thư mục `Report_Latex_Template/
 | Chương 4 — Mô phỏng drone dựa trên cấu hình và cơ sở lý thuyết đã chốt | `chapters/S4/S4_main.tex` | Mô phỏng ba tầng SITL, Gazebo, ROS 2: mô hình, bộ tham số, kịch bản, kết quả và hạn chế |
 | Chương 5 — Hiện thực Drone giai đoạn 1 | `chapters/S5/S5_main.tex`<br>`chapters/S5/S5_01_Linh_Kien.tex` | Vật tư và chi phí, lắp ráp, cấu hình firmware, hiệu chuẩn, lỗi gặp khi lắp ráp và tinh chỉnh |
 | Chương 6 — Lập trình bay, xây dựng hệ thống nhiệm vụ, thả tải và giám sát tự động | `chapters/S6/S6_main.tex` | Kiến trúc phần mềm, quy tắc an toàn, nhiệm vụ giao hàng, script Lua thả tải và cảnh báo, giám sát qua cầu WiFi ESP32 và ROS 2, quy trình kiểm chứng |
-| Chương 7 — Thực nghiệm, đánh giá và an toàn bay | `chapters/S7/S7_main.tex`<br>`chapters/S7/S7_01_Bo_Du_Lieu.tex` đến `S7_04_An_Toan_Bay.tex` | Thiết lập kiểm thử, kết quả đo, bay thử ban đầu, an toàn bay và sổ rủi ro |
+| Chương 7 — Thực nghiệm, đánh giá và an toàn bay | `chapters/S7/S7_main.tex`<br>`chapters/S7/S7_01_Bo_Du_Lieu.tex` đến `S7_04_An_Toan_Bay.tex` | Thiết lập kiểm thử, kết quả kiểm tra từng module, kế hoạch đo, an toàn bay và sổ rủi ro |
 | Chương 8 — Kết luận | `chapters/S8/S8_main.tex` | Tổng kết, mức độ hoàn thành, hạn chế, bài học và kế hoạch giai đoạn 2 |
 | Phụ lục A — Khai báo trách nhiệm | `appendices/A1/A1_main.tex` | Phân công của từng thành viên |
 | Phụ lục B — Phụ lục kỹ thuật | `appendices/A2/A2_main.tex` | Nguồn mua linh kiện, sơ đồ chân, danh sách kiểm tra hiệu chuẩn, tham số PID và nhật ký thử nghiệm |
@@ -143,8 +143,8 @@ HK253-DATN-059.pdf
 | Mô phỏng kiểm chứng | `chapters/S4/S4_main.tex` | Mô hình, bộ tham số, kịch bản, kết quả SITL, Gazebo, ROS 2 và hạn chế |
 | Hiện thực: lắp ráp và firmware | `chapters/S5/S5_main.tex` | Lắp ráp, cấu hình firmware, hiệu chuẩn cảm biến, failsafe, tinh chỉnh PID và ghi log |
 | GPS, liên kết điều khiển và giao tiếp | `chapters/S2/S2_main.tex` (nguyên lý), `chapters/S3/S3_main.tex` (gán cổng) | Giao thức, sơ đồ kết nối, cổng trên FC |
-| Thiết lập kiểm thử và thu thập dữ liệu | `chapters/S6/S6_01_Bo_Du_Lieu.tex` | Môi trường, thiết bị, kịch bản bay, biến đo, cách lưu dữ liệu và điều kiện an toàn |
-| Kết quả và đánh giá định lượng | `chapters/S6/S6_02_Ket_Qua_Noi_Suy.tex`, `S6_03_Bay_Thu_Ban_Dau.tex` | Ga treo, lực đẩy, thử tải, chất lượng điều khiển, failsafe, nhiệm vụ và log bay thử |
+| Thiết lập kiểm thử và thu thập dữ liệu | `chapters/S7/S7_01_Bo_Du_Lieu.tex` | Môi trường, thiết bị, kịch bản kiểm thử, biến đo, cách lưu dữ liệu và điều kiện an toàn |
+| Kết quả và đánh giá định lượng | `chapters/S7/S7_02_Ket_Qua_Noi_Suy.tex`, `S7_03_Kiem_Tra_Module.tex` | Kết quả kiểm tra từng module không lắp cánh, khối lượng, lực đẩy một động cơ, đối chiếu với tính toán và mô phỏng |
 | Link mua, pinout, PID | `appendices/A2/A2_main.tex` | Nguồn mua linh kiện, sơ đồ chân, tham số cuối cùng và nhật ký thử nghiệm |
 
 ## 7. Quy trình điền nội dung của nhóm
@@ -160,15 +160,14 @@ Nên thực hiện theo thứ tự sau để nội dung giữa các chương nh�
 7. Đưa nguồn đã sử dụng vào `refs_list.bib` và trích dẫn bằng `\cite{...}`.
 8. Cuối cùng cập nhật Chương 7 và Phụ lục B dựa trên phiên bản hệ thống đã hoàn thiện.
 
-### Nhắc việc sau khi hoàn thành giai đoạn bay thử
+### Nhắc việc sau khi đo trên mặt đất
 
-Báo cáo hiện viết theo hiện trạng ngày 17/12/2026: chưa có số cân và đo lực đẩy (T0), chưa có giấy phép bay, chưa bay mang tải. Sau khi nhóm hoàn thành giai đoạn bay thử (hoặc từng việc trong đó), cần sửa lại báo cáo cho đúng những việc đã hoàn thành:
+Báo cáo hiện ghi cân drone và đo lực đẩy một động cơ (T0) chưa thực hiện, dự kiến 25/12/2026–05/01/2027. Khi có số đo, sửa lại cho khớp:
 
-1. **Chương 1:** xem xét và viết lại phạm vi (Mục 1.3), Mục 1.4 và cột "Đã làm ở giai đoạn 1" của bảng đối chiếu sáu nhiệm vụ trong phiếu đăng ký.
-2. **Tóm tắt:** cập nhật đoạn "Đã hoàn thành" và "Chưa thực hiện".
-3. **Chương 6:** thêm lại bảng số đo (khối lượng, T0, tăng tải, failsafe, nhiệm vụ), bỏ các dòng đã làm khỏi Mục 6.4 "Kế hoạch đo và thử nghiệm tiếp theo", cập nhật điều kiện bay thử và tình trạng giấy phép bay.
-4. **Chương 7:** cập nhật mục "Đã hoàn thành", "Đang chờ", bảng mức độ hoàn thành và hạn chế.
-5. **Phụ lục B:** cập nhật các mục "Chưa làm" trong checklist hiệu chuẩn và tham số PID sau AutoTune.
+1. **Tóm tắt:** đoạn "Đã hoàn thành" và "Chưa thực hiện".
+2. **Chương 7:** thêm bảng khối lượng và T0, bỏ hai dòng này khỏi kế hoạch đo, cập nhật cột "Hiện trạng" của bảng đối chiếu.
+3. **Chương 8:** phần đã làm, chưa làm, bảng mức độ hoàn thành và hạn chế.
+4. **Phụ lục B:** các mục "Chưa làm" trong checklist hiệu chuẩn.
 
 Chỉ điền số đo thật từ log và dụng cụ đo, không điền số ước lượng vào ô số đo.
 
