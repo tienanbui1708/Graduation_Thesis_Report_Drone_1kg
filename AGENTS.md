@@ -70,9 +70,10 @@ git commit -m "Short English description"
 git push          # lên public
 ```
 
-**Chỉ khi Tiến An yêu cầu**, chạy trong thư mục `Graduation_Thesis_Report_Drone_1kg-MH_Private`:
+**Chỉ khi Tiến An yêu cầu**, chạy trong bản private để lưu (máy An: `E:\Code\C++\Drone_LuuTru\Graduation_Thesis_Report_Drone_1kg-MH_Private`):
 
 ```powershell
+git fetch public
 git merge public/main --no-edit
 git push          # lên private
 ```
