@@ -53,64 +53,31 @@ Báo cáo được đẩy lên **hai repo** (từ ngày 09/12/2026):
 | Public | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg | Báo cáo, poster, `tools/`; **không bao giờ có** thư mục `claude_history/` (đã bỏ qua trong `.gitignore`). Nhóm còn đẩy vào đây qua branch `MH` và pull request, nên `main` của public có thể có commit mới mà máy cục bộ chưa có. |
 | Private | https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg-MH_Private | Toàn bộ nội dung của public cộng thêm `claude_history/` (lịch sử trò chuyện Claude Code của project, thêm bằng `git add -f`). |
 
-**Quy tắc push (Tiến An chốt 25/12/2026):**
+**Quy tắc push (Tiến An chốt 27/12/2026): mặc định chỉ push public.**
 
-- Repo public: cập nhật như bình thường (quy trình kiểu A bước 1–2, kiểu B bước 1). Nội dung về drone thật chỉ gồm lắp ráp, kiểm tra từng module không lắp cánh và đo trên mặt đất; giai đoạn 1 không cho drone cất cánh.
-- Repo private: **chỉ push khi Tiến An yêu cầu** (kiểu A bước 3, kiểu B bước 2), không tự push sau mỗi việc.
-- Chỉ có trên private, không cherry-pick sang public: `claude_history/`, `rieng/` (đã nằm trong `.gitignore`, thêm bằng `git add -f`) và commit `f95390e` (PDF đã build, ảnh linh kiện gốc).
+- Repo public: push như bình thường. Nội dung về drone thật chỉ gồm lắp ráp, kiểm tra từng module không lắp cánh và đo trên mặt đất; giai đoạn 1 không cho drone cất cánh.
+- Repo private: **chỉ push khi Tiến An yêu cầu**.
+- Chỉ có trên private, không đưa sang public: `claude_history/`, `rieng/` (đã nằm trong `.gitignore`, thêm bằng `git add -f`) và commit `f95390e` (PDF đã build, ảnh linh kiện gốc).
 
 Không tạo branch riêng khác trên GitHub; branch `TienAn` đã xóa. Branch `MH` trên repo public là branch khác của nhóm, không push đè lên.
 
-**Trước khi push, kiểm tra kiểu clone** bằng `git remote -v` và `git branch -a`, vì mỗi máy có thể clone khác nhau:
-
-- **Kiểu A, clone từ repo private** (máy của An, cập nhật 27/12/2026): `origin` là repo **private**, thêm remote `public`. Có hai thư mục dùng chung kho git: thư mục clone (branch `main`, đẩy lên private) và `../Graduation_Thesis_Report_Drone_1kg_PUBLIC` (worktree, branch cục bộ `bao-cao-public`, theo dõi `public/main`).
-- **Kiểu B, clone từ repo public** (quy trình cũ): `origin` là repo public, có thêm remote `private` và branch cục bộ `private`.
-
-Quy trình kiểu A. Hướng dẫn đầy đủ, gồm thao tác GitLens và cách cài trên máy mới, nằm ở repo `Drone_Project_Manager`, file `docs/HUONG_DAN_PUSH_GITHUB.md`. Commit nội dung và commit `main.pdf` phải tách riêng, vì public không có `main.pdf`.
+**Hằng ngày, sửa và push trong thư mục `Graduation_Thesis_Report_Drone_1kg_PUBLIC`:**
 
 ```powershell
-# 1. Thư mục private: commit nội dung (không kèm main.pdf, claude_history)
-git status
-git add <các file đã sửa>
-git commit -m "Short English description of the change"
-# 2. Thư mục _PUBLIC: chép commit sang rồi push lên public
-cd ..\Graduation_Thesis_Report_Drone_1kg_PUBLIC
 git pull
-git cherry-pick <các commit nội dung chưa có trên public>
-git push                                  # bao-cao-public -> public/main
-# 3. (CHỈ KHI TIẾN AN YÊU CẦU) Repo private
-cd ..\Graduation_Thesis_Report_Drone_1kg-MH_Private
-git merge public/main --no-edit -m "Merge public main into private"
-powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1   # khi cần cập nhật lịch sử Claude
-git add -f claude_history
-git commit -m "Update Claude chat history"   # bỏ qua nếu không có thay đổi
-git push                                  # main -> origin/main
+git add <các file đã sửa>
+git commit -m "Short English description"
+git push          # lên public
 ```
 
-Hook `pre-push` chặn push lên public khi có `claude_history/`, `rieng/`, `main.pdf` hoặc `texput.log`. Không dùng `--no-verify` hay `--force`. Không xoá tay thư mục `_PUBLIC`.
-
-Sau bước 3, ngoài các phần chỉ có trên private nêu ở trên, nội dung hai repo phải giống nhau; kiểm tra bằng `git diff --stat main public/main -- . ':!claude_history' ':!rieng'` (chỉ còn các file của `f95390e`). Commit khác mà public chưa có cũng phải cherry-pick ở bước 2. Không commit file biên dịch tạm như `texput.log`.
-
-Quy trình kiểu B:
+**Chỉ khi Tiến An yêu cầu**, chạy trong thư mục `Graduation_Thesis_Report_Drone_1kg-MH_Private`:
 
 ```powershell
-# 1. Repo public
-git status
-git add <các file đã sửa>
-git commit -m "Short English description of the change"
-git pull origin main   # lấy commit mới của nhóm (PR từ branch MH) trước khi push
-git push origin main
-# 2. (CHỈ KHI TIẾN AN YÊU CẦU) Repo private: gộp main vào branch private, cập nhật lịch sử Claude rồi push
-git switch private
-git merge main --no-edit
-powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1
-git add -f claude_history
-git commit -m "Update Claude chat history"   # bỏ qua nếu không có thay đổi
-git push private private:main
-git switch main
+git merge public/main --no-edit
+git push          # lên private
 ```
 
-Ở kiểu B, khi quay về `main`, thư mục `claude_history/` biến mất khỏi ổ đĩa vì `main` không theo dõi nó; bản gốc vẫn nằm ở `%USERPROFILE%\.claude\projects\`.
+Không sửa báo cáo trong thư mục private. Không dùng `--force` hay `--no-verify`. Cách bấm trong VS Code và cách cài trên máy khác: `docs/HUONG_DAN_PUSH_GITHUB.md` ở repo `Drone_Project_Manager`.
 
 Nếu `gh` chưa cài (như máy thuê hiện tại), kiểm tra tài khoản bằng `git config user.name`, `git config user.email` và `git credential-manager github list`.
 
