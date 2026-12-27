@@ -23,9 +23,9 @@ GD1 = [
     ("Nghiên cứu lý thuyết vật lý", date(2026, 10, 15), date(2026, 10, 25), ["Hi"], False),
     ("Tính toán, chốt cấu hình", date(2026, 10, 15), date(2026, 10, 18), ["A"], False),
     ("Mô phỏng SITL, Gazebo, ROS 2", date(2026, 11, 5), date(2026, 12, 19), ["A"], False),
-    ("Đặt và nhận linh kiện", date(2026, 11, 7), date(2026, 11, 27), ["Hi", "Hu"], False),
+    ("Đặt và nhận linh kiện", date(2026, 11, 7), date(2026, 11, 27), ["N"], False),
     ("Lắp ráp cơ khí, hàn và đấu dây", date(2026, 11, 19), date(2026, 12, 4), ["N"], False),
-    ("Cấu hình, hiệu chuẩn, kiểm tra không cánh", date(2026, 11, 20), date(2026, 12, 2), ["N"], False),
+    ("Cấu hình, hiệu chuẩn, kiểm tra không cánh", date(2026, 11, 20), date(2026, 12, 2), ["Hu"], False),
     ("Lập trình bay, cầu WiFi ESP32", date(2026, 12, 15), date(2026, 12, 19), ["N"], False),
     ("Cân drone, đo lực đẩy một động cơ", date(2026, 12, 25), date(2027, 1, 5), ["N"], True),
 ]
