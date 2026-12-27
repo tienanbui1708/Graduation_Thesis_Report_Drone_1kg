@@ -540,7 +540,7 @@ Bài MP3.1 cho drone cất cánh 10 m, treo và hạ cánh, mọi lệnh đổi 
 
 \hinhMoPhong{mp32_mission_ros2.png}{Quỹ đạo và độ cao của nhiệm vụ do ba node ROS 2 điều khiển (MP3.2, SITL).}{fig:S4_ros2}
 
-Để minh họa một lần chạy đầy đủ cả ba tầng, bài MP3.2 trên Gazebo được chạy lại ngày 19/12/2026 với cửa sổ 3D bật: ArduPilot SITL 4.7.2 tính điều khiển, Gazebo tính vật lý và khối tải 1 kg rời thật, và ba node ROS 2 điều khiển nhiệm vụ qua DDS. Đây là bài tập hợp nhiều chức năng nhất: cất cánh bằng lệnh ROS 2, bay theo điểm, hạ độ cao, thả tải qua servo kênh 5, lên lại, RTL và hạ cánh do ArduPilot tự thực hiện. Lần chạy đạt 6/6 tiêu chí áp dụng được (3,59 phút, thả cách D 0,63 m ở độ cao 4,41 m, hạ cánh cách H 0,02 m). Hình~\ref{fig:S4_gz_mp32} là ảnh chụp cửa sổ Gazebo ở bốn thời điểm, Hình~\ref{fig:S4_ros2_log} là log của các node trong cùng lần chạy. Thời điểm trong log tính theo đồng hồ máy; khi bật cửa sổ 3D, mô phỏng chạy chậm hơn thời gian thực nên các mốc dài hơn ở Bảng~\ref{tab:S4_trang_thai}.\\
+Để minh họa đủ cả ba tầng, bài MP3.2 trên Gazebo được chạy lại ngày 19/12/2026 với cửa sổ 3D bật: ArduPilot SITL 4.7.2 tính điều khiển, Gazebo tính vật lý và khối tải 1 kg rời thật, ba node ROS 2 điều khiển nhiệm vụ qua DDS, từ cất cánh, bay theo điểm, thả tải qua servo kênh 5 đến RTL và hạ cánh do ArduPilot tự thực hiện. Lần chạy đạt 6/6 tiêu chí áp dụng được (3,59 phút, thả cách D 0,63 m ở độ cao 4,41 m, hạ cánh cách H 0,02 m). Hình~\ref{fig:S4_gz_mp32} là ảnh chụp cửa sổ Gazebo ở bốn thời điểm, Hình~\ref{fig:S4_ros2_log} là log của các node trong cùng lần chạy. Thời điểm trong log tính theo đồng hồ máy; khi bật cửa sổ 3D, mô phỏng chạy chậm hơn thời gian thực nên các mốc dài hơn ở Bảng~\ref{tab:S4_trang_thai}.
 
 \href{https://drive.google.com/file/d/1fESFHeJB2aGwln7nKQHsTejzLjVpTLc8/view?usp=sharing}{Video demo bài MP3.2} được dựng lại từ quỹ đạo của một lần chạy khác, ngày 27/12/2026 (đạt 6/6 tiêu chí, 3,64 phút, thả cách D 0,64 m ở độ cao 4,37 m); hình dạng drone và cảnh vật trong video được vẽ thêm để dễ quan sát.
 
@@ -590,7 +590,7 @@ Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự 
 
 \begin{itemize}
     \item \textbf{Mô hình lạc quan về lực đẩy:} hai mô hình đều dùng lực đẩy tối đa ở pin đầy (3,29 kgf, TWR khoảng 3,37), cao hơn TWR 2,7 ở điện áp danh định. Dự trữ lực thật phải lấy từ bài đo lực đẩy T0 và bài tăng tải T5.
-    \item \textbf{Khác biệt cấu hình động cơ với FC thật:} mô phỏng dùng dải PWM 1000--2000 $\mu$s, \texttt{MOT\_SPIN\_MIN} 0,15 và \texttt{MOT\_SPIN\_MAX} 0,95, còn drone thật dùng 1100--1940 $\mu$s và \texttt{MOT\_SPIN\_MIN} 0,11 (Bảng~\ref{tab:S5_params}). Vì vậy khi có log bay thử sau này, chỉ so được ga chuẩn hóa giữa mô phỏng và drone thật, không so trực tiếp PWM.
+    \item \textbf{Khác biệt cấu hình động cơ với FC thật:} mô phỏng dùng dải PWM 1000--2000 $\mu$s, \texttt{MOT\_SPIN\_MIN} 0,15 và \texttt{MOT\_SPIN\_MAX} 0,95, còn drone thật dùng 1100--1940 $\mu$s và \texttt{MOT\_SPIN\_MIN} 0,11 (Bảng~\ref{tab:S5_params}). Vì vậy chỉ so được ga chuẩn hóa giữa mô phỏng và drone thật, không so trực tiếp PWM.
     \item \textbf{Pin:} Gazebo không mô phỏng pin (dòng và công suất bằng 0, pin luôn 100\%), nên dòng, công suất và mức pin chỉ có ở SITL. Nội trở pin 0,01 $\Omega$ của SITL là giả định; mô hình không có nhiệt và suy giảm dung lượng như pin LiPo thật.
     \item \textbf{Thông số giả định:} mô-men quán tính và nội trở pin chưa được đo; lực cản của SITL được hiệu chỉnh theo một điểm (4 m/s lặng gió) nên ngoại suy kém ở tốc độ khí lớn (Mục~\ref{sec:S4_tang1}, bài MP1.7).
     \item \textbf{Mô-men xoay phụ thuộc mô hình:} hiệu số PWM khi xoay chênh gần hai lần giữa SITL và Gazebo; giá trị thật phải đo trên drone và chỉnh bằng AutoTune.
@@ -602,7 +602,7 @@ Khi gây mất RC hoặc pin yếu giữa đường bay tới D, ArduPilot tự 
 \section{Các lỗi phát hiện và đã sửa}
 \label{sec:S4_loi}
 
-Các lỗi sau được phát hiện và sửa trong quá trình xây dựng môi trường mô phỏng; số liệu trong chương lấy từ các lần chạy sau khi đã sửa.
+Số liệu trong chương lấy từ các lần chạy sau khi đã sửa các lỗi dưới đây.
 
 \begin{itemize}
     \item \textbf{Tham số mất tác dụng khi đổi bản ArduPilot:} từ bản 4.7, \texttt{WPNAV\_SPEED} và \texttt{RTL\_ALT} được đổi tên thành \texttt{WP\_SPD} và \texttt{RTL\_ALT\_M} (đơn vị m/s và m), tên cũ bị bỏ qua mà không báo lỗi. Ban đầu SITL được ghim ở 4.6.3; khi chuyển sang 4.7.2, bộ tham số được đổi sang tên mới và SITL được ghim đúng bản của FC thật.
@@ -613,7 +613,6 @@ Các lỗi sau được phát hiện và sửa trong quá trình xây dựng mô
     \item \textbf{Xung đột cổng:} chạy bài tự động khi phiên bay tay còn mở làm SITL mới nối nhầm sang phiên cũ; các bài Tầng 1 nay dùng cổng riêng (5770--5773), Mission Planner xem bài tự động qua trạm chuyển tiếp cổng 5780.
 \end{itemize}
 
-
 \section{Tiểu kết}
 
-Mô phỏng ba tầng, chạy trên đúng bản ArduCopter 4.7.2 của FC thật, đã kiểm chứng bộ tham số, logic điều khiển và phần mềm của drone Tarot 650 trước khi bay mang tải. Về vật lý, ga treo tỉ lệ với khối lượng (lệch 0,2\% trên SITL), PWM treo trên Gazebo khớp dự đoán độc lập từ số liệu hãng trong 5 $\mu$s, lực đẩy khi nghiêng bám $1/\cos\theta$ trong 5\% đến 20$^\circ$, bộ trộn động cơ đúng dấu ở cả tám động tác, và tải lệch 2 cm chỉ làm động cơ chênh 12 $\mu$s. Về vận hành, nhiệm vụ giao hàng 250 m hoàn thành trong 3,65 phút với 81\% pin còn lại, cả sáu tình huống failsafe phản ứng đúng, thả tải 1 kg không gây mất ổn định, script Lua tự thả tải và tự RTL đúng thiết kế, và nhiệm vụ điều khiển từ ROS 2 nhường quyền đúng cho failsafe của FC. Các giới hạn quan trọng nhất là mô hình dùng lực đẩy ở pin đầy, mô hình pin đơn giản và lực cản ngoại suy kém trong gió mạnh, nên các con số về dự trữ lực, dòng, thời gian bay và khả năng bay ngược gió phải được xác nhận bằng các bài thử thực tế ở Chương~\ref{chap:thuc_nghiem}.
+Mô phỏng ba tầng, chạy trên đúng bản ArduCopter 4.7.2 của FC thật, đã kiểm chứng bộ tham số, logic điều khiển và phần mềm của drone Tarot 650. Về vật lý, ga treo tỉ lệ với khối lượng (lệch 0,2\% trên SITL), PWM treo trên Gazebo khớp dự đoán độc lập từ số liệu hãng trong 5 $\mu$s, lực đẩy khi nghiêng bám $1/\cos\theta$ trong 5\% đến 20$^\circ$, bộ trộn động cơ đúng dấu ở cả tám động tác, và tải lệch 2 cm chỉ làm động cơ chênh 12 $\mu$s. Về vận hành, nhiệm vụ giao hàng 250 m hoàn thành trong 3,65 phút với 81\% pin còn lại, cả sáu tình huống failsafe phản ứng đúng, thả tải 1 kg không gây mất ổn định, script Lua tự thả tải và tự RTL đúng thiết kế, và ROS 2 nhường quyền đúng cho failsafe của FC. Do các hạn chế ở Mục~\ref{sec:S4_han_che}, các con số về dự trữ lực, dòng, thời gian bay và khả năng bay ngược gió phải được xác nhận bằng các bài thử thực tế ở Chương~\ref{chap:thuc_nghiem}.
