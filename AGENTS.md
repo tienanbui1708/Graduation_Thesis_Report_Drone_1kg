@@ -63,34 +63,31 @@ Không tạo branch riêng khác trên GitHub; branch `TienAn` đã xóa. Branch
 
 **Trước khi push, kiểm tra kiểu clone** bằng `git remote -v` và `git branch -a`, vì mỗi máy có thể clone khác nhau:
 
-- **Kiểu A, clone từ repo private** (máy thuê hiện tại, từ ngày 16/12/2026): chỉ có remote `origin` trỏ tới repo private, branch cục bộ `main` theo dõi `origin/main` và đã chứa `claude_history/`. Không có remote public, không có branch `private`.
+- **Kiểu A, clone từ repo private** (máy của An, cập nhật 27/12/2026): `origin` là repo **private**, thêm remote `public`. Có hai thư mục dùng chung kho git: thư mục clone (branch `main`, đẩy lên private) và `../Graduation_Thesis_Report_Drone_1kg_PUBLIC` (worktree, branch cục bộ `bao-cao-public`, theo dõi `public/main`).
 - **Kiểu B, clone từ repo public** (quy trình cũ): `origin` là repo public, có thêm remote `private` và branch cục bộ `private`.
 
-Quy trình kiểu A (chạy từ thư mục gốc repo). Repo public được đẩy từ một worktree tạm dựng trên `main` mới nhất của public, để không bao giờ mang `claude_history/` sang public:
+Quy trình kiểu A. Hướng dẫn đầy đủ, gồm thao tác GitLens và cách cài trên máy mới, nằm ở repo `Drone_Project_Manager`, file `docs/HUONG_DAN_PUSH_GITHUB.md`. Commit nội dung và commit `main.pdf` phải tách riêng, vì public không có `main.pdf`.
 
 ```powershell
-$PUB = "https://github.com/tienanbui1708/Graduation_Thesis_Report_Drone_1kg.git"
-# 1. Commit nội dung báo cáo trên main (không đụng tới claude_history)
+# 1. Thư mục private: commit nội dung (không kèm main.pdf, claude_history)
 git status
 git add <các file đã sửa>
 git commit -m "Short English description of the change"
-# 2. Repo public: lấy main mới nhất, chép commit sang worktree tạm rồi push
-git fetch $PUB main:refs/remotes/public/main
-git worktree add --detach <thư mục tạm> public/main
-cd <thư mục tạm>
+# 2. Thư mục _PUBLIC: chép commit sang rồi push lên public
+cd ..\Graduation_Thesis_Report_Drone_1kg_PUBLIC
+git pull
 git cherry-pick <các commit nội dung chưa có trên public>
-git ls-tree -r --name-only HEAD | Select-String "^claude_history/"   # phải rỗng
-git push $PUB HEAD:main
-cd <thư mục gốc repo>
-git worktree remove --force <thư mục tạm>
-# 3. (CHỈ KHI TIẾN AN YÊU CẦU) Repo private: nối lịch sử public vào main, cập nhật lịch sử Claude rồi push
-git fetch $PUB main:refs/remotes/public/main
+git push                                  # bao-cao-public -> public/main
+# 3. (CHỈ KHI TIẾN AN YÊU CẦU) Repo private
+cd ..\Graduation_Thesis_Report_Drone_1kg-MH_Private
 git merge public/main --no-edit -m "Merge public main into private"
-powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1
+powershell -ExecutionPolicy Bypass -File tools\claude_history_sync.ps1   # khi cần cập nhật lịch sử Claude
 git add -f claude_history
 git commit -m "Update Claude chat history"   # bỏ qua nếu không có thay đổi
-git push origin main
+git push                                  # main -> origin/main
 ```
+
+Hook `pre-push` chặn push lên public khi có `claude_history/`, `rieng/`, `main.pdf` hoặc `texput.log`. Không dùng `--no-verify` hay `--force`. Không xoá tay thư mục `_PUBLIC`.
 
 Sau bước 3, ngoài các phần chỉ có trên private nêu ở trên, nội dung hai repo phải giống nhau; kiểm tra bằng `git diff --stat main public/main -- . ':!claude_history' ':!rieng'` (chỉ còn các file của `f95390e`). Commit khác mà public chưa có cũng phải cherry-pick ở bước 2. Không commit file biên dịch tạm như `texput.log`.
 
