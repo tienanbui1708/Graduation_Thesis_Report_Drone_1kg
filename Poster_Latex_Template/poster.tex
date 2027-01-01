@@ -69,13 +69,33 @@ Trường Đại học Bách khoa -- ĐHQG TP.HCM
     \item Khó thử sự cố trên máy thật: mất sóng, mất GPS hay cạn pin giữa chuyến dễ làm rơi, hỏng drone. Vì vậy nhóm thử nhiệm vụ và sự cố trong mô phỏng, kiểm tra drone thật khi tháo cánh.
 \end{itemize}
 
+\section{Yêu cầu của đề tài}
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{0.3em}
+\begin{tabular}{|p{0.55\columnwidth}|p{0.36\columnwidth}|}
+\hline
+\textbf{Yêu cầu} & \textbf{Kiểm chứng ở giai đoạn 1} \\ \hline
+Chở tải tối đa 1 kg, khối lượng cất cánh tối đa 3,9 kg & Tính toán \\ \hline
+Lực đẩy tối thiểu gấp 2 lần trọng lượng (TWR $\geq$ 2,0) & Tính toán, bảng thử của hãng \\ \hline
+Bay đầy tải từ 10 phút, còn ít nhất 20\% pin & Tính toán, mô phỏng \\ \hline
+Bán kính đến 300 m, cao tối đa 30 m, bay 3 -- 5 m/s theo GPS & Mô phỏng \\ \hline
+Tự quay về khi mất sóng hoặc pin yếu, giới hạn vùng bay & Mô phỏng; thử mất sóng trên mặt đất \\ \hline
+Tự thả tải đúng điểm, giám sát từ mặt đất & Mô phỏng; cầu WiFi trên bàn \\ \hline
+Điều khiển từ xa trong tầm nhìn & Đo liên kết ở 10 m và 30 m \\ \hline
+\end{tabular}
+\end{table}
+\vspace{0.8cm}
+
 \section{Giải pháp \& Kiến trúc đề xuất}
 
 \begin{figure}
 \centering
 {% Đặt lại cỡ chữ của sơ đồ vì beamerposter phóng to \footnotesize theo khổ A0
 \renewcommand{\footnotesize}{\fontsize{9.5}{11.5}\selectfont}\renewcommand{\scriptsize}{\fontsize{7.5}{9}\selectfont}
-\resizebox{\columnwidth}{!}{\input{figures/tikz_sodo_dauday}}}
+\resizebox{0.84\columnwidth}{!}{\input{figures/tikz_sodo_dauday}}}
 \caption{Sơ đồ đấu dây nguồn và tín hiệu của drone.}
 \end{figure}
 
