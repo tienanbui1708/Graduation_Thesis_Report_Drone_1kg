@@ -179,6 +179,9 @@ Việc đã làm gần đây:
 
 **Nhắc việc sau khi đo trên mặt đất** (sửa ngày 25/12/2026). Báo cáo hiện ghi cân và T0 chưa thực hiện. Khi có số đo, sửa lại cho khớp, không để chỗ nào còn ghi "chưa làm" cho việc đã xong:
 
+- **Đã có số đo (02/01/2027), file `.tex` chưa sửa:** drone cân được 2,6 kg, chưa có tay gắp và hàng (thêm hàng 1 kg là 3,6 kg); độ trễ khứ hồi MAVLink qua WiFi trung bình 78 ms, P95 140 ms, mất 0/3221 gói trong 100 s (trên bàn, không Arm). Chỗ cần sửa: các mục về cân ở danh sách dưới, và đoạn "chưa được đo" ở cuối phần đo truyền thông, Chương 6 (`S6_main.tex`).
+- **T0 dời sang giai đoạn 2** (An chốt 01/01/2027) vì chưa có giá đo lực đẩy. Báo cáo còn ghi lịch 25/12/2026--05/01/2027 ở Chương 7, 8.
+
 - Chương 1: xem xét và viết lại Mục 1.3 Phạm vi, Mục 1.4 (`sec:S1_ly_do`, Bảng `tab:S1_phieu`: cột "Đã làm ở giai đoạn 1", nhất là nhiệm vụ 5 và 6), chú thích ảnh drone.
 - Tóm tắt (`before_chapters/03_TomTat.tex`): đoạn "Đã hoàn thành" và "Chưa thực hiện".
 - Chương 7: phần mở đầu chương, Mục `sec:S7_ke_hoach_do` (thêm lại bảng số đo, bỏ dòng đã làm khỏi kế hoạch), cột "Hiện trạng" của `tab:S7_doichieu`.
